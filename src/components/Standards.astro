@@ -1,0 +1,32 @@
+---
+// Strength and standards: a pinned scroll scene between Meet BlockForge and the range.
+// Each beat drops a different catalogue block into the air beside one quality property.
+// Reduced motion and no-JS: the same beats as a list with each product's still.
+import { PROOFS } from '../content/standards';
+import { products, labelOf } from '../data/products';
+const beats = PROOFS.map((b) => ({ ...b, label: labelOf(products.find((p) => p.id === b.product)!) }));
+---
+<section id="standards" class="proof" aria-labelledby="proof-title" data-proof>
+  <div class="proof-track">
+    <div class="proof-stage">
+      <div class="proof-canvas" aria-hidden="true" data-proof-canvas data-state="static"></div>
+      <div class="proof-overlay section-width">
+        <h2 id="proof-title" class="eyebrow proof-eyebrow">Strength and standards</h2>
+        <ol class="proof-lines">
+          {beats.map((b, i) => (
+            <li data-line={i} data-active={i === 0 ? 'true' : 'false'}>
+              <img class="proof-still" src={`/catalogue/${b.product}.webp`} alt={b.label} width="901" height="721" loading="lazy" decoding="async" />
+              <div class="proof-copy">
+                <h3 class="proof-title">{b.title}</h3>
+                <p class="proof-body">{b.body}</p>
+                <p class="proof-product">{b.label}</p>
+                {i === beats.length - 1 && <a class="link-arrow" href="#product-range">Explore the range</a>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+<script>import '../scripts/standards';</script>

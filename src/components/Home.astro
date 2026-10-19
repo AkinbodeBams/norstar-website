@@ -2,6 +2,7 @@
 import Hero from './Hero.astro';
 import Header from './Header.astro';
 import BuildStory from './BuildStory.astro';
+import Standards from './Standards.astro';
 import ProductRange from './ProductRange.astro';
 import Enquiry from './Enquiry.astro';
 import type { ProductId } from '../data/products';
@@ -12,5 +13,5 @@ const { selected } = Astro.props;
 ---
 <Header />
 <Hero />
-<main id="main"><BuildStory /><ProductRange selected={selected} /><Purpose /><Enquiry /><slot /></main>
+<main id="main"><BuildStory /><Standards /><ProductRange selected={selected} /><Purpose /><Enquiry /><slot /></main>
 <PurposeFooter />

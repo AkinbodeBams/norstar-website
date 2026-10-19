@@ -18,6 +18,7 @@ The owner rejected the previous direction (frame-stepped Forge video, hero vecto
 - Keep “Building a responsible supply chain” before the enquiry; EPC page unchanged in content.
 - Email recipient is exactly `info@norstang.com`. Live delivery still needs server credentials. Never fabricate success or send real enquiries.
 - No strength, weight, compliance or performance claims. Only nominal widths (9-inch 225 mm, 6-inch 150 mm) are shown.
+- Exception: the **Strength and standards** section (`#standards`, between Meet BlockForge and the range) describes SON/NIS conformance and the production process at the owner's request. Its copy in `src/content/standards.ts` is draft pending owner confirmation; never add test figures the owner has not supplied.
 
 ## Assets, accessibility and design sync
 

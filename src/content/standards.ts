@@ -1,0 +1,41 @@
+// "Strength and standards": one catalogue block per beat, dropped in and held in the air.
+// Copy is drawn from the CAC Register guide "Requirements for Block Making Business in
+// Nigeria" (SON/NIS, compressive strength, materials, compaction, 7–14 day curing, checks).
+// DRAFT: these describe Norstar's process and conformance. The owner must confirm each
+// line before launch; no test figures are given until the owner supplies real results.
+import type { ProductId } from "../data/products";
+
+export interface Proof { product: ProductId; title: string; body: string }
+
+export const PROOFS: Proof[] = [
+  {
+    product: "hollow-9inch",
+    title: "Made to the standard.",
+    body: "Our blocks are made to the Nigerian Industrial Standard (NIS) for concrete blocks, the benchmark the Standards Organisation of Nigeria (SON) inspects and tests against.",
+  },
+  {
+    product: "stone-dust-9inch",
+    title: "Strength you can test.",
+    body: "Compressive strength is the figure the standard sets a minimum for. Batches are tested at accredited laboratories, and we aim above the minimum, not at it.",
+  },
+  {
+    product: "lebanese-9inch",
+    title: "Clean materials, weighed.",
+    body: "Ordinary Portland cement, sharp sand free of clay, silt and organic matter, and clean water, proportioned on scales for every batch.",
+  },
+  {
+    product: "interlock-block",
+    title: "Vibrated and compacted.",
+    body: "Each block is pressed and vibrated in the mould, so the mix fills every corner and every block leaves the machine the same.",
+  },
+  {
+    product: "hexagon-paver",
+    title: "Cured, not rushed.",
+    body: "Fresh blocks rest shaded and moist for 7 to 14 days, watered at least twice a day, so the cement hydrates fully and the strength develops.",
+  },
+  {
+    product: "square-paver",
+    title: "Checked before it leaves.",
+    body: "Every load is inspected for cracks, uneven faces and true dimensions, to nominal widths of 225 mm for 9‑inch and 150 mm for 6‑inch blocks.",
+  },
+];
