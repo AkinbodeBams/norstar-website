@@ -96,7 +96,7 @@ p { line-height: 1.6; }
 .hero.is-settling .hero-media img, .hero.is-settling .hero-media video { transform: scale(1.025); }
 .hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
   linear-gradient(90deg, rgba(3, 23, 58, 0.94) 0%, rgba(3, 23, 58, 0.78) 26%, rgba(3, 23, 58, 0.28) 52%, rgba(3, 23, 58, 0) 70%),
-  linear-gradient(0deg, rgba(3, 23, 58, 0.96) 0%, rgba(3, 23, 58, 0.5) 22%, rgba(3, 23, 58, 0) 44%),
+  linear-gradient(0deg, rgb(3, 23, 58) 0%, rgb(3, 23, 58) 6%, rgba(3, 23, 58, 0.8) 17%, rgba(3, 23, 58, 0.42) 31%, rgba(3, 23, 58, 0) 50%),
   linear-gradient(180deg, rgba(3, 23, 58, 0.7) 0%, rgba(3, 23, 58, 0) 22%); }
 .hero-body { position: absolute; left: 0; right: 0; bottom: clamp(84px, 13vh, 140px); }
 .hero-title { font-size: clamp(50px, 8vw, 132px); line-height: 0.94; letter-spacing: -0.045em; font-weight: 720; max-width: 11.5em; }
@@ -381,7 +381,7 @@ p { line-height: 1.6; }
   .hero { min-height: 600px; }
   .hero-media img, .hero-media video { object-position: 66% 50%; }
   .hero-shade { background:
-    linear-gradient(0deg, rgba(3, 23, 58, 0.98) 0%, rgba(3, 23, 58, 0.92) 40%, rgba(3, 23, 58, 0.55) 60%, rgba(3, 23, 58, 0) 78%),
+    linear-gradient(0deg, rgb(3, 23, 58) 0%, rgb(3, 23, 58) 6%, rgba(3, 23, 58, 0.92) 40%, rgba(3, 23, 58, 0.55) 60%, rgba(3, 23, 58, 0) 78%),
     linear-gradient(180deg, rgba(3, 23, 58, 0.75) 0%, rgba(3, 23, 58, 0) 20%); }
     .hero-body { bottom: 72px; }
   .hero-title { font-size: clamp(44px, 12.4vw, 64px); }
