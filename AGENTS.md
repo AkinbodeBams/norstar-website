@@ -26,3 +26,5 @@ The owner rejected the previous direction (frame-stepped Forge video, hero vecto
 - FigCraft uses static supplied PNGs to describe the 3D layout. Actual WebGL, drag rotation and particle transitions live in the website. Keep handoff notes outside customer-facing frames.
 - Update the consolidated handoff, motion/status documents and preview gallery when decisions change. Archive old directions clearly rather than letting them appear to be current requirements.
 - Verify at 390, 768 and 1440 px in both themes when a responsive visual change warrants it. Run appropriate existing checks; use mocked email delivery. See the handoff for exact commands and what earlier verification did and did not test.
+
+- The range studio's product lighting (`src/scripts/catalogue/studio.ts`: environment 0.3, hemisphere 1.05, sun 2.1, rim 1.3) is owner-approved. Do not change product colours or lighting without asking; fix performance by timing, not by changing the look.

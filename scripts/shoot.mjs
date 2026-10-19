@@ -7,7 +7,7 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
 const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
 page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log("console:", m.text()); });
 page.on("pageerror", (e) => console.log("pageerror:", e.message));
-await page.goto(base + path, { waitUntil: "networkidle" });
+await page.goto(base + path, { waitUntil: "load" });
 await page.waitForTimeout(1500);
 let i = 0;
 for (const t of targets.length ? targets : ["0"]) {

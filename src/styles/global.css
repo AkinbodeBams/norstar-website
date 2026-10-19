@@ -237,9 +237,9 @@ p { line-height: 1.6; }
   .story[data-enhanced="true"] .story-still-ring { top: auto; bottom: 8%; width: 100%; transform: none; }
   .story-title { font-size: clamp(32px, 9vw, 48px); }
 }
-/* The Meet film needs far less runway than the 3D build: ~3.4 screens of scroll for the 10 s film. */
-.story.story-film[data-enhanced="true"] .story-track { height: 440vh; }
-@media (max-width: 760px) { .story.story-film[data-enhanced="true"] .story-track { height: 400vh; } }
+/* Meet film: the house build keeps ~3.4 screens of scroll (60%); the pull-back and street add ~2.3. */
+.story.story-film[data-enhanced="true"] .story-track { height: 667vh; }
+@media (max-width: 760px) { .story.story-film[data-enhanced="true"] .story-track { height: 600vh; } }
 
 /* ---------- Stack and knock (scroll physics) ---------- */
 .drop { position: relative; }

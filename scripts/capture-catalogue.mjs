@@ -22,11 +22,17 @@ const save = async (el, name) => {
   console.log(name);
 };
 // ONLY=scenes re-captures just the house still.
-for (const id of process.env.ONLY === "scenes" ? [] : ids) {
-  await page.goto(`${base}/products/${id}/`, { waitUntil: "networkidle" });
-  await page.addStyleTag({ content: css });
-  await page.evaluate(() => { const el = document.querySelector(".studio"); scrollTo({ top: scrollY + el.getBoundingClientRect().top - 90, behavior: "instant" }); });
-  await page.waitForSelector('[data-range-canvas][data-state="ready"]', { timeout: 30000 });
+// IDS=a,b re-captures just those products.
+for (const id of process.env.ONLY === "scenes" ? [] : process.env.IDS ? process.env.IDS.split(",") : ids) {
+  for (let attempt = 1; ; attempt++) { // one retry: a cold dev server can be slow to compile
+    try {
+      await page.goto(`${base}/products/${id}/`, { waitUntil: "networkidle" });
+      await page.addStyleTag({ content: css });
+      await page.evaluate(() => { const el = document.querySelector(".studio"); scrollTo({ top: scrollY + el.getBoundingClientRect().top - 90, behavior: "instant" }); });
+      await page.waitForSelector('[data-range-canvas][data-state="ready"]', { timeout: 60000 });
+      break;
+    } catch (error) { if (attempt >= 2) throw error; }
+  }
   await page.waitForTimeout(2400);
   await save(await page.$(".studio-stage"), id);
 }
