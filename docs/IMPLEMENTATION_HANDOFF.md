@@ -1,0 +1,360 @@
+# Norstar — current design and implementation handoff
+
+## 0. Cinematic edition — 19 October 2026 (CURRENT; supersedes sections 2–9 where they conflict)
+
+The owner was not satisfied with the previous build and delegated a premium, cinematic redesign. Sections 1–15 below are kept as history; where they disagree with this section, this section wins. Full pre-rebuild source and docs: `artifacts/archive/2026-10-19-before-cinematic/`.
+
+**Skills used:** `frontend-design` (Anthropic), `gsap-core` and `gsap-scrolltrigger` (GreenSock), installed globally via `npx skills add`.
+
+**Page order:** fixed header → hero → Meet BlockForge (ring) → The Forge (scroll film) → press band → range studio → purpose → enquiry → footer.
+
+| Area | Files | Notes |
+| --- | --- | --- |
+| Data | `src/data/products.ts`, `src/data/outlines.ts` | 14 products, 3 categories (hollow / interlocking / pavers); `family` ids unchanged for the enquiry API. |
+| Geometry | `src/scripts/catalogue/geometry.ts` | Port of `block catalogue.html` (shapes, Lebanese cores, paver outlines, physics boxes, poses, canvas textures, colour tint). Units ≈ 115 mm. |
+| Studio | `catalogue/studio.ts` | Renderer, RoomEnvironment, Neutral tone mapping, sun + warm rim, shadow floor, visibility-gated loop. |
+| Range | `ProductRange.astro`, `scripts/range.ts`, `catalogue/range-studio.ts` | Orbit drag (touch keeps pan-y), idle drift, Single/Stack, knock-over with cannon-es, colour presets + custom picker, URL replaceState, enquiry seeding (family + product + colour). |
+| Ring | `MeetBlockForge.astro`, `scripts/meet.ts`, `catalogue/ring.ts` | 14 models, radius 10.5, ortho camera, gold torus guide. |
+| Hero | `Hero.astro`, `Header.astro`, `scripts/hero.ts` | Poster/video from owner film `hf_…101501…mp4`; 1820 and 1100 encodes. GSAP scrub parallax on exit. |
+| Forge | `Forge.astro`, `scripts/forge-film.ts`, `content/forge-chapters.ts` | Canvas sequence from `hf_…064008…mp4` at 12 fps (1600 w desktop, 900 w mobile). |
+| Press | `PressBand.astro` | Autoplay-in-view loop from `hf_…055328…mp4`. |
+| Site | `scripts/site.ts`, `styles/global.css` | Lenis smooth wheel scrolling, header solid state, mobile menu overlay; variable Manrope/Inter (Fontsource woff2). |
+| Stills | `scripts/capture-catalogue.mjs` → `public/catalogue/*.webp` | Transparent renders of the real models for reduced motion, no-WebGL and pre-load. Re-run after any geometry/lighting change (dev server must be running). |
+
+Media preparation used the bundled FFmpeg (commands recorded in this session: libx264 CRF 20–25 faststart; libwebp q70–90). Source films are in `Downloads/for claude/`.
+
+**Fallbacks:** reduced motion → poster hero, stacked Forge chapters with final frame, product stills, static ring still. No-JS → same, plus native product links. `html.js` gates the hero reveal.
+
+**Verified this revision:** `astro check` 0 errors; production build; `verify:enquiry` (mock transport, no email sent); `verify:seo` (updated to 14 products / new OG image); Playwright captures at 1440, 768, 390 in dark and light (1440); scripted range interactions (category, type, size, colour, stack, knock-over); reduced-motion and no-JS fallbacks. Captures were made with SwiftShader software WebGL, not on real devices, Safari or Firefox.
+
+**Revision 2 — 19 October 2026 (smoothness, theme, blending, stack scene):**
+- *Lag fixes.* Measured a 1.5 s main-thread freeze at load (ring textures painted while the hero film started). Textures now paint in a worker (`catalogue/texture-recipes.ts`, `textures.worker.ts`; `loadTextures()` must be awaited before materials). Worst load stall is now ~230 ms (headless). The ring starts only near its section, in idle time. Shaders compile with `renderer.compileAsync` before first draw; the stack physics recording yields every 30 steps. The hero exit parallax translates only (no scale on the video layer).
+- *Film.* Re-cut at every frame (289 per size: 1280 w desktop ≈11 MB, 720 w mobile ≈4.5 MB). Frames are fetched coarse-to-fine and decoded with `createImageBitmap`; the playhead eases toward scroll (light, frame-rate-independent catch-up) and blends adjacent frames; the film track is 440vh desktop / 400vh mobile (~3.4 screens of scroll; the owner found 820vh too slow, 19 Oct 2026); canvas backing store capped (DPR ≤ 1.25, ≤ 1920 px). Frames 79–103 (empty navy) are skipped. Track 460vh desktop / 400vh mobile.
+- *Theme switch.* `scripts/theme.ts`: circular View Transition reveal from the toggle (crossfade fallback, instant for reduced motion); `<meta name="theme-color">` follows the theme (`#041e3b` / `#f4f4f1`), including the saved-theme inline script. The header now uses theme colours everywhere.
+- *Light hero.* Until a light source image exists, light theme lifts the same media (`filter: brightness(1.32) saturate(.82) contrast(.92)`) under an ivory gradient (`.hero-shade-light`) with navy type. Swap in a real light poster/video when the owner supplies one.
+- *Blending.* Hero bottom, Forge top and press bottom feather into the page background; purpose band fades in and out of the panel colour; the press footage opens from a rounded window to full bleed (GSAP scrub, clip-path).
+- *Stack and knock scene* (`StackDrop.astro`, `scripts/stack-scroll.ts`, `catalogue/stack-scene.ts`): between Meet and the Forge. Five hollow catalogue blocks (sculpture pose) drop into place over the first 40% of scroll, hold, then fall using a cannon-es simulation recorded once on load (seeded, 60 fps, 4.2 s) and scrubbed by scroll, so it rewinds exactly. Camera shake comes from recorded impacts. 380vh desktop / 320vh mobile. Lines: “Stacked high.”, “Knocked down.”, “Still in one piece.” plus a note that it is a simulation. **The last line implies durability; owner approval needed.** Fallback still: `public/catalogue/stack.webp`.
+- `scripts/capture-catalogue.mjs` also captures `stack.webp`; `ONLY=scenes` re-captures just ring and stack. Capture mode (`html[data-capture]`) disables smooth scrolling and idle motion.
+- Verified: astro check, build, verify:seo, verify:enquiry, Playwright captures (1440 dark/light, 390 light), theme toggle mid-transition capture and toolbar colour, range interaction regression. Headless WebGL is software-rendered, so scroll frame timings there do not represent real GPUs; real-device smoothness still needs a check.
+
+**Revision 3 — 19 October 2026 (build story; film removed):** supersedes the page order and Stack/Forge notes above.
+- **Page order now:** header → hero → build story (`#meet-blockforge`) → press band → range → purpose → enquiry → footer. The mixing film (Forge) and the stack-and-knock scene are off the page at the owner's request "for now". Their source is in `artifacts/archive/2026-10-19-rev3-unused/` (files renamed `.bak`; restore by renaming and re-importing in `Home.astro`). Film frames remain in `public/media/forge/`.
+- **Build story** (`BuildStory.astro`, `scripts/build-story.ts`, `catalogue/build-scene.ts`): one pinned 820vh (720vh mobile) WebGL scene. Beats by scroll: Meet copy + turning ring (0–0.10) → the 14 ring blocks fall out of the ring (0.10–0.24) → square split-face pavers ripple out with an I-shape interlocking path to the door (0.18–0.40) → hollow 9-inch blocks raise 11 courses with alternating corners, half blocks at a door and five windows (0.38–0.64) → Lebanese blocks between concrete ribs fill the slab, ring beam on top (0.64–0.76) → stone-dust fence with a gate and interlock kerbs (0.76–0.90) → camera finishes front-left on the house. Lines: “It starts with a single block.” / “Pavers and interlocks lay the ground.” / “Hollow blocks raise the walls.” / “Lebanese blocks fill the slab.” / “Stone-dust blocks close the yard.” / “From nothing to a home. All it takes is a block.” The approved Meet copy is the opening beat. Owner should confirm the product-use lines (for example, Lebanese blocks for slabs).
+- Rendering: InstancedMesh batches (~1,500 placements), sorted by appearance so only blocks that have appeared are drawn; batches outside the moving window are skipped; textures pre-uploaded; shaders compiled async; DPR ≤ 1.25 with automatic drop to 1× if frames run long. Measured on Intel UHD 620 (real GPU via ANGLE D3D11 in headless Chromium): 56–60 fps average through the story, occasional single long frame.
+- Fallbacks: `public/catalogue/house.webp` (finished house) and `ring.webp`; reduced motion and no-JS show the Meet copy, ring still, all six lines and the house still.
+- **Bug fixes:** theme toggle no longer jumps the page (its href carried the URL `#hash`, which the smooth-scroll library treated as an in-page anchor; href now has no hash and the click stops propagation). Hero film fades in over its identical poster (1.4 s) and plays at 1× to its last frame; 0.5 s before the end a 2.6 s decelerating CSS push-in (scale 1.025) carries the motion to rest. (Slowing playbackRate was removed: the footage is ~16 fps in a 24 fps file, so slowed playback stuttered and read as breaking.)
+- Capture tooling now uses the real GPU (`--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist`); `ONLY=scenes` re-captures `house.webp`.
+
+**Revision 4 — 19 October 2026 (new hero film, press band removed, Meet film pipeline):**
+- Hero media replaced by the owner's clearer film (`Downloads/hf_20261018_102422_….mp4`, 1820×1136, 5 s): `public/media/hero/` posters and `push-1820/1100.mp4` re-encoded (CRF 19/22); previous hero files in `artifacts/archive/hero-v1/`.
+- Press band removed from the page (`artifacts/archive/2026-10-19-rev3-unused/components/PressBand.astro.bak`). Page order: header → hero → Meet BlockForge story → range → purpose → enquiry → footer.
+- Meet BlockForge now has two renderers in `BuildStory.astro`: the generated film (scroll-scrubbed canvas, `scripts/meet-film.ts`) when `public/media/meet/meta.json` exists, otherwise the 3D build story. Prepare a film with `node scripts/prepare-meet-film.mjs <video>`. Story beats live in `src/content/story.ts` (a tiny module, so three.js no longer loads eagerly with the story script).
+- Higgsfield: the Kling 3.0 film is **not generated yet**. The Plus plan (73.25 credits) is on a free trial, and Higgsfield blocks CLI and connector generations during the trial; no credits were spent. The recipe (start frame from `ref-seven-blocks.png` via GPT Image 2.5, then Kling 3.0 pro 10 s silent), prompts and website steps are in `artifacts/kling/PROMPTS.md`. Budget agreed with the owner: keep at least 20 credits.
+
+**Revision 5 — 19 October 2026 (Kling film live in Meet BlockForge):**
+- The owner generated the film on higgsfield.ai (Kling 3.0, 10 s, 1912×1080, 24 fps, 241 frames) from the recipe in `artifacts/kling/PROMPTS.md`. Source kept at `artifacts/kling/meet-film-kling3.mp4`; frames prepared with `scripts/prepare-meet-film.mjs` into `public/media/meet/` (desktop 9.2 MB, mobile 4.5 MB, loaded coarse-to-fine).
+- Meet BlockForge now renders film mode. Scroll is mapped to film time piecewise (`FILM_MAP` in `src/content/story.ts`): the still moment after landing (1.6–3.8 s) is compressed, and each build beat gets room. Film lines follow the footage's order: “It starts with a single block.” / “Hollow blocks raise the walls.” / “Pavers fill the compound.” / “The roof slab goes on.” / “Stone-dust walls and interlocks finish the street.” / “From nothing to a home. All it takes is a block.” The 3D story keeps its own lines for fallback use.
+- Light theme: the film section is a dark stage in both themes (`stage-dark`, `--page-bg` token); 26vh fades at its top and bottom blend into the page colour. On tall screens, the canvas fills above and below the frame with colours sampled from the film's own top and bottom rows and feathers the frame edges, so there is no visible box.
+- Performance: the studio no longer builds a PMREM/RoomEnvironment (hemisphere fill raised to 2.4 instead); product stills were regenerated under the new lighting. Production build on Intel UHD 620: no long tasks over 150 ms while scrolling the film, 54–60 fps. (Dev-server measurements overstate first-use costs because Vite compiles modules on demand.)
+- Reduced motion and no-JS: Meet copy, the six lines and `public/media/meet/last.webp`.
+- Higgsfield credits: the generation was done by the owner on the website, so this session spent none.
+
+**Stale/pending:** `verify:browser`, `verify:forge`, `verify:page` and `verify:assets` target the previous GLB/video implementation and need rewriting. FigCraft native sync was **not** done (the FigCraft MCP server failed to connect this session); the `.figcraft` file still shows the previous design. Light theme background moved from #F7F5F0 to cool concrete #F4F4F1. Owner review needed: chapter copy, press-band line, colour preset names, and whether to keep the colour-preview note.
+
+
+This is the starting document for another LLM or developer continuing the project. It consolidates the user's decisions and the current code/design state as of **18 October 2026**. New user instructions supersede this document. The root `AGENTS.md` points here; older `.fig` imports, screenshots, prototype notes and progress entries are historical references.
+
+## 1. What exists and where to work
+
+Workspace: `C:/Users/bbamz/Desktop/norstar/website-3`.
+
+- A working Astro website with light/dark routes, real Three.js product models, native product links and an enquiry endpoint.
+- The editable native design: `Norstar — Website Design.figcraft` in the workspace root. It contains four homepage layouts, reusable components, product states and an off-page handoff frame. Native Forge film sync is pending; current native Forge visuals still show the previous static placeholder.
+- The supplied `blockforge-preview.html` was an interaction reference, not the brand or geometry source. Do not copy its placeholder logo, sketch/review UI, draft badges or placeholder products.
+- The two sibling projects (`website`, `website-2`) are separate Next applications. No existing Astro source was found here at the start, so this Astro project was created in this directory. Continue it rather than starting another stack.
+
+Tested tooling: Node 26.3, npm 11.6, Astro 7.4.0, `@astrojs/node` 11.1.8, Three.js 0.186.1. Use `package-lock.json` for the actual dependency versions. Interactivity is Astro markup plus TypeScript; React is not required. GSAP remains a dependency of the archived Forge experiment and is not imported by the current Forge component.
+
+## 2. User decisions that must survive a rebuild
+
+1. One responsive design in two themes, not competing website concepts.
+2. Retain the authentic Norstar logo, factory-photo hero, typography and navy/gold identity.
+3. Hero image is the newest supplied WebP. Use the exact asset, without generation or another compression pass.
+4. Dark hero gradients extend farther across desktop and down mobile. Preserve the light treatment.
+5. Meet has **all ten** products in **one revolving ring**. No arrows, single featured-product carousel, per-product names or specifications here. Detailed product discussion belongs later.
+6. Keep the ring compact; pavers and interlocks must be present. Preserve physical product proportions/relative scale. The orbit line is visibly gold.
+7. The user-approved Forge scroll film is implemented; the particle Forge remains rejected. Native sync and real-device acceptance are pending.
+8. **Explore the range is approved.** Do not redesign its layout, product families, controls or geometry during unrelated work.
+9. Keep the Norstar purpose section immediately before the enquiry, followed by the footer. “Building a responsible supply chain” links to the separate EPC page.
+10. Do not invent strength, weight, compliance or performance claims.
+
+## 3. Page order and content
+
+| Order | Anchor | Current content / behaviour |
+| --- | --- | --- |
+| 1 | Hero | Factory WebP, company logo, navigation, “Building the future. Shaping tomorrow.” and enquiry/explore links |
+| 2 | `#meet-blockforge` | Introduction on the left, decorative ten-product 3D ring on the right; text first and ring below on mobile |
+| 3 | `#forge` | “The Forge.” introduction and scroll-scrubbed film; static reading layout for reduced motion/no-JS |
+| 4 | `#product-range` | Approved family/size selector, real product viewer, dimensions and enquiry CTA |
+| 5 | `#norstar` | Responsible-supply-chain introduction, linking to `/epc/` or `/light/epc/` |
+| 6 | `#enquiry` | Labelled form and direct email link, followed by the footer |
+
+Meet copy is fixed in `MeetBlockForge.astro`:
+
+- Label: `02 / MEET BLOCKFORGE`
+- Heading: `Meet Norstar BlockForge.`
+- Body: `Norstar BlockForge brings concrete blocks and paving products to construction projects.`
+- Support: `Explore our block and paving range, and speak with us about your project requirements.`
+- Link: `Explore Norstar BlockForge`, targeting the product range.
+
+Forge uses four editorial chapters and native links to the range. Draft process claims and strength pills are hidden pending owner approval; footage does not show moulding.
+
+## 4. Hero: latest source and sharpness
+
+**Current website source:** `public/images/factory-photo.webp`.
+
+- User-supplied dimensions: **1672 × 941**.
+- SHA-256: `ff24e0323f819da536c8b336b177e8168144af623a3eda1c4175266a0b53828c`.
+- Original attachment was `codex-clipboard-2c39fd70-c003-46ef-946f-94dfabf4c7c3.webp`; the durable copy is in `public/images/`.
+- This replaces `factory-photo-clear.png`, which replaced the original extracted `factory-photo.png`. Those PNGs are historical, not current alternatives.
+- `Hero.astro` uses a normal `<img>` directly. There is no Astro image-service resampling, blur placeholder, AI regeneration, CSS blur or image sharpening. Keep the native asset bytes unchanged. A format change does not create additional resolution; if greater detail is needed beyond this source, request a higher-resolution original.
+- The image is decorative, with empty alt text; the logo has meaningful alt text. The photo covers the hero and is cropped rather than distorted. Existing mobile crop deliberately keeps the block-production area in view.
+
+Desktop dark horizontal navy overlay, colour `#041E3B`:
+
+| Position | Alpha |
+| --- | --- |
+| 0% | .99 |
+| 30% | .98 |
+| 48% | .94 |
+| 62% | .78 |
+| 78% | .46 |
+| 100% | .22 |
+
+Desktop dark vertical fade: alpha .5 at top, 0 at 20% and 48%, .55 at 78%, 1 at bottom. Mobile dark vertical overlay: 0%/1, 32%/.99, 53%/.94, 75%/.5, 90%/.15, 100%/1. The exact CSS is in `global.css`. Native FigCraft uses equivalent gradient stops with byte-alpha rounding; its obsolete extra solid navy wash is hidden to avoid doubling the overlay. Light overlay rules are unchanged.
+
+## 5. Design foundations and responsive layout
+
+Fonts are local, licensed TTFs in `public/fonts/`, with OFL licences alongside them:
+
+- Manrope 600 for headings.
+- Inter 400 for body/control text; browser synthesis supplies occasional stronger weight.
+- IBM Plex Mono 400 for section labels.
+
+| Token | Dark | Light |
+| --- | --- | --- |
+| Background | `#041E3B` | `#F7F5F0` |
+| Foreground | `#FFFFFF` | `#041E3B` |
+| Muted | `#B3C2D2` | `#536273` |
+| Text gold | `#F4CD75` | `#986116` |
+| Action fill | `#E3952A` | `#E3952A` |
+| Panel | `#0B2B49` | `#ECE8DF` |
+| Border | `#38506A` | `#CFC9BC` |
+
+The Meet orbit itself is explicitly **`#F4CD75`, 80% opacity**, in both themes. Its Three.js material has `toneMapped: false` so scene tone mapping does not mute the gold. The secondary depth guide in FigCraft is hidden; there is one visible main orbit.
+
+Desktop design width is 1440 with a 1280 px content area and 80 px side margins. Mobile reference is 390 with 24 px margins / 342 px content. The website uses a fluid max-width container and changes to stacked layouts at 1000 px. Meet is a two-column grid above that breakpoint, with desktop 48/54 px heading, approximately 480 px copy + 120 px gap + 680×520 px ring area. On mobile the heading is 44/50 px and the reserved ring area is 300 px high. Hero heights are 900 px desktop / 1040 px mobile. The Forge film uses a 16:9 visual with responsive sticky staging; reduced motion/no-JS keep the stacked reading layout.
+
+These are implementation facts; consult the existing CSS/components before recreating styles. FigCraft PNG product compositions are static layout references, while real GLB camera framing and physical scale are implemented in code. Extra keyboard controls in the website are intentional accessible equivalents of drag.
+
+## 6. Meet ring: implemented real 3D
+
+Files: `src/scripts/meet.ts`, `ring-scene.ts`, `models.ts`, `src/data/products.ts`.
+
+- Ten GLBs are loaded, centred without normalising their size, and arranged around a parent group at radius **0.95 m**.
+- Only the parent group's Y axis changes, at **2π / 20 radians per active second**. No AnimationMixer or individual turntable clip is used.
+- An orthographic camera remains fixed at `(0, 1.65, 2.7)` looking at the ring centre. The introduction, navigation and camera never revolve.
+- The gold guide is a 128-point Three.js LineLoop at Y = −0.1 m, same radius as the ring. Gold colour/opacity are specified above.
+- Renderer and GLBs import lazily near the viewport. IntersectionObserver and `visibilitychange` stop offscreen/hidden animation and reset timing on resume. DPR is capped at 1.5.
+- The canvas is decorative, `aria-hidden`, within an inert container and outside keyboard navigation.
+- Layout space is reserved. A complete-ring PNG is visible during loading, for reduced motion, unavailable WebGL, model failure, context loss and no JavaScript.
+- The current fallback is **`public/images/complete-ring-gold.png`**, captured from the actual GLB renderer after the gold-line update. Re-capture it whenever camera/geometry/orbit appearance changes. Never create it by flipping or spinning flat product PNGs.
+- At initial reduced motion, the renderer and GLBs are not requested. Toggling the preference stops the ring and restores its static image.
+
+## 7. The Forge: scroll-scrubbed film (implemented 18 October 2026)
+
+`Forge.astro` now implements the user-approved Phase 3 scroll film. It loads a prepared 10.875 s H.264 video (desktop 1280×720, mobile 854×480, GOP 2, no B-frames, faststart) and seeks it via scroll progress through four editorial chapters (Materials 0–1 s, Mix 1–3 s, Mould 3–4.5 s text-only, Finished 4.5–10.875 s). The video loads lazily near the viewport; muted playsinline, no autoplay. Scroll seeking uses a passive listener with rAF 0.15 interpolation; chapter weights map progress to time. Desktop wraps 400 svh with sticky 100 svh stage; mobile 350 svh with centered stage. Reduced motion and no-JS show the final poster (`forge-last.webp`) and stacked chapter text; blocked/slow connections show the first poster (`forge-first.webp`) with no crossfade to last. Process claims (`strength.headline`, `strength.perFamily`, `strength.footnote`) and strength pills remain hidden pending owner approval (`processClaimsConfirmed = false`). The earlier particle Forge (`forge.ts`, `forge-runtime.ts`) and its FigCraft storyboard page are archived and rejected; they are not a brief to restore. Native FigCraft sync for this revision is blocked (no edits were made); browser test suite passed (Chromium 320/390/768/1440 both themes, forward/back seek, anchors, reduced/no-JS/blocked video). `npm run verify:forge` runs the dedicated browser check. Wider full-page suite passed all six viewport/theme combinations against development preview (`PREVIEW_URL=http://localhost:4321`), including product controls, mocked form, reduced motion, native links and API rejection; `verify:assets` and `verify:enquiry` passed. No production-preview full-page test, real-device, Safari or Firefox test. No real email sent. Media preparation: `node scripts/prepare-forge.mjs <source.mp4> <ffmpeg.exe> [last-motion-frame]` produces the two videos, two posters, `media.json` with chapter weights and trim metadata, and `inspection.json` with frame deltas. The retained source is `artifacts/forge-film/source/forge-original.mp4`.
+
+## 8. Product assets and geometry — all exports complete
+
+Source pack was `C:/Users/bbamz/Downloads/norstar-3d-product-models.zip`. The extracted copy used for export is `.codex-qa/product-assets/norstar-3d-products/`; `models/` contains Blender masters, `previews/` original PNGs, `validation.json` and `START-HERE.md` the source dimensions. `.codex-qa` is ignored, so a fresh checkout may need the source pack extracted again. The browser-ready GLBs and original PNGs are durable under `public/`.
+
+| Product ID | L × W × H, mm | Required geometry |
+| --- | --- | --- |
+| hollow-6inch | 450 × 150 × 225 | Two rounded rectangular through-cores, closed long side faces |
+| hollow-9inch | 450 × 225 × 225 | Two cores, wider block |
+| lebanese-6inch | 400 × 150 × 200 | Nine staggered openings, including smaller end openings |
+| lebanese-9inch | 400 × 225 × 200 | Thirteen openings in 4 / 5 / 4 pattern |
+| stone-dust-6inch | 450 × 150 × 225 | Two cores, darker concrete |
+| stone-dust-9inch | 450 × 225 × 225 | Two cores, darker concrete |
+| interlock-60mm | 200 × 100 × 60 | Grooved rectangular solid, top channel; not invented zigzag paving |
+| interlock-80mm | 200 × 100 × 80 | Thicker version of the same supplied form |
+| paver-60mm | 200 × 200 × 60 | One square slab with shallow cross joint |
+| paver-80mm | 200 × 200 × 80 | Thicker square slab |
+
+Blender 5.2.2 automation baked 1024×1024 colour and tangent-normal maps, applied existing modifiers, triangulated and exported one selected product mesh per GLB. Studio floors, cameras, lights and animation tracks were excluded. Both maps are embedded; roughness is preserved. Masters and PNGs were not edited. GLB uses metres and +Y up: browser X=length, Y=height, Z=width. Manifold topology, expected opening counts, dimensions and maps are verified. Export details are in `public/models/export-manifest.json` and `docs/ASSETS.md`; script: `scripts/export_products.py`.
+
+The source models are website visualisations, not measured mould tooling. Opening/shell/web sizes, grooves, unseen end details, surface appearance and paving mould dimensions require final review. Preserve these source approximations rather than silently redesigning them. Do not infer structural performance from a render.
+
+## 9. Approved product range: implemented interactions
+
+`ProductRange.astro`, `range.ts`, `range-scene.ts`, `stage.ts`, `particles.ts` and `models.ts` implement the range. Five families each have two sizes. Native anchors point to `/products/[id]/` and `/light/products/[id]/` with `#product-range`, so all twenty variant/theme pages work without JavaScript.
+
+JavaScript enhances selection in place: it updates family/size state, URL, heading, dimensions, geometry description, supplied PNG and accessible announcement. The viewer uses actual baked meshes and consistent physical scale/camera. Product changes fade the preceding mesh into sampled surface points, morph gently to the next real surface, then reveal its material over 1.3 active seconds. `particles.ts` remains active for this approved range effect; do not delete it while archiving Forge.
+
+Drag rotates the viewer parent; buttons rotate left/right by 22.5° or reset it. Buttons provide the keyboard equivalent. Touch uses `pan-y` plus a horizontal drag threshold. Selection races are guarded, and pointer listeners are cleaned up when the viewer is recreated after a motion-preference change. No automatic individual product turntable runs. Reduced motion uses exact supplied PNGs and retains selectors/facts. The enquiry CTA preselects the family and seeds product details without erasing existing user text.
+
+## 10. Enquiry: implemented form; live delivery pending
+
+Recipient is exactly **info@norstang.com** (user supplied; do not silently change its spelling).
+
+Fields: required name, email-or-phone contact and delivery area; optional company, product checkboxes, quantity and project details. Visible labels, required validation, contact-format checks, server validation, field errors, sending state and failure preservation are implemented. Native POST works without JavaScript. The form includes a honeypot and bounded input lengths; the Node endpoint rejects cross-origin requests and has a small per-process rate limit.
+
+Files: `Enquiry.astro`, `scripts/enquiry.ts`, `lib/enquiry-schema.ts`, `lib/enquiry-delivery.ts`, `pages/api/enquiry.ts`.
+
+Delivery uses an isolated Resend HTTP transport. Server-only `RESEND_API_KEY` and `ENQUIRY_FROM` (a verified sender) remain unconfigured. `.env.example` lists them. Runtime environment variables are supported; Astro development also reads `.env`. Without configuration the server returns HTTP 503 and explicitly says the enquiry has not been sent. Success requires an accepted provider response containing a receipt ID. No real email was sent during development verification. Tests mock valid sends; do not send test messages to the real inbox.
+
+The current Node adapter is required for `/api/enquiry`; the rest of the site is prerendered. The production domain is not yet configured. Add its exact hostname to `security.allowedDomains` when deployment is requested. No production deployment or provider account was created.
+
+## 11. File map
+
+| Path | Responsibility |
+| --- | --- |
+| `src/layouts/SiteLayout.astro` | Document, local fonts/CSS import, accessible skip link, theme persistence/toggle |
+| `src/components/Home.astro` | Page sequence and selected-product/theme props |
+| `Hero.astro` | Latest WebP, original branding and hero copy/navigation |
+| `MeetBlockForge.astro` | Static copy, reserved inert ring container, static fallback |
+| `Forge.astro`, `src/scripts/forge-film.ts` | Responsive film, lazy sources, scroll seeking and static fallbacks |
+| `src/content/forge-chapters.ts`, `strength.config.ts` | Chapter mapping and owner-gated claims |
+| `scripts/prepare-forge.mjs`, `verify-forge.mjs` | Media preparation and dedicated browser checks |
+| `ProductRange.astro` | Approved selectors, product facts, fallback and accessible turning controls |
+| `Enquiry.astro` | Labelled form and email link |
+| `Purpose.astro`, `PurposeFooter.astro` | Supply-chain introduction before enquiry; separate shared footer |
+| `EpcPage.astro`, `pages/epc.astro`, `pages/light/epc.astro` | Separate EPC journey in both themes; native stage anchors and links back to range/enquiry |
+| `SectionIntro.astro` | Reusable section heading/body layout |
+| `src/styles/global.css` | Tokens, fonts, shared and responsive styling; hero gradient stops |
+| `src/data/products.ts` | Authoritative frontend product metadata and family definitions |
+| `src/pages/index.astro`, `light.astro` | Default theme entry routes |
+| `src/pages/products/[id].astro`, `light/products/[id].astro` | Prerendered variant pages |
+| `public/models/` | Ten GLBs and export manifest |
+| `public/products/` | Unchanged supplied PNG previews |
+| `public/images/` | Latest hero WebP, original logo SVGs, current complete-ring fallback and older reference images |
+| `artifacts/previews/` | Browser/native captures and generated gallery; outside the customer site |
+| `artifacts/verification/` | Structured checks and design-sync evidence |
+
+## 12. FigCraft: current file and important IDs
+
+The installed native application exposes a local control API. At the last sync its process was `figcraft.exe --control 7979`; an earlier session used 7980. **Discover the active port before reconnecting.** The CLI is `C:/Program Files/FigCraft/figcraft-cli.exe`. Commands and tool schemas come from `commands --json` or MCP `tools/list` / `list_commands`; do not guess mutation parameters. Use the native app/CLI for `.figcraft`, not Figma cloud tools without a real Figma destination.
+
+| Theme / viewport | Homepage | Forge section instance | Forge component | Ring component |
+| --- | --- | --- | --- | --- |
+| Dark desktop | 3 | 5673 | 4774 | 1675 |
+| Dark mobile | 117 | 5895 | 5218 | 1702 |
+| Light desktop | 254 | 6120 | 4996 | 1729 |
+| Light mobile | 367 | 6342 | 5443 | 1756 |
+
+Homepage page: 2. Product states page: 3368. Sections/form/handoff page: 4733. Existing sources/assets page: 6597. Archived rejected Forge page: 2519. Current off-page handoff frame: 6567. Approved WebP reference image: 6598; its native embedded image hash matches the website asset SHA-256.
+
+Hero backgrounds: 4, 118, 255, 368. Main dark gradients: 6 (horizontal desktop), 7 (vertical desktop), 120 (mobile). Obsolete extra solid washes 5 and 119 are hidden. Gold ring guide masters: 2015, 2141, 2267, 2393; their instances inherit the style. Current film placeholder stage masters: 6601, 6621, 6641, 6661. IDs can change after structural edits; inspect names and hierarchy before reuse.
+
+Edit reusable component masters when possible so homepage instances stay synchronised. Description support is component-only in the current native API; use visible text in the off-page handoff frame for broader annotations. Save a version/backup before a major change, preserve unrelated user edits, save the authoritative root file, render the affected layouts and verify the persisted document. A CLI export can create .fig experimentally, but `.figcraft` is the reliable editable source here.
+
+The last sync updated all four hero backgrounds, dark gradients, four ring masters and inherited guides, four Forge component masters and their homepage instances. Homepages were resized to their footer bottoms after layout reflow: 5039 px desktop / 6101 px mobile. Header/logo nodes were unchanged. Product range content was preserved; only its vertical page position followed the Forge reflow. Native exports are `figcraft-homepage-*`, `figcraft-forge-*`, `figcraft-ring-*` in the preview folder. The current handoff frame replaces stale GLB-export and particle-Forge instructions.
+
+## 13. Run, preview and verify
+
+```powershell
+npm ci
+npm run dev
+# http://127.0.0.1:4321/ and /light/
+
+npm run check
+npm run build
+$env:HOST='127.0.0.1'
+$env:PORT='4323'
+npm start
+# production build: http://127.0.0.1:4323/
+```
+
+Capture gallery, separate from the customer page:
+
+```powershell
+node scripts/build-preview-gallery.mjs
+python -m http.server 4324 --bind 127.0.0.1 --directory artifacts/previews
+```
+
+Existing checks:
+
+- `npm run verify:assets`: ten GLBs, dimensions, topology/openings, embedded maps/tangents, mesh-only/no animation.
+- `npm run verify:browser`: Meet at 390/768/1440 px in both themes, framing and physical scale, a full revolution, camera stability, lazy loading, offscreen pause, controlled hidden-state event, reduced motion, no WebGL, failed GLB and no-JavaScript fallback. Set `PREVIEW_URL` to use the production port.
+- `npm run verify:forge`: dedicated film checks; set `PREVIEW_URL` for a non-default server (default localhost:4321). Evidence: `artifacts/forge-film/browser/results.json`.
+- `npm run verify:page`: wider page regression; historical reports do not establish current film acceptance.
+- `npm run verify:enquiry`: validation, fixed recipient, provider receipt, rejection/network/missing-configuration boundaries using a mock transport.
+- `node scripts/preview-meet.mjs`: captures the real ring and refreshes the gold fallback. Rebuild or copy the generated asset into the production output before checking production fallbacks. It supports `PREVIEW_URL`.
+
+The latest WebP/gold revision passed all six width/theme checks, exact website/native asset hashes and saved native structure checks; see `artifacts/verification/webp-gold-revision.json` and `meet.json`. The revolution measured 20.00 s using paired animation-frame timestamps, avoiding wall-clock and software-rendering sample skew. The full initial feature checks also passed at all six width/theme combinations. A browser hidden-state event was tested through a controlled override, not a physical tab switch; do not overstate that evidence. Additional lifecycle checks covered reduced-motion changes, context loss and pointer cleanup. The build reports a large lazy Three.js chunk advisory; the hero does not eagerly load that engine, and reduced motion avoids the ring renderer/assets.
+
+On future visual changes, run appropriate type/build checks and inspect real browser/native exports at the relevant widths/themes. Do not repeatedly retest unchanged low-impact code without a reason. Never claim a screenshot or storyboard proves live WebGL motion. Refresh the preview gallery after captures so it does not show rejected states as current.
+
+## SEO/share metadata — implemented 18 October 2026 (current)
+
+`SITE_URL` is an optional build-process environment value, validated in `astro.config.mjs` as an HTTPS origin without credentials/path/query/fragment. It is deliberately not loaded from `.env` by that config. When present, `SiteLayout.astro` emits absolute canonical, Open Graph, Twitter and minimal Organization JSON-LD values using the existing Norstar name/logo and unchanged factory hero image. Theme variants canonicalise to their default-theme path; products expose existing labels/dimensions. `robots.txt` allows crawling except `/api/` and advertises `sitemap.xml`; sitemap lists home, EPC and ten canonical product routes once.
+
+When `SITE_URL` is absent, site pages are `noindex, nofollow`, robots disallows crawling and sitemap has no URLs; origin-dependent metadata/JSON-LD is omitted. This guards against accidental indexing of local or unconfigured builds; it is not access control. Before public launch, set the real origin at build time and separately configure the real deployment hostname under `security.allowedDomains`. No production domain is currently approved.
+
+`npm run verify:seo` checks the built output. It does **not** build itself or switch origin modes automatically — run a matching build first:
+- No-origin: `npm run build && npm run verify:seo`
+- Configured: `SITE_URL=https://example.test npm run build && SITE_URL=https://example.test npm run verify:seo -- https://example.test`
+Rebuild without SITE_URL after testing. Build warning for the existing >500 kB Three.js chunk remains.
+
+## 14. Remaining work and non-goals
+
+
+- Phase 3 film is implemented, not fully accepted: native FigCraft sync is blocked (no edits); real devices, Safari and Firefox remain untested. Owner approval is needed for process claims/pills.
+- Phase 5 live email remains blocked by credentials; no real mail sent. Configure provider key and verified sender, then test only with explicit authorisation. Phase 7 launch/deployment remains incomplete.
+- Final product review of source approximation details and paving mould sizes.
+- EPC destination is implemented at `/epc/` and `/light/epc/`. Production hosting/domain remain to be confirmed.
+- Anatomy and wall-building demonstrations remain optional later ideas, not part of the current page.
+- Do not import the reference HTML's draft tools or restore the rejected particle Forge. Do not rebuild the approved range, invent products, change the corporate logo or regenerate supplied assets during unrelated changes.
+
+Keep this document, `MOTION_SYSTEM.md`, `ASSETS.md`, `PROGRESS.md`, the native off-page handoff and the actual implementation aligned as the user's decisions evolve.
+
+## 15. Latest design revision — EPC destination
+
+The user moved “Building a responsible supply chain” ahead of the contact form and requested a separate EPC page. The pasted HTML is reference only. The new page uses Norstar typography and themes, explains Engineering / Procurement / Construction and their handoffs, and connects back to the approved BlockForge range and enquiry. It uses native stage links and static content, without autoplay or a scrub animation. No draft/review UI from the reference is included. The original hero and product experience are unchanged.
+
+Native page `07 / EPC — connected project journey` contains desktop/mobile layouts in both themes; current frame IDs and sync evidence are in `artifacts/verification/epc-design-sync.json`. Four homepage layouts have the new order and CTA. Browser testing at 390/768/1440 is explicitly deferred at the user’s request for this revision; previous browser reports do not validate the EPC page or revised section order. Source/type and production build checks are the current verification scope. Native renders are in the preview gallery.
+
+## Light-theme correction — 17 October 2026
+
+The supply-chain section and shared footer now follow the selected theme. Removed fixed navy surfaces, white text and dark-theme supporting colours from these sections in favour of the existing background/panel/foreground/muted/gold/border tokens. The footer uses both supplied logo variants, switched with the existing theme selectors. Light uses warm ivory surfaces, navy text and muted slate; dark retains its original appearance. Updated both light native component masters and their inherited homepage/EPC layouts; preserved current live document edits. Refreshed native previews. Browser testing remains deferred at the user’s request.
+
+## Hollow-block material/shape sample — 17 October 2026
+
+User requested a single hollow-block Blender review before extending changes to the other products. The isolated 6-inch study is in `artifacts/model-review/hollow-6inch-v1/`; reproducible scripts are `scripts/prepare_hollow_textures.py` and `scripts/review_hollow_sample.py`. Source-mesh audit found equal 450 × 150 mm outer top/bottom extents and 225 mm height; no outer taper was found. Preserve the supplied core/groove geometry. Sample reduces the edge bevel from 1.2 to 0.6 mm and uses separate top/side material patches extracted from the newly supplied `Downloads/norstar-code-only/assets/products/hollow-block-6.png`. Broad lighting is normalised; bump and roughness are inferred, not recovered physical maps.
+
+Historical sample stage: the user subsequently approved this surface method and requested it across the collection; see Product library V2 below. At the initial sample stage, source Blender masters, production GLBs, supplied PNGs, website source and native layouts were unchanged. Front/end/top/angled orthographic Blender renders and an editable packed `.blend` are the review deliverables. Browser testing remains deferred; no browser checks or website deployment are needed for the isolated sample. Review its shape and finish before extending or baking it into production assets.
+
+## Product library V2 — approved surface method across ten products
+
+The user approved the hollow-block sample and requested the same approach for the other products, documentation for future interlock designs, and replacement in the editable design. All ten products now have new packed Blender working models and transparent renders in `artifacts/product-library-v2/`. This is a family-specific image-derived material update with maximum 0.6 mm bevels; original mesh vertices, physical dimensions, holes and grooves are retained. Top/side finishes are separated. No taper was introduced or corrected where none existed. Roughness/bump remain estimates, texture repetition is possible, and stone-dust source resolution is limited.
+
+Reusable instructions and properties: `docs/PRODUCT_CREATION.md`, `docs/product-library-v2.json`, `docs/new-interlock.template.json`. Original source copies and supplied references are durably preserved under the new library; the models contain packed maps. New interlock moulds need a confirmed outline, footprint, thicknesses and edge/groove/lug details; do not infer a generic pattern or reuse the current mould automatically. Native component/page IDs: `docs/figcraft-product-map.json`. Build/replacement scripts are in `scripts/prepare_product_library_textures.py`, `build_product_library.py`, `build_product_library_gallery.py` and `sync_product_library_figcraft.py`.
+
+The ten native product masters are replaced with actual Blender-rendered RGBA cutouts. Changes propagate to the four light/dark desktop/mobile homepages, four ring compositions and forty product-range states. Source geometry, approved controls, user layout edits, hero/Forge/EPC content and native prototype IDs are preserved. A new internal `08 / Product library V2 — models and creation properties` page documents the collection outside customer frames. New image children are fitted to the actual existing instance sizes to avoid FigCraft’s master-size insertion behaviour. The authoritative `.figcraft` is saved; native render hashes and persisted structure are verified. Gallery: `artifacts/product-library-v2/index.html`; native evidence: `artifacts/product-library-v2/native-sync-report.json`; geometry/texture report: `artifacts/verification/product-library-v2.json`.
+
+The approved V2 collection is now synchronised to the website as required by the project handoff. All ten production GLBs contain baked base-colour, tangent-normal and roughness maps; updated transparent range fallbacks are in `public/product-renders/`. The ring still is freshly generated by the actual GLB renderer. Previous web assets are backed up; supplied original PNGs and Blender masters remain unchanged. No deployment, enquiry submission or browser test suite was run. A hidden browser renderer was used only to produce the required ring fallback asset. The native renders remain static design references.
+
+### Website synchronisation — 18 October 2026
+
+All ten V2 models are installed under `public/models/`, each with three embedded 1024 px colour/normal/roughness textures. New range fallbacks: `public/product-renders/`; source PNGs in `public/products/` are preserved. The real GLB ring fallback was regenerated, then copied to the build output. Source dimensions and +Y-up bounds, topology, tangents, maps, source hashes, 40 native states/four rings and inherited image sizing are verified. Source check and production build are the verification scope; browser suites remain deferred. The only hidden-browser work generated the required ring still. Previous production assets and source snippets are backed up in `artifacts/product-library-v2/website-before-v2/` (code backups use `.bak` to stay outside type checking). The existing lazy Three.js chunk advisory remains. No deployment or real enquiry was sent.
+
+## 9-inch Lebanese reference correction — 18 October 2026
+
+The user flagged the 9-inch Lebanese against `lebanese-block-9.png`. The former source had generic smooth oval cuts and the common low camera angle made them read as shallow holes. This product now uses thirteen traced, tapered/rounded mouth silhouettes in the same 4 / 5 / 4 arrangement, with the small end cores and central end groove. Overall dimensions remain 400 × 225 × 200 mm; the other nine approved models are reused unchanged. The original supplied source is preserved; the corrected working geometry source is `artifacts/product-library-v2/corrected-sources/lebanese-9inch.blend`.
+
+Reproduction: `scripts/trace_lebanese_9inch_reference.py` projectively rectifies the photographed top plane, thresholds/smooths thirteen opening regions and records convex smoothed profiles in `artifacts/model-review/lebanese-9inch-correction/traced-profiles.json`. `scripts/correct_lebanese_9inch.py` extrudes these profiles as actual bores and checks manifold topology, Euler −24 and all thirteen through-rays. Recipe: this product’s `geometry_recipe` in `docs/product-library-v2.json`. These contours follow visible image boundaries and remain visual estimates affected by the photo, not measured factory tooling. Unseen internal taper is not inferred.
+
+The product-specific preview is higher and end-facing, matching the reference more closely. The website range uses the equivalent camera direction and a 0.76 camera zoom only for this product, restoring the existing view for other selections. Meet’s camera, shared parent rotation and all controls remain unchanged. The 9-inch top texture uses deterministic periodic patch quilting from the supplied top surface (seed 42018, 48 px patches, 24 px stride, 1024 px output), removing the obvious narrow-strip repetition; it does not generate a substitute product. Other family finishes are unchanged. Cavity occlusion is kept separate from unlit base colour and packed into the red channel of the roughness/metallic texture for glTF; there are still three embedded maps.
+
+Updated working model, collection gallery, native product master and inherited layouts, web GLB, range fallback and actual-ring still are kept in sync. Evidence and side-by-side comparison are in `artifacts/model-review/lebanese-9inch-correction/`. Source/build, GLB and saved native structure checks cover this correction; browser test suites remain deferred, with hidden rendering used only for the required ring still.

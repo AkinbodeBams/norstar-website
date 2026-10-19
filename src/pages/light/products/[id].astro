@@ -1,0 +1,12 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Home from '../../../components/Home.astro';
+import { products, labelOf, widthMm } from '../../../data/products';
+export function getStaticPaths() { return products.map(product => ({ params: { id: product.id }, props: { product } })); }
+const { product } = Astro.props;
+const label = labelOf(product);
+const title = `${label.charAt(0).toUpperCase()}${label.slice(1)} — Norstar BlockForge`;
+const w = widthMm(product);
+const description = `${product.form}${w ? ` Nominal width ${w} mm.` : ''}`;
+---
+<SiteLayout theme="light" title={title} description={description}><Home selected={product.id} theme="light" /></SiteLayout>

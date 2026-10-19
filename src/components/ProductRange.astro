@@ -1,0 +1,94 @@
+---
+import { categories, colourName, colours, labelOf, products, widthMm, type ProductId } from '../data/products';
+import { planSvg } from '../data/outlines';
+interface Props { selected?: ProductId; theme?: 'light' | 'dark' }
+const { selected = 'hollow-9inch', theme = 'dark' } = Astro.props;
+const prefix = theme === 'light' ? '/light' : '';
+const href = (id: string) => `${prefix}/products/${id}/#product-range`;
+const current = products.find(p => p.id === selected)!;
+const cat = current.category;
+// One tile per model type within a category (sizes are chosen separately).
+const tiles = (c: string) => products.filter(p => p.category === c && (!('size' in p) || p.size === '9 inch'));
+const sizeSiblings = products.filter(p => p.type === current.type);
+const w = widthMm(current);
+const spec = w && 'size' in current ? `${current.size.replace(' inch', '-inch')} (${w} mm)` : '';
+---
+<section id="product-range" class="range" aria-labelledby="range-title" data-range data-product={selected}>
+  <div class="section-width range-head">
+    <h2 id="range-title" class="display">Explore the range.</h2>
+    <p class="muted">Choose a product, turn it in your hand, then stack it up and knock it over.</p>
+  </div>
+
+  <div class="studio section-width">
+    <nav class="studio-cats" aria-label="Product categories">
+      {categories.map(c => {
+        const first = c.id === cat ? current : tiles(c.id)[0];
+        return <a href={href(first.id)} data-cat={c.id} aria-current={c.id === cat ? 'true' : undefined}>{c.label}</a>;
+      })}
+    </nav>
+
+    <div class="studio-types" data-types>
+      {categories.map(c => (
+        <div class="type-list" data-type-list={c.id} hidden={c.id !== cat}>
+          {tiles(c.id).map(p => (
+            <a class="type-tile" href={href(p.id)} data-type={p.type} data-product-link={p.id} aria-current={p.type === current.type ? 'true' : undefined}>
+              <span class="type-plan" set:html={planSvg(p.type)} />
+              <span>{p.name}</span>
+            </a>
+          ))}
+        </div>
+      ))}
+    </div>
+
+    <div class="studio-stage" data-stage>
+      <img class="stage-fallback" src={`/catalogue/${selected}.webp`} alt={labelOf(current)} width="1200" height="900" data-product-image />
+      <div class="stage-canvas" data-range-canvas data-state="static"></div>
+      <div class="stage-tools" data-stage-tools hidden>
+        <div class="segmented" role="group" aria-label="View">
+          <button type="button" data-mode="single" aria-pressed="true">Single</button>
+          <button type="button" data-mode="stack" aria-pressed="false">Stack</button>
+        </div>
+        <button type="button" class="button button-primary button-small" data-knock hidden>Knock it over</button>
+        <button type="button" class="button button-quiet button-small" data-rebuild hidden>Stack again</button>
+        <div class="stage-turn" role="group" aria-label="Turn the product">
+          <button type="button" data-rotate="1" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
+          <button type="button" data-rotate="-1" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+        </div>
+      </div>
+      <p class="stage-hint" data-stage-hint hidden>Drag to turn</p>
+    </div>
+
+    <div class="studio-info">
+      <p class="info-cat" data-product-category>{categories.find(c => c.id === cat)!.label}</p>
+      <h3 class="info-name" data-product-title>{current.name}</h3>
+      <p class="info-form" data-product-description>{current.form}</p>
+
+      <div class="info-sizes" data-sizes hidden={sizeSiblings.length < 2}>
+        <p class="info-label" id="size-label">Width</p>
+        <div class="segmented" role="group" aria-labelledby="size-label">
+          {['9 inch', '6 inch'].map(s => {
+            const sib = sizeSiblings.find(p => 'size' in p && p.size === s) ?? current;
+            return <a href={href(sib.id)} data-size={s} data-product-link={sib.id} aria-current={'size' in current && current.size === s ? 'true' : undefined}>{s.replace(' inch', '″')}</a>;
+          })}
+        </div>
+      </div>
+
+      <div class="info-colours" data-colours hidden={!('colour' in current)}>
+        <p class="info-label">Colour <span data-colour-name>{'colour' in current ? colourName(current.colour) : ''}</span></p>
+        <div class="swatches">
+          {colours.map(c => <button type="button" class="swatch" style={`--c:${c.hex}`} data-colour={c.hex} aria-label={c.name} aria-pressed={'colour' in current && current.colour === c.hex ? 'true' : 'false'}></button>)}
+          <label class="swatch swatch-custom" title="Custom colour"><input type="color" aria-label="Custom colour" data-colour-custom value={'colour' in current ? current.colour : '#a3a3a3'} /></label>
+        </div>
+        <p class="info-note">Colour shown is a preview. Ask us about the colours we can supply.</p>
+      </div>
+
+      <dl class="info-spec" data-spec hidden={!spec}>
+        <div><dt>Nominal width</dt><dd data-spec-width>{spec}</dd></div>
+      </dl>
+
+      <a class="button button-primary" href="#enquiry" data-product-enquiry>Enquire about this product</a>
+      <p class="sr-only" role="status" aria-live="polite" data-product-status></p>
+    </div>
+  </div>
+</section>
+<script>import '../scripts/range';</script>

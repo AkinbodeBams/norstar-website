@@ -1,0 +1,518 @@
+{
+  "version": 2,
+  "status": "Approved hollow-sample method extended to all ten source products",
+  "units": "metres in Blender; dimensions_mm_LWH in specification",
+  "material_method": {
+    "illumination_blur_px": 24,
+    "roughness_formula": "clamp(0.88 + (1 - luminance) * 0.08, 0, 1)",
+    "bump_strength": 0.28,
+    "bump_distance_m": 0.00055,
+    "specular_ior_level": 0.22,
+    "metallic": 0,
+    "bevel_m": 0.0006,
+    "projection": "per-face physical-scale UV; active render UV explicitly set",
+    "top_rule": "face normal z > 0.9",
+    "caveat": "Image-derived colour; roughness and bump estimates. Mirrored tiling can repeat. Not measured PBR maps."
+  },
+  "render": {
+    "engine": "CYCLES",
+    "samples": 16,
+    "resolution": [
+      1024,
+      1024
+    ],
+    "camera": "ORTHO",
+    "orthographic_scale_m": 0.66,
+    "camera_direction": [
+      -0.62,
+      -0.88,
+      0.5375
+    ],
+    "world_strength": 0.25,
+    "key_w": 12,
+    "fill_w": 3,
+    "rim_w": 7
+  },
+  "materials": {
+    "hollow": {
+      "reference": "hollow-block-6.png",
+      "target_srgb": [
+        0.68,
+        0.665,
+        0.63
+      ],
+      "side": [
+        [
+          0.5103668261562998,
+          0.5502392344497608
+        ],
+        [
+          0.5103668261562998,
+          0.7767145135566188
+        ],
+        [
+          0.8851674641148325,
+          0.4920255183413078
+        ],
+        [
+          0.8851674641148325,
+          0.26555023923444976
+        ]
+      ],
+      "top": [
+        [
+          0.6140350877192983,
+          0.3588516746411483
+        ],
+        [
+          0.6419457735247209,
+          0.3835725677830941
+        ],
+        [
+          0.9011164274322169,
+          0.17464114832535885
+        ],
+        [
+          0.8732057416267942,
+          0.16108452950558214
+        ]
+      ],
+      "side_tile_m": [
+        0.56,
+        0.28
+      ],
+      "top_tile_m": [
+        0.46,
+        0.044
+      ]
+    },
+    "lebanese": {
+      "reference": "lebanese-block-6.png",
+      "target_srgb": [
+        0.68,
+        0.665,
+        0.63
+      ],
+      "side": [
+        [
+          0.222,
+          0.22
+        ],
+        [
+          0.235,
+          0.36
+        ],
+        [
+          0.49,
+          0.86
+        ],
+        [
+          0.48,
+          0.72
+        ]
+      ],
+      "top": [
+        [
+          0.38,
+          0.049
+        ],
+        [
+          0.38,
+          0.073
+        ],
+        [
+          0.64,
+          0.073
+        ],
+        [
+          0.64,
+          0.049
+        ]
+      ],
+      "side_tile_m": [
+        0.4,
+        0.2
+      ],
+      "top_tile_m": [
+        0.22,
+        0.025
+      ],
+      "top_reference": "lebanese-block-9.png"
+    },
+    "stone-dust": {
+      "reference": "stone-dust-9inch.png",
+      "target_srgb": [
+        0.38,
+        0.375,
+        0.36
+      ],
+      "side": [
+        [
+          0.48,
+          0.59
+        ],
+        [
+          0.48,
+          0.83
+        ],
+        [
+          0.9,
+          0.48
+        ],
+        [
+          0.9,
+          0.24
+        ]
+      ],
+      "top": [
+        [
+          0.48,
+          0.59
+        ],
+        [
+          0.48,
+          0.83
+        ],
+        [
+          0.9,
+          0.48
+        ],
+        [
+          0.9,
+          0.24
+        ]
+      ],
+      "side_tile_m": [
+        0.32,
+        0.2
+      ],
+      "top_tile_m": [
+        0.32,
+        0.2
+      ],
+      "reference_limit": "341 \u00d7 280 px reference: no additional surface resolution can be recovered."
+    },
+    "interlock": {
+      "reference": "interlock.png",
+      "target_srgb": [
+        0.43,
+        0.44,
+        0.445
+      ],
+      "side": [
+        [
+          0.56,
+          0.55
+        ],
+        [
+          0.56,
+          0.74
+        ],
+        [
+          0.89,
+          0.43
+        ],
+        [
+          0.89,
+          0.25
+        ]
+      ],
+      "top": [
+        [
+          0.31,
+          0.285
+        ],
+        [
+          0.35,
+          0.31
+        ],
+        [
+          0.57,
+          0.17
+        ],
+        [
+          0.53,
+          0.145
+        ]
+      ],
+      "side_tile_m": [
+        0.2,
+        0.12
+      ],
+      "top_tile_m": [
+        0.2,
+        0.12
+      ]
+    },
+    "paver": {
+      "reference": "paver.png",
+      "target_srgb": [
+        0.47,
+        0.49,
+        0.5
+      ],
+      "side": [
+        [
+          0.17,
+          0.67
+        ],
+        [
+          0.17,
+          0.69
+        ],
+        [
+          0.4,
+          0.763
+        ],
+        [
+          0.4,
+          0.74
+        ]
+      ],
+      "top": [
+        [
+          0.36,
+          0.25
+        ],
+        [
+          0.27,
+          0.4
+        ],
+        [
+          0.48,
+          0.46
+        ],
+        [
+          0.56,
+          0.3
+        ]
+      ],
+      "side_tile_m": [
+        0.15,
+        0.05
+      ],
+      "top_tile_m": [
+        0.16,
+        0.16
+      ]
+    },
+    "lebanese-9inch-reference": {
+      "reference": "lebanese-block-6.png",
+      "target_srgb": [
+        0.68,
+        0.665,
+        0.63
+      ],
+      "side": [
+        [
+          0.222,
+          0.22
+        ],
+        [
+          0.235,
+          0.36
+        ],
+        [
+          0.49,
+          0.86
+        ],
+        [
+          0.48,
+          0.72
+        ]
+      ],
+      "top": [
+        [
+          0.38,
+          0.049
+        ],
+        [
+          0.38,
+          0.073
+        ],
+        [
+          0.64,
+          0.073
+        ],
+        [
+          0.64,
+          0.049
+        ]
+      ],
+      "side_tile_m": [
+        0.4,
+        0.2
+      ],
+      "top_tile_m": [
+        0.34,
+        0.34
+      ],
+      "top_reference": "lebanese-block-9.png",
+      "top_quilting": {
+        "seed": 42018,
+        "patch_px": 48,
+        "stride_px": 24,
+        "output_px": 1024,
+        "method": "Periodic feathered patches of rectified supplied surface pixels; no generated surface pixels"
+      }
+    }
+  },
+  "products": [
+    {
+      "id": "hollow-6inch",
+      "name": "6-inch hollow block",
+      "family": "hollow",
+      "dimensions_mm_LWH": [
+        450,
+        150,
+        225
+      ],
+      "openings": 2,
+      "source_blend": "artifacts/product-library-v2/source-models/hollow-6inch.blend",
+      "reference_status": "Existing source geometry retained; mould/opening details remain unmeasured"
+    },
+    {
+      "id": "hollow-9inch",
+      "name": "9-inch hollow block",
+      "family": "hollow",
+      "dimensions_mm_LWH": [
+        450,
+        225,
+        225
+      ],
+      "openings": 2,
+      "source_blend": "artifacts/product-library-v2/source-models/hollow-9inch.blend",
+      "reference_status": "Existing source geometry retained; mould/opening details remain unmeasured"
+    },
+    {
+      "id": "stone-dust-6inch",
+      "name": "6-inch stone-dust block",
+      "family": "stone-dust",
+      "dimensions_mm_LWH": [
+        450,
+        150,
+        225
+      ],
+      "openings": 2,
+      "source_blend": "artifacts/product-library-v2/source-models/stone-dust-6inch.blend",
+      "reference_status": "Existing source geometry retained; mould/opening details remain unmeasured"
+    },
+    {
+      "id": "stone-dust-9inch",
+      "name": "9-inch stone-dust block",
+      "family": "stone-dust",
+      "dimensions_mm_LWH": [
+        450,
+        225,
+        225
+      ],
+      "openings": 2,
+      "source_blend": "artifacts/product-library-v2/source-models/stone-dust-9inch.blend",
+      "reference_status": "Existing source geometry retained; mould/opening details remain unmeasured"
+    },
+    {
+      "id": "lebanese-6inch",
+      "name": "6-inch Lebanese block",
+      "family": "lebanese",
+      "dimensions_mm_LWH": [
+        400,
+        150,
+        200
+      ],
+      "openings": 9,
+      "source_blend": "artifacts/product-library-v2/source-models/lebanese-6inch.blend",
+      "reference_status": "Existing source geometry retained; mould/opening details remain unmeasured"
+    },
+    {
+      "id": "lebanese-9inch",
+      "name": "9-inch Lebanese block",
+      "family": "lebanese",
+      "dimensions_mm_LWH": [
+        400,
+        225,
+        200
+      ],
+      "openings": 13,
+      "source_blend": "artifacts/product-library-v2/corrected-sources/lebanese-9inch.blend",
+      "reference_status": "Reference-traced thirteen tapered/rounded mouth profiles in 4/5/4 layout. Overall dimensions retained; internal contours and unseen depth details remain visual estimates.",
+      "original_source_blend": "artifacts/product-library-v2/source-models/lebanese-9inch.blend",
+      "geometry_recipe": {
+        "revision": 4,
+        "outer_plan_corner_radius_mm": 4,
+        "profiles_file": "artifacts/model-review/lebanese-9inch-correction/traced-profiles.json",
+        "profile_count": 13,
+        "layout": [
+          4,
+          5,
+          4
+        ],
+        "end_groove_width_mm": 18,
+        "end_groove_depth_mm": 6,
+        "source": "lebanese-block-9.png",
+        "method": "Projectively rectify the visible top plane, trace thirteen dark mouth silhouettes, smooth convex outlines, extrude vertically. Top contours are image-derived estimates, not measured mould tooling."
+      },
+      "preview_camera": {
+        "direction": [
+          -0.72,
+          -0.035,
+          1.55
+        ],
+        "ortho_scale_m": 0.66
+      },
+      "cavity_occlusion": true,
+      "material_family": "lebanese-9inch-reference"
+    },
+    {
+      "id": "interlock-60mm",
+      "name": "Grooved interlock \u2022 60 mm",
+      "family": "interlock",
+      "dimensions_mm_LWH": [
+        200,
+        100,
+        60
+      ],
+      "openings": 0,
+      "source_blend": "artifacts/product-library-v2/source-models/interlock-60mm.blend",
+      "reference_status": "Existing source geometry retained; mould/opening details remain unmeasured"
+    },
+    {
+      "id": "interlock-80mm",
+      "name": "Grooved interlock \u2022 80 mm",
+      "family": "interlock",
+      "dimensions_mm_LWH": [
+        200,
+        100,
+        80
+      ],
+      "openings": 0,
+      "source_blend": "artifacts/product-library-v2/source-models/interlock-80mm.blend",
+      "reference_status": "Existing source geometry retained; mould/opening details remain unmeasured"
+    },
+    {
+      "id": "paver-60mm",
+      "name": "Square paver \u2022 60 mm",
+      "family": "paver",
+      "dimensions_mm_LWH": [
+        200,
+        200,
+        60
+      ],
+      "openings": 0,
+      "source_blend": "artifacts/product-library-v2/source-models/paver-60mm.blend",
+      "reference_status": "Existing source geometry retained; mould/opening details remain unmeasured"
+    },
+    {
+      "id": "paver-80mm",
+      "name": "Square paver \u2022 80 mm",
+      "family": "paver",
+      "dimensions_mm_LWH": [
+        200,
+        200,
+        80
+      ],
+      "openings": 0,
+      "source_blend": "artifacts/product-library-v2/source-models/paver-80mm.blend",
+      "reference_status": "Existing source geometry retained; mould/opening details remain unmeasured"
+    }
+  ]
+}

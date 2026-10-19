@@ -1,0 +1,28 @@
+# Norstar project entry point
+
+Read `docs/IMPLEMENTATION_HANDOFF.md` (start at section 0) and `README.md` before changing this project. The handoff records the current approved design, implementation, asset sources, FigCraft node map, pending work and verification commands. `docs/PROGRESS.md` contains history; historical entries do not override the current decisions below. New explicit user instructions take precedence.
+
+## Current approved decisions (cinematic edition, 19 October 2026)
+
+The owner rejected the previous direction (frame-stepped Forge video, hero vectors, inaccurate GLB blocks) and delegated a premium, cinematic rebuild. These decisions supersede the earlier list, which is archived in `artifacts/archive/2026-10-19-before-cinematic/`.
+
+- Work in this Astro project only. The sibling `website` and `website-2` projects are separate.
+- **Product geometry source of truth is the owner's `block catalogue.html`**, ported faithfully in `src/scripts/catalogue/geometry.ts` (procedural Three.js, no GLBs). Fourteen products: concrete, stone-dust and Lebanese hollow blocks (9 and 6 inch), interlock block, six interlocking pavers (I-shape, zigzag, hexagon, bow-tie, rectangular, cross) and the split-face square paver. Do not reshape profiles without the owner. The old GLBs in `public/models/` are no longer used.
+- Hero: full-bleed `public/media/hero/` poster + push-in video, derived from the owner's favourite "Industrial Concrete Block Machine Showcase" film (its first frame is that image). Plays once, holds the last frame. No hero vectors. Hero, Forge and press band are dark stages in both themes.
+- (Archived for now) The Forge: pinned canvas image sequence, 145 WebP frames per size in `public/media/forge/{d,m}/`, loaded coarse-to-fine. Four chapters in `src/content/forge-chapters.ts`; copy describes only what the footage shows.
+- Range studio: categories → type → size/colour; drag-to-orbit, Single/Stack modes and physics "Knock it over" (cannon-es, lazy). Colours are previews only. Every selection has a prerendered `/products/[id]/` page for no-JS.
+- Meet ring: all fourteen catalogue models on one parent ring, one revolution per 20 s, gold `#F4CD75` at 0.8 opacity, tone mapping off.
+- Meet BlockForge plays the owner's Kling 3.0 film (`public/media/meet/`, scroll-scrubbed, timing in `src/content/story.ts`), a dark stage in both themes with fades into the page. Deleting `public/media/meet/` falls back to the 3D build story: the Meet ring's blocks fall and build a house (pavers, hollow-block walls, Lebanese slab, stone-dust fence), driven by scroll. The Forge film and stack-and-knock scene are archived (off the page) at the owner's request. Theme switch uses a circular View Transition and updates `theme-color`. Sections blend via gradient feathers; keep them.
+- Hero light theme is a CSS treatment of the dark media until the owner supplies a light image/video.
+- Keep “Building a responsible supply chain” before the enquiry; EPC page unchanged in content.
+- Email recipient is exactly `info@norstang.com`. Live delivery still needs server credentials. Never fabricate success or send real enquiries.
+- No strength, weight, compliance or performance claims. Only nominal widths (9-inch 225 mm, 6-inch 150 mm) are shown.
+
+## Assets, accessibility and design sync
+
+- Preserve supplied product PNGs and Blender geometry. Do not generate substitute blocks, invent opening patterns, use flat PNG planes as real 3D, or add unverified strength/weight/performance claims.
+- Keep lazy loading, hidden/offscreen pausing, reduced-motion static fallbacks, reserved layout space, native links and keyboard/touch controls intact.
+- The editable design file is `Norstar — Website Design.figcraft`. Synchronise user-visible changes across its desktop/mobile light/dark layouts and the website, then save and inspect the result. Inspect the live document and control port first; node IDs and ports can change.
+- FigCraft uses static supplied PNGs to describe the 3D layout. Actual WebGL, drag rotation and particle transitions live in the website. Keep handoff notes outside customer-facing frames.
+- Update the consolidated handoff, motion/status documents and preview gallery when decisions change. Archive old directions clearly rather than letting them appear to be current requirements.
+- Verify at 390, 768 and 1440 px in both themes when a responsive visual change warrants it. Run appropriate existing checks; use mocked email delivery. See the handoff for exact commands and what earlier verification did and did not test.

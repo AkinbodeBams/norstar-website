@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+
+// ponytail: rebuild for each origin mode before checking generated output.
+import { execFileSync } from 'node:child_process';
+
+const config = new URL('../astro.config.mjs', import.meta.url).href;
+for (const value of ['https://example.test', 'https://example.test/', '', 'http://example.test', 'https://user:pass@example.test', 'https://example.test/path', 'https://example.test/?q=1', 'https://example.test/#fragment', 'https://example.test/#', 'https://example.test/?', 'https://example.test/..', 'not a URL']) {
+  const valid = ['', 'https://example.test', 'https://example.test/'].includes(value);
+  let accepted = true;
+  try {
+    execFileSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(config)})`], {
+      env: { ...process.env, SITE_URL: value }, stdio: 'pipe',
+    });
+  } catch { accepted = false; }
+  assert.equal(accepted, valid, `SITE_URL validation: ${value}`);
+}
+
+const root = new URL('../dist/client/', import.meta.url);
+const origin = process.argv[2] ? new URL(process.argv[2]).origin : '';
+const read = (path) => readFile(new URL(path, root), 'utf8');
+const ids = (await readdir(new URL('products/', root), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
+assert.equal(ids.length, 14);
+const routes = ['', 'epc/', ...ids.map((id) => `products/${id}/`)];
+const robots = await read('robots.txt');
+const sitemap = await read('sitemap.xml');
+
+for (const route of routes) {
+  for (const theme of ['', 'light/']) {
+    const html = await read(`${theme}${route}index.html`);
+    const title = html.match(/<title>(.*?)<\/title>/)?.[1];
+    assert.ok(title);
+    assert.ok(html.includes(`property="og:title" content="${title}"`));
+    assert.ok(html.includes(`name="twitter:title" content="${title}"`));
+    assert.match(html, /name="twitter:card"/);
+    assert.doesNotMatch(html, /https?:\/\/(localhost|127\.0\.0\.1)/);
+    const jsonLd = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1];
+    if (!origin) {
+      assert.match(html, /name="robots" content="noindex, nofollow"/);
+      assert.doesNotMatch(html, /rel="canonical"|property="og:url"|property="og:image"/);
+      assert.equal(jsonLd, undefined);
+    } else {
+      assert.ok(html.includes(`<link rel="canonical" href="${origin}/${route}"`));
+      assert.ok(html.includes(`property="og:url" content="${origin}/${route}"`));
+      assert.ok(html.includes(`property="og:image" content="${origin}/media/hero/poster-1820.webp"`));
+      assert.match(html, /name="twitter:card" content="summary_large_image"/);
+      assert.doesNotMatch(html, /name="robots" content="noindex/);
+      assert.ok(jsonLd);
+      assert.doesNotMatch(jsonLd, /</);
+      assert.deepEqual(JSON.parse(jsonLd), {
+        '@context': 'https://schema.org', '@type': 'Organization', name: 'Norstar',
+        url: `${origin}/`, logo: `${origin}/images/norstar-logo-light.svg`,
+      });
+    }
+  }
+}
+const product = await read('products/hollow-6inch/index.html');
+assert.match(product, /<title>6-inch concrete hollow block — Norstar BlockForge<\/title>/);
+assert.match(product, /Nominal width 150 mm\./);
+const epc = await read('epc/index.html');
+assert.match(epc, /Engineering, Procurement (?:&amp;|&#38;) Construction/);
+assert.match(sitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
+const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+assert.deepEqual(locations.sort(), origin ? routes.map((route) => `${origin}/${route}`).sort() : []);
+assert.equal(new Set(locations).size, locations.length);
+if (origin) {
+  assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+  assert.match(robots, /Allow: \/\nDisallow: \/api\//);
+} else {
+  assert.equal(robots, 'User-agent: *\nDisallow: /\n');
+}
+console.log(`SEO checks passed: 32 pages, theme canonicals, product metadata, JSON-LD, robots, sitemap (${origin || 'no production origin'}).`);

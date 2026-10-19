@@ -1,0 +1,114 @@
+{
+  "note": "Verify live document IDs and control port before use. IDs can change.",
+  "cutouts": {
+    "BlockForge / PNG silhouette / hollow-6inch": 1651,
+    "BlockForge / PNG silhouette / hollow-9inch": 1655,
+    "BlockForge / PNG silhouette / lebanese-6inch": 1659,
+    "BlockForge / PNG silhouette / lebanese-9inch": 1663,
+    "BlockForge / PNG silhouette / stone-dust-6inch": 1667,
+    "BlockForge / PNG silhouette / stone-dust-9inch": 1671,
+    "BlockForge / PNG silhouette / interlock-60mm": 1999,
+    "BlockForge / PNG silhouette / interlock-80mm": 2003,
+    "BlockForge / PNG silhouette / paver-60mm": 2007,
+    "BlockForge / PNG silhouette / paver-80mm": 2011
+  },
+  "rings": {
+    "BlockForge / Revolving ring / Dark / Desktop": 1675,
+    "BlockForge / Revolving ring / Dark / Mobile": 1702,
+    "BlockForge / Revolving ring / Light / Desktop": 1729,
+    "BlockForge / Revolving ring / Light / Mobile": 1756
+  },
+  "homepages": {
+    "Dark/Desktop": {
+      "root": 3,
+      "Meet": 103,
+      "Forge": 5673,
+      "Range": 5746,
+      "Enquiry": 5787,
+      "Purpose": 5841,
+      "Footer": 5850,
+      "height": 5039.0
+    },
+    "Dark/Mobile": {
+      "root": 117,
+      "Meet": 187,
+      "Forge": 5895,
+      "Range": 5970,
+      "Enquiry": 6014,
+      "Purpose": 6066,
+      "Footer": 6075,
+      "height": 6101.0
+    },
+    "Light/Desktop": {
+      "root": 254,
+      "Meet": 353,
+      "Forge": 6120,
+      "Range": 6193,
+      "Enquiry": 6234,
+      "Purpose": 6288,
+      "Footer": 6297,
+      "height": 5039.0
+    },
+    "Light/Mobile": {
+      "root": 367,
+      "Meet": 436,
+      "Forge": 6342,
+      "Range": 6417,
+      "Enquiry": 6461,
+      "Purpose": 6513,
+      "Footer": 6522,
+      "height": 6101.0
+    }
+  },
+  "range": {
+    "Dark/Desktop": {
+      "hollow-6inch": 3369,
+      "hollow-9inch": 3403,
+      "lebanese-6inch": 3437,
+      "lebanese-9inch": 3471,
+      "stone-dust-6inch": 3505,
+      "stone-dust-9inch": 3539,
+      "interlock-60mm": 3573,
+      "interlock-80mm": 3607,
+      "paver-60mm": 3641,
+      "paver-80mm": 3675
+    },
+    "Light/Desktop": {
+      "hollow-6inch": 3710,
+      "hollow-9inch": 3744,
+      "lebanese-6inch": 3778,
+      "lebanese-9inch": 3812,
+      "stone-dust-6inch": 3846,
+      "stone-dust-9inch": 3880,
+      "interlock-60mm": 3914,
+      "interlock-80mm": 3948,
+      "paver-60mm": 3982,
+      "paver-80mm": 4016
+    },
+    "Dark/Mobile": {
+      "hollow-6inch": 4051,
+      "hollow-9inch": 4085,
+      "lebanese-6inch": 4119,
+      "lebanese-9inch": 4153,
+      "stone-dust-6inch": 4187,
+      "stone-dust-9inch": 4221,
+      "interlock-60mm": 4255,
+      "interlock-80mm": 4289,
+      "paver-60mm": 4323,
+      "paver-80mm": 4357
+    },
+    "Light/Mobile": {
+      "hollow-6inch": 4392,
+      "hollow-9inch": 4426,
+      "lebanese-6inch": 4460,
+      "lebanese-9inch": 4494,
+      "stone-dust-6inch": 4528,
+      "stone-dust-9inch": 4562,
+      "interlock-60mm": 4596,
+      "interlock-80mm": 4630,
+      "paver-60mm": 4664,
+      "paver-80mm": 4698
+    }
+  },
+  "internalLibraryPage": 7478
+}

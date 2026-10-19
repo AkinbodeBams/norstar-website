@@ -1,0 +1,19 @@
+---
+import { families } from '../data/products';
+const fields = [ ['name', 'Your name', 'Your full name', 'name', true], ['contact', 'Email or phone', 'Email address or phone number', 'off', true], ['company', 'Company (optional)', 'Company name', 'organization', false], ['area', 'Delivery area', 'Town, city or project location', 'address-level2', true] ] as const;
+---
+<section id="enquiry" class="enquiry section-width" aria-labelledby="enquiry-title">
+  <div class="enquiry-panel">
+    <div class="enquiry-intro"><h2 id="enquiry-title" class="display">Tell us about your project.</h2><p class="lede">Tell us the products, quantities and delivery location for your project.</p><p class="muted">Prefer email? Write to <a class="inline-link" href="mailto:info@norstang.com">info@norstang.com</a></p></div>
+    <form action="/api/enquiry" method="post" data-enquiry-form>
+      <div class="enquiry-field-grid">{fields.map(([id, label, placeholder, autocomplete, required]) => <div class="form-field"><label for={`enquiry-${id}`}>{label}{required ? ' *' : ''}</label><input id={`enquiry-${id}`} name={id} placeholder={placeholder} autocomplete={autocomplete} required={required} maxlength={id === 'contact' ? 200 : 120} aria-describedby={`error-${id}`} /><p class="field-error" id={`error-${id}`} data-error-for={id}></p></div>)}</div>
+      <fieldset class="product-interests"><legend>Products</legend><div>{families.map(family => <label><input type="checkbox" name="products" value={family.id} />{family.label}</label>)}</div></fieldset>
+      <div class="form-field"><label for="enquiry-quantity">Quantity</label><input id="enquiry-quantity" name="quantity" placeholder="Estimated quantity" maxlength="100" /></div>
+      <div class="form-field"><label for="enquiry-details">Project details</label><textarea id="enquiry-details" name="details" rows="4" placeholder="Products, timing and any other requirements" maxlength="3000"></textarea></div>
+      <div class="form-trap" aria-hidden="true"><label for="enquiry-website">Website</label><input id="enquiry-website" name="website" tabindex="-1" autocomplete="off" /></div>
+      <p class="form-status" role="status" aria-live="polite" tabindex="-1" data-form-status></p>
+      <button class="button button-primary enquiry-submit" type="submit">Send enquiry</button>
+    </form>
+  </div>
+</section>
+<script>import '../scripts/enquiry';</script>

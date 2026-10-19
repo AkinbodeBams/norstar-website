@@ -1,0 +1,333 @@
+[
+  {
+    "id": "hollow-6inch",
+    "name": "6-inch hollow block",
+    "mm": [
+      450,
+      150,
+      225
+    ],
+    "openings": 2,
+    "source_dimensions_m": [
+      0.44999998807907104,
+      0.15000000596046448,
+      0.22499999403953552
+    ],
+    "euler": -2,
+    "vertices": 936,
+    "triangles": 1876,
+    "texture_size": 1024,
+    "baked": [
+      "basecolor",
+      "tangent-normal",
+      "roughness"
+    ],
+    "embedded_maps": 3,
+    "material_version": 2,
+    "roughness": "baked image-derived estimate",
+    "mesh_only": true,
+    "animations": 0,
+    "glb_bytes": 2680280,
+    "working_blend_sha256": "0cfa296bd41768951d2aaafe9c32c0f7e72566371b9fb253e1f149d481ab5a86",
+    "glb_sha256": "c16878fe79779d78e8f460a8b0bce1960671a9594f52cab9e6699ae1482351ee",
+    "seconds": 9.62
+  },
+  {
+    "id": "hollow-9inch",
+    "name": "9-inch hollow block",
+    "mm": [
+      450,
+      225,
+      225
+    ],
+    "openings": 2,
+    "source_dimensions_m": [
+      0.44999998807907104,
+      0.22499999403953552,
+      0.22499999403953552
+    ],
+    "euler": -2,
+    "vertices": 936,
+    "triangles": 1876,
+    "texture_size": 1024,
+    "baked": [
+      "basecolor",
+      "tangent-normal",
+      "roughness"
+    ],
+    "embedded_maps": 3,
+    "material_version": 2,
+    "roughness": "baked image-derived estimate",
+    "mesh_only": true,
+    "animations": 0,
+    "glb_bytes": 2495480,
+    "working_blend_sha256": "5da41ac4152034a981568d9ae8c6b2e2444ac30c0570683ca5189454413ef457",
+    "glb_sha256": "dcae095bfe2626d8254061d591e0e3d9126749d02ed5eb46f469100197e7189d",
+    "seconds": 6.49
+  },
+  {
+    "id": "stone-dust-6inch",
+    "name": "6-inch stone-dust block",
+    "mm": [
+      450,
+      150,
+      225
+    ],
+    "openings": 2,
+    "source_dimensions_m": [
+      0.44999998807907104,
+      0.15000000596046448,
+      0.22499999403953552
+    ],
+    "euler": -2,
+    "vertices": 936,
+    "triangles": 1876,
+    "texture_size": 1024,
+    "baked": [
+      "basecolor",
+      "tangent-normal",
+      "roughness"
+    ],
+    "embedded_maps": 3,
+    "material_version": 2,
+    "roughness": "baked image-derived estimate",
+    "mesh_only": true,
+    "animations": 0,
+    "glb_bytes": 3014992,
+    "working_blend_sha256": "b3b8624372d0bc98fdb8fe64bb285c0b110ea2978f28faed5e954c470dc59410",
+    "glb_sha256": "72db112d4fcc7d515374d6258871bdf98e8030d85f5f9846bf0f736e26c2039a",
+    "seconds": 7.39
+  },
+  {
+    "id": "stone-dust-9inch",
+    "name": "9-inch stone-dust block",
+    "mm": [
+      450,
+      225,
+      225
+    ],
+    "openings": 2,
+    "source_dimensions_m": [
+      0.44999998807907104,
+      0.22499999403953552,
+      0.22499999403953552
+    ],
+    "euler": -2,
+    "vertices": 936,
+    "triangles": 1876,
+    "texture_size": 1024,
+    "baked": [
+      "basecolor",
+      "tangent-normal",
+      "roughness"
+    ],
+    "embedded_maps": 3,
+    "material_version": 2,
+    "roughness": "baked image-derived estimate",
+    "mesh_only": true,
+    "animations": 0,
+    "glb_bytes": 2823188,
+    "working_blend_sha256": "21716f60d724c7300f456174794bd4b9e47a96e06479831dadf5c31ebac6cfd1",
+    "glb_sha256": "fb7b3422df4c043d11b4a9e7148240578cf1cc5f6ea99ef5d27ac7eadfa0d85c",
+    "seconds": 7.0
+  },
+  {
+    "id": "lebanese-6inch",
+    "name": "6-inch Lebanese block",
+    "mm": [
+      400,
+      150,
+      200
+    ],
+    "openings": 9,
+    "source_dimensions_m": [
+      0.4000000059604645,
+      0.15000000596046448,
+      0.20000000298023224
+    ],
+    "euler": -16,
+    "vertices": 3828,
+    "triangles": 7688,
+    "texture_size": 1024,
+    "baked": [
+      "basecolor",
+      "tangent-normal",
+      "roughness"
+    ],
+    "embedded_maps": 3,
+    "material_version": 2,
+    "roughness": "baked image-derived estimate",
+    "mesh_only": true,
+    "animations": 0,
+    "glb_bytes": 2753656,
+    "working_blend_sha256": "810192d66a0cc5d4926b356f2fe9191a355cdea7b79357963d355cbc83cf9c88",
+    "glb_sha256": "48679c474aa6bc26e98bded1440a48ab969e3f890008bc43b3fd91ea7eec257f",
+    "seconds": 7.58
+  },
+  {
+    "id": "lebanese-9inch",
+    "name": "9-inch Lebanese block",
+    "mm": [
+      400,
+      225,
+      200
+    ],
+    "openings": 13,
+    "source_dimensions_m": [
+      0.4000000059604645,
+      0.22499999403953552,
+      0.20000000298023224
+    ],
+    "euler": -24,
+    "vertices": 6140,
+    "triangles": 12328,
+    "texture_size": 1024,
+    "baked": [
+      "basecolor",
+      "tangent-normal",
+      "roughness",
+      "occlusion (packed ORM)"
+    ],
+    "embedded_maps": 3,
+    "material_version": 2,
+    "roughness": "baked image-derived estimate",
+    "mesh_only": true,
+    "animations": 0,
+    "glb_bytes": 3746744,
+    "working_blend_sha256": "1490ae267e7e78edd9c14150daa6c5ac86d23fc71521be6bd978d727e3aa1e37",
+    "glb_sha256": "58b6c018fc34ffaa610677dc551fd4ffb86775281c9a003b13454ce6447fa5b3",
+    "seconds": 17.8
+  },
+  {
+    "id": "interlock-60mm",
+    "name": "Grooved interlock \u2022 60 mm",
+    "mm": [
+      200,
+      100,
+      60
+    ],
+    "openings": 0,
+    "source_dimensions_m": [
+      0.20000000298023224,
+      0.10000000149011612,
+      0.05999999865889549
+    ],
+    "euler": 2,
+    "vertices": 768,
+    "triangles": 1532,
+    "texture_size": 1024,
+    "baked": [
+      "basecolor",
+      "tangent-normal",
+      "roughness"
+    ],
+    "embedded_maps": 3,
+    "material_version": 2,
+    "roughness": "baked image-derived estimate",
+    "mesh_only": true,
+    "animations": 0,
+    "glb_bytes": 2748960,
+    "working_blend_sha256": "453cea2ba8d3e1382552035575d96f3e47c5630d33b885552c78607aee9260a9",
+    "glb_sha256": "6516f87761e6ac381301bdd2cf073a9d3e8b56d8a43450e50134f7f03e958721",
+    "seconds": 6.61
+  },
+  {
+    "id": "interlock-80mm",
+    "name": "Grooved interlock \u2022 80 mm",
+    "mm": [
+      200,
+      100,
+      80
+    ],
+    "openings": 0,
+    "source_dimensions_m": [
+      0.20000000298023224,
+      0.10000000149011612,
+      0.07999999821186066
+    ],
+    "euler": 2,
+    "vertices": 768,
+    "triangles": 1532,
+    "texture_size": 1024,
+    "baked": [
+      "basecolor",
+      "tangent-normal",
+      "roughness"
+    ],
+    "embedded_maps": 3,
+    "material_version": 2,
+    "roughness": "baked image-derived estimate",
+    "mesh_only": true,
+    "animations": 0,
+    "glb_bytes": 2431796,
+    "working_blend_sha256": "9ae39f7ef903beacca896b3d8c651338050d8935ba63b75912f8c14155211338",
+    "glb_sha256": "47d90c98e3dabcf58ac3d241a6cb2c5c3cbc810e5c589ec7360ffde8e95d3613",
+    "seconds": 5.87
+  },
+  {
+    "id": "paver-60mm",
+    "name": "Square paver \u2022 60 mm",
+    "mm": [
+      200,
+      200,
+      60
+    ],
+    "openings": 0,
+    "source_dimensions_m": [
+      0.20000000298023224,
+      0.20000000298023224,
+      0.05999999865889549
+    ],
+    "euler": 2,
+    "vertices": 386,
+    "triangles": 768,
+    "texture_size": 1024,
+    "baked": [
+      "basecolor",
+      "tangent-normal",
+      "roughness"
+    ],
+    "embedded_maps": 3,
+    "material_version": 2,
+    "roughness": "baked image-derived estimate",
+    "mesh_only": true,
+    "animations": 0,
+    "glb_bytes": 2281544,
+    "working_blend_sha256": "5855ca2d558a5f03412b7ffe4085946e96c47db6cf627b5a0d2d41f76d5b33eb",
+    "glb_sha256": "c20eb4efb37ee564ff661a3c5aa3520dfec7885f3007a7bbdd06787d8acacf69",
+    "seconds": 6.04
+  },
+  {
+    "id": "paver-80mm",
+    "name": "Square paver \u2022 80 mm",
+    "mm": [
+      200,
+      200,
+      80
+    ],
+    "openings": 0,
+    "source_dimensions_m": [
+      0.20000000298023224,
+      0.20000000298023224,
+      0.07999999821186066
+    ],
+    "euler": 2,
+    "vertices": 386,
+    "triangles": 768,
+    "texture_size": 1024,
+    "baked": [
+      "basecolor",
+      "tangent-normal",
+      "roughness"
+    ],
+    "embedded_maps": 3,
+    "material_version": 2,
+    "roughness": "baked image-derived estimate",
+    "mesh_only": true,
+    "animations": 0,
+    "glb_bytes": 2263712,
+    "working_blend_sha256": "c9873f3f1985cd84841f0ec88ea277cc1b794df5b1e1092508b45e4dbbd29fc2",
+    "glb_sha256": "5aff4c5c2a081c3dd4701f0e2321f9a4c52f55be2cfabdd1ffe8e3595dfaa85e",
+    "seconds": 5.8
+  }
+]

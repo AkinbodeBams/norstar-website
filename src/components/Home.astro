@@ -1,0 +1,16 @@
+---
+import Hero from './Hero.astro';
+import Header from './Header.astro';
+import BuildStory from './BuildStory.astro';
+import ProductRange from './ProductRange.astro';
+import Enquiry from './Enquiry.astro';
+import type { ProductId } from '../data/products';
+import Purpose from './Purpose.astro';
+import PurposeFooter from './PurposeFooter.astro';
+interface Props { selected?: ProductId; theme?: 'light' | 'dark' }
+const { selected, theme = 'dark' } = Astro.props;
+---
+<Header theme={theme} />
+<Hero />
+<main id="main"><BuildStory /><ProductRange selected={selected} theme={theme} /><Purpose theme={theme} /><Enquiry /><slot /></main>
+<PurposeFooter theme={theme} />

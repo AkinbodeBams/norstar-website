@@ -1,0 +1,23 @@
+{
+  "id": null,
+  "name": null,
+  "family": "interlock",
+  "design_id": null,
+  "dimensions_mm_LWH": [null, null, null],
+  "offered_thicknesses_mm": [],
+  "dimension_source": null,
+  "source_blend_or_cad": null,
+  "top_outline_reference": null,
+  "through_openings": null,
+  "grooves": [],
+  "chamfer_mm": null,
+  "corner_radius_mm": null,
+  "intentional_taper": null,
+  "spacing_lugs": [],
+  "reference_images": {"top": null, "side": null, "end": null, "bottom": null},
+  "finish_variants": [],
+  "unknown_details": [],
+  "client_geometry_approval": null,
+  "material_recipe": "docs/product-library-v2.json",
+  "status": "Intake template. Supply missing properties before modelling; do not reuse the existing mould outline automatically."
+}

@@ -1,0 +1,64 @@
+---
+import '../styles/global.css';
+interface Props { theme?: 'dark' | 'light'; title?: string; description?: string }
+const { theme = 'dark', title = 'Norstar — Building the future. Shaping tomorrow.', description = 'Concrete blocks and paving products from Norstar BlockForge, a Norstar company.' } = Astro.props;
+const path = Astro.url.pathname.replace(/^\/light(?=\/|$)/, '') || '/';
+const canonical = Astro.site ? new URL(`${path.replace(/\/$/, '')}/`, Astro.site).href : undefined;
+const image = Astro.site ? new URL('/media/hero/poster-1820.webp', Astro.site).href : undefined;
+const organization = Astro.site ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Norstar',
+  url: Astro.site.href,
+  logo: new URL('/images/norstar-logo-light.svg', Astro.site).href,
+}).replace(/</g, '\\u003c') : undefined;
+---
+<!doctype html>
+<html lang="en" data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content={theme === 'light' ? '#f4f4f1' : '#041e3b'} />
+    <title>{title}</title>
+    {!Astro.site && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Norstar" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    {image && <>
+      <meta property="og:image" content={image} />
+      <meta property="og:image:width" content="1820" />
+      <meta property="og:image:height" content="1136" />
+      <meta property="og:image:alt" content="Block-making machine with the Norstar BlockForge range" />
+      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image:alt" content="Block-making machine with the Norstar BlockForge range" />
+    </>}
+    {organization && <script type="application/ld+json" is:inline set:html={organization} />}
+    <link rel="icon" type="image/svg+xml" href="/images/norstar-logo-light.svg" />
+    <link rel="preload" href="/fonts/manrope-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        const saved = localStorage.getItem('norstar-theme');
+        if (!location.pathname.startsWith('/light') && (saved === 'dark' || saved === 'light')) document.documentElement.dataset.theme = saved;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', document.documentElement.dataset.theme === 'light' ? '#f4f4f1' : '#041e3b');
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+    <script>
+      import '../scripts/site';
+      import '../scripts/theme';
+    </script>
+  </body>
+</html>

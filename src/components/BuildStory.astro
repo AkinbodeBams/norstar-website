@@ -1,0 +1,55 @@
+---
+// Meet BlockForge → "All it takes is a block". Two renderers share this copy:
+// - film: the Higgsfield/Kling film, scroll-scrubbed on canvas, used automatically once
+//   `node scripts/prepare-meet-film.mjs <video>` has written public/media/meet/meta.json;
+// - 3d: the procedural build scene (catalogue models), used until then.
+import { existsSync, readFileSync } from 'node:fs';
+import { FILM_LINES } from '../content/story';
+const metaPath = new URL('../../public/media/meet/meta.json', import.meta.url);
+const film = existsSync(metaPath) ? (JSON.parse(readFileSync(metaPath, 'utf8')) as { frames: number; width: number; height: number }) : null;
+const story3d = [
+  { title: 'It starts with a single block.' },
+  { title: 'Pavers and interlocks lay the ground.' },
+  { title: 'Hollow blocks raise the walls.' },
+  { title: 'Lebanese blocks fill the slab.' },
+  { title: 'Stone-dust blocks close the yard.' },
+  { title: 'From nothing to a home.', sub: 'All it takes is a block.' },
+];
+const lines: { title: string; sub?: string }[] = film ? FILM_LINES : story3d;
+---
+<section id="meet-blockforge" class={`story ${film ? 'story-film stage-dark' : ''}`} aria-labelledby="meet-title" data-story={film ? undefined : ''} data-film={film ? film.frames : undefined}>
+  <div class="story-track">
+    <div class="story-stage">
+      {film
+        ? <><img class="film-poster" src="/media/meet/first.webp" alt="" width={film.width} height={film.height} loading="lazy" decoding="async" /><canvas class="story-canvas" aria-hidden="true" data-film-canvas></canvas></>
+        : <div class="story-canvas" aria-hidden="true" data-story-canvas data-state="static"></div>}
+      <div class="story-overlay section-width">
+        <div class="meet-copy" data-story-meet>
+          <h2 id="meet-title" class="display">Meet Norstar BlockForge.</h2>
+          <p class="lede">Norstar BlockForge brings concrete blocks and paving products to construction projects.</p>
+          <p class="muted">Explore our block and paving range, and speak with us about your project requirements.</p>
+          <a class="link-arrow" href="#product-range">Explore Norstar BlockForge</a>
+        </div>
+        {!film && <img class="story-still story-still-ring" src="/catalogue/ring.webp" alt="" width="1400" height="900" loading="lazy" decoding="async" />}
+        <ol class="story-lines" aria-label="From one block to a home">
+          {lines.map((l, i) => (
+            <li data-line={i} data-active="false">
+              <span class="forge-n">0{i + 1}</span>
+              <p class="story-title">{l.title}</p>
+              {l.sub && <p class="story-sub">{l.sub}</p>}
+              {l.sub && <a class="link-arrow" href="#product-range">Explore the range</a>}
+            </li>
+          ))}
+        </ol>
+        {film
+          ? <img class="story-still story-still-house" src="/media/meet/last.webp" alt="A finished house and compound built from BlockForge blocks and pavers" width={film.width} height={film.height} loading="lazy" decoding="async" />
+          : <img class="story-still story-still-house" src="/catalogue/house.webp" alt="A house built from BlockForge hollow blocks, Lebanese blocks, pavers, interlocks and a stone-dust fence" width="1400" height="900" loading="lazy" decoding="async" />}
+        <div class="story-progress" aria-hidden="true">{lines.map(() => <span><i></i></span>)}</div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/meet-film';
+  import '../scripts/build-story';
+</script>

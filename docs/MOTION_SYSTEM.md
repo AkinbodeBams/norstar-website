@@ -1,0 +1,64 @@
+# Runtime motion and handoff
+
+## Implemented: Meet BlockForge
+
+`src/scripts/meet.ts` lazily imports the Three.js ring renderer as the section approaches the viewport. `ring-scene.ts` loads ten baked GLBs, centres each mesh without resizing it, and puts them on a 0.95 m radius ring. Only the ring group's Y rotation changes, at 2π / 20 radians per second. The camera, text and navigation remain fixed. GLBs have no animation tracks and no AnimationMixer is used.
+
+IntersectionObserver gates rendering and animation. `visibilitychange` stops animation while the document is hidden. Resuming resets the clock, so elapsed background time does not cause a jump. Rendering has a capped device pixel ratio of 1.5. The canvas is decorative, inert and outside keyboard navigation.
+
+The shared guide is gold `#F4CD75`, opacity 0.8, with `toneMapped: false`, in both themes. The static `public/images/complete-ring-gold.png` is rendered from the real scene with that same guide. Reproduce it with `PREVIEW_URL` pointing at a running production server and `node scripts/preview-meet.mjs`. It is visible while loading, when WebGL cannot initialise, when models fail to load, when the WebGL context is lost, with no JavaScript, and when reduced motion is requested. Reduced motion at page load does not request the renderer or GLBs. Changing that preference after loading stops rotation and shows the PNG.
+
+## Current: The Forge scroll-scrubbed film (implemented 18 October 2026)
+
+`Forge.astro` implements the user-approved Phase 3 film, independently of hero and Meet ring. Prepared 10.875 s H.264 assets: desktop 1280×720 (7,544,206 bytes), mobile 854×480 (2,960,158 bytes), GOP 2, no B-frames, faststart. The video loads lazily near viewport, muted/playsinline, without autoplay. A passive scroll listener and rAF interpolation seek by four weighted chapter intervals: Materials 0–1 s, Mix 1–3 s, Mould 3–4.5 s (text-only), Finished 4.5–10.875 s. Desktop stage is sticky inside a 400svh wrapper; mobile uses 350svh. Reduced motion and no-JS retain a final poster and all stacked chapters. Blocked/slow video uses the first poster initially and hard-swaps to the final poster at the final chapter; no crossfade. Process claims and strength pills stay hidden pending owner approval (`processClaimsConfirmed = false`).
+
+`forge.ts` and `forge-runtime.ts` retain the rejected particle prototype as inactive reference code; do not restore it. `particles.ts` remains in use by approved product-range transitions. Native FigCraft sync is blocked; no native edits were made for this revision. Dedicated browser suite passed Chromium 320/390/768/1440 in both themes, forward/back seeking, anchors, reduced/no-JS/blocked video. Real-device, Safari and Firefox testing remain untested. Full-page suite passed all six viewport/theme combinations against development preview (`PREVIEW_URL=http://localhost:4321`); production-preview full-page verification remains untested. Asset and enquiry suites passed; no real email sent. `npm run verify:forge` runs the dedicated suite. Media preparation command: `node scripts/prepare-forge.mjs <source.mp4> <ffmpeg.exe> [last-motion-frame]`.
+
+## Implemented: Product selection
+
+`range.ts` keeps the five families, ten sizes, title, dimensional facts, supplied PNG fallback and accessible selection announcement in sync. Each selector is a native anchor to a prerendered product page. JavaScript enhances selection in place and updates the URL. Native page navigation remains functional without JavaScript, in both themes.
+
+`range-scene.ts` uses the same camera and physical metre scale for all products. A change gently fades the preceding solid mesh into its sampled surface points, morphs those points with a restrained stagger/scatter to the next real mesh, then reveals the new baked material. The transition takes 1.3 active seconds and pauses offscreen or while hidden. There is no automatic product turntable. Pointer drag rotates the viewer's parent group; left/right buttons rotate by 22.5°, and Reset restores the view. Buttons provide the keyboard equivalent. Vertical touch scrolling remains available through `touch-action: pan-y` and a horizontal-drag threshold.
+
+Reduced motion disposes the 3D viewer and stops the particle transitions. Family/size controls, dimensions and the exact supplied product PNG remain usable. Errors and context loss retain that PNG and hide unavailable rotation controls.
+
+## Implemented: Enquiry handling; live delivery pending configuration
+
+The form uses labelled fields, native required validation, a shared contact validator, accessible field errors, sending state and a server endpoint. Failed submissions keep the visitor's details. The user-confirmed recipient is info@norstang.com. The server requires a Resend key and verified sender; it returns a clear 503 when unconfigured and never simulates successful delivery. Mock transport checks cover provider acceptance, missing receipts, rejection and network failure. No real emails were sent during verification.
+
+## Delivery notes
+
+- Blender masters already contain rotation keyframes, intentionally not exported for the shared ring.
+- GLB export with baked textures is now complete; the earlier design's “exports pending” note is superseded by `public/models/export-manifest.json`.
+- Enquiry success must only appear after the configured delivery endpoint accepts a request. The reference HTML sends nothing.
+- Implementation notes stay outside the customer-facing page.
+- Opening sizes, grooves and surface textures require final review against physical products.
+- FigCraft's rejected four-phase Forge storyboards are archived. Its four homepage layouts still use the earlier static film placeholder; native film sync is blocked. The browser behaviours described above are actual runtime implementations, not native FigCraft animations. Anatomy and wall-building ideas remain out of scope.
+
+See [the consolidated handoff](IMPLEMENTATION_HANDOFF.md) for the current design decisions, native node map, geometry dimensions, source asset provenance and implementation checklist.
+
+## Current: EPC destination and section order
+
+Supply chain now precedes enquiry. Its CTA opens `/epc/` or `/light/epc/`. EPC is a static editorial journey with native stage anchors, shared theme controls and links back to products/contact. No autoplay, scrub animation or new render loop is added. Content remains accessible without JavaScript; shared reduced-motion styles disable smooth scrolling. The reference HTML supplies the handoff concept only. Browser verification is deferred at the user’s request for this revision.
+
+## Light-theme correction — 17 October 2026
+
+The supply-chain section and shared footer now follow the selected theme. Removed fixed navy surfaces, white text and dark-theme supporting colours from these sections in favour of the existing background/panel/foreground/muted/gold/border tokens. The footer uses both supplied logo variants, switched with the existing theme selectors. Light uses warm ivory surfaces, navy text and muted slate; dark retains its original appearance. Updated both light native component masters and their inherited homepage/EPC layouts; preserved current live document edits. Refreshed native previews. Browser testing remains deferred at the user’s request.
+
+## Review-only hollow-block study
+
+The separate `artifacts/model-review/hollow-6inch-v1/` Blender sample does not change the production ring, range, GLBs, fallbacks or motion. It provides static orthographic shape/material review. Any later approved asset replacement must retain physical scale, product controls and existing runtime behaviour, and refresh relevant fallbacks.
+
+## Product library V2 — native render replacement
+
+The approved sample method now covers all ten Blender working models and the native design’s transparent product renders. Runtime rotation, transitions and lazy loading are unchanged. Model materials and their range/ring fallback assets are now V2. The static native collection is documented in `PRODUCT_CREATION.md`; do not treat it as a live 3D spin or replace meshes with PNG planes. Native Forge layouts still show the earlier placeholder because the film sync is blocked. On later website integration, preserve shared-ring Y rotation, actual physical scale and existing lifecycle/accessibility behaviour; refresh the real ring still after approved GLB replacement.
+
+## 9-inch Lebanese reference correction — 18 October 2026
+
+The user flagged the 9-inch Lebanese against `lebanese-block-9.png`. The former source had generic smooth oval cuts and the common low camera angle made them read as shallow holes. This product now uses thirteen traced, tapered/rounded mouth silhouettes in the same 4 / 5 / 4 arrangement, with the small end cores and central end groove. Overall dimensions remain 400 × 225 × 200 mm; the other nine approved models are reused unchanged. The original supplied source is preserved; the corrected working geometry source is `artifacts/product-library-v2/corrected-sources/lebanese-9inch.blend`.
+
+Reproduction: `scripts/trace_lebanese_9inch_reference.py` projectively rectifies the photographed top plane, thresholds/smooths thirteen opening regions and records convex smoothed profiles in `artifacts/model-review/lebanese-9inch-correction/traced-profiles.json`. `scripts/correct_lebanese_9inch.py` extrudes these profiles as actual bores and checks manifold topology, Euler −24 and all thirteen through-rays. Recipe: this product’s `geometry_recipe` in `docs/product-library-v2.json`. These contours follow visible image boundaries and remain visual estimates affected by the photo, not measured factory tooling. Unseen internal taper is not inferred.
+
+The product-specific preview is higher and end-facing, matching the reference more closely. The website range uses the equivalent camera direction and a 0.76 camera zoom only for this product, restoring the existing view for other selections. Meet’s camera, shared parent rotation and all controls remain unchanged. The 9-inch top texture uses deterministic periodic patch quilting from the supplied top surface (seed 42018, 48 px patches, 24 px stride, 1024 px output), removing the obvious narrow-strip repetition; it does not generate a substitute product. Other family finishes are unchanged. Cavity occlusion is kept separate from unlit base colour and packed into the red channel of the roughness/metallic texture for glTF; there are still three embedded maps.
+
+Updated working model, collection gallery, native product master and inherited layouts, web GLB, range fallback and actual-ring still are kept in sync. Evidence and side-by-side comparison are in `artifacts/model-review/lebanese-9inch-correction/`. Source/build, GLB and saved native structure checks cover this correction; browser test suites remain deferred, with hidden rendering used only for the required ring still.

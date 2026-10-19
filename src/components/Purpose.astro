@@ -1,0 +1,14 @@
+---
+interface Props { theme?: 'light' | 'dark' }
+const { theme = 'dark' } = Astro.props;
+const epcPath = theme === 'light' ? '/light/epc/' : '/epc/';
+---
+<section id="norstar" class="purpose" aria-labelledby="purpose-title">
+  <div class="section-width purpose-layout">
+    <h2 id="purpose-title" class="display">Building a responsible supply chain.</h2>
+    <div class="purpose-copy">
+      <p class="lede">BlockForge is a Norstar company. Our concrete blocks and paving products are one part of the wider Norstar story.</p>
+      <a class="link-arrow" href={epcPath}>Explore our EPC approach</a>
+    </div>
+  </div>
+</section>
