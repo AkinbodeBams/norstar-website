@@ -607,3 +607,14 @@ html:not(.js) .enquiry-tabs { display: none; }
   mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 84%, transparent 100%);
 }
 .story-film[data-enhanced="true"] .story-overlay { z-index: 4; }
+
+/* ---------- Ambient field and section reveals (19 Oct 2026) ---------- */
+/* The field (scripts/ambient.ts) replaces the flat navy behind every section; films still
+   dissolve their own edges into the same navy, which the field is cleared to. */
+.ambient { position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 1.6s var(--ease); }
+.ambient.is-in { opacity: 1; }
+.ambient.is-covered { opacity: 0; transition-duration: 0.5s; }
+.has-reveal .reveal { transition: opacity 0.9s var(--ease), transform 1.1s var(--ease), filter 1s var(--ease), clip-path 1.2s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+.has-reveal .reveal:not(.is-in) { opacity: 0; transform: translate3d(0, 34px, 0); filter: blur(6px); }
+.has-reveal .reveal.display:not(.is-in) { clip-path: inset(0 0 100% 0); transform: translate3d(0, 0.5em, 0); filter: none; }
+.has-reveal .reveal.display.is-in { clip-path: inset(-0.2em -0.2em -0.3em -0.2em); }

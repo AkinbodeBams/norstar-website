@@ -23,7 +23,7 @@ const lines: { title: string; sub?: string }[] = film ? FILM_LINES : story3d;
 <section id="meet-blockforge" class={`story ${film ? 'story-film stage-dark' : ''}`} aria-labelledby="meet-title" data-story={film ? undefined : ''} data-film={film ? film.frames : undefined}>
   {film && <MobileMeetFilm />}
   <div class="story-track">
-    <div class="story-stage">
+    <div class="story-stage" data-ambient-cover={film ? "" : "coarse"}>
       {film
         ? <><img class="film-poster" src="/media/meet/first.webp" alt="" width={film.width} height={film.height} loading="lazy" decoding="async" /><canvas class="story-canvas" aria-hidden="true" data-film-canvas></canvas></>
         : <div class="story-canvas" aria-hidden="true" data-story-canvas data-state="static"></div>}

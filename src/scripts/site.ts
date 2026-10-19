@@ -34,3 +34,25 @@ if (header) {
   header.querySelectorAll("[data-menu] a").forEach((a) => a.addEventListener("click", close));
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 }
+
+// Section reveals: headings wipe up out of a mask, the copy and panels around them follow in
+// a short stagger as each block enters the screen. Elements already on screen show at once.
+if (!reduced) {
+  const groups = [".range-head", ".studio", ".purpose-layout", ".enquiry-tabs", ".enquiry-intro", ".findus-intro", ".footer-grid"];
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+  }, { rootMargin: "0px 0px -12% 0px" });
+  for (const group of document.querySelectorAll<HTMLElement>(groups.join(","))) {
+    [...group.children].forEach((el, i) => {
+      const item = el as HTMLElement;
+      item.classList.add("reveal");
+      item.style.setProperty("--i", String(Math.min(i, 6)));
+      io.observe(item);
+    });
+  }
+  document.documentElement.classList.add("has-reveal");
+}
+
+// The ambient particle field loads once the page is idle, so it never delays the hero.
+const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300));
+idle(() => void import("./ambient").then((m) => m.startAmbient()).catch((error) => console.warn("Ambient field unavailable.", error)));
