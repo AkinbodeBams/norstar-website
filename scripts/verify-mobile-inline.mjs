@@ -14,7 +14,7 @@ async function open(extra = {}, init) {
   page.on('pageerror', err => errors.push(err.message));
   page.on('request', req => {
     if (/\/media\/meet\/[dm]\/f\d+\.webp/.test(req.url())) frames.push(req.url());
-    if (req.url().includes('/media/meet/mobile-inline.mp4')) videos.push(req.url());
+    if (req.url().includes('/api/meet-film')) videos.push(req.url());
   });
   if (init) await init(page);
   await page.goto(origin, { waitUntil: 'load' });
@@ -44,32 +44,39 @@ try {
     await page.waitForTimeout(850);
     assert.ok(await time(page) > a + 0.3, 'native playback progresses without scrolling');
     assert.ok(await film(page).evaluate(v => v.getVideoPlaybackQuality().totalVideoFrames) > decodedBefore + 5, 'video frames are decoded as playback advances');
-    await page.locator('[data-film-toggle]').click();
+    assert.equal(await film(page).evaluate(v=>v.playbackRate),1.5);
+    assert.equal(await page.locator('[data-film-toggle]').count(),0);
+    assert.equal(await page.getByText('Read the film story',{exact:true}).count(),0);
+    const cdp=await page.context().newCDPSession(page);
+    const box=await film(page).boundingBox();
+    const point={x:box.x+box.width/2,y:box.y+box.height/2};
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
     await pause(page);
-    const pausedAt = await time(page);
-    await page.evaluate(() => scrollBy({top:80,behavior:'instant'}));
+    const pausedAt=await time(page);
     await page.waitForTimeout(400);
-    assert.ok(Math.abs(await time(page) - pausedAt) < 0.05, 'scroll must not seek paused film');
-    await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
-    await enter(page);
-    await page.waitForTimeout(250);
-    assert.ok(await film(page).evaluate(v => v.paused), 'manual pause survives re-entry');
-    await page.locator('[data-film-toggle]').click();
+    assert.ok(Math.abs(await time(page)-pausedAt)<0.05,'finger hold pauses playback');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await waitPlaying(page);
-    await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await pause(page);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+    await waitPlaying(page);
+    await page.locator('[data-film-surface]').focus();
+    await page.keyboard.down('Space');
+    await pause(page);
+    await page.keyboard.up('Space');
+    await waitPlaying(page);
+    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
     await pause(page);
     await enter(page);
     await waitPlaying(page);
-    // Run forward to the end; do not depend on the local preview server's range seeking.
-    await film(page).evaluate(v => { v.playbackRate = 8; });
-    await page.waitForFunction(() => document.querySelector('[data-inline-video]').ended);
-    assert.equal(await page.locator('[data-film-toggle]').textContent(), 'Replay film');
-    await page.locator('[data-film-toggle]').click();
-    await page.waitForFunction(() => {const v=document.querySelector('[data-inline-video]');return v.currentTime>0 && v.currentTime<2 && !v.paused;});
-    await page.waitForFunction(() => document.querySelector('[data-inline-video]').currentTime >= 9);
-    await page.locator('[data-film-toggle]').click();
-    await film(page).evaluate(v => {v.playbackRate = 1;});
-    await page.waitForFunction(() => document.querySelector('[data-video-caption="5"]').dataset.active === 'true');
+    const response=await page.request.get(origin+'/api/meet-film',{headers:{Range:'bytes=0-1'}});
+    assert.equal(response.status(),206);
+    await film(page).evaluate(v=>{v.currentTime=9;});
+    await page.waitForFunction(()=>{const v=document.querySelector('[data-inline-video]');return !v.seeking&&v.currentTime>=9&&v.currentTime<12;});
+    await page.waitForFunction(()=>document.querySelector('[data-video-caption="5"]').dataset.active==='true');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await pause(page);
     const layout = await page.locator('[data-film]').evaluate(el => ({
       height: el.offsetHeight, width: document.documentElement.scrollWidth,
       viewport: innerWidth, stage: getComputedStyle(el.querySelector('.story-stage')).position
@@ -78,9 +85,25 @@ try {
     assert.equal(layout.width,layout.viewport,'no horizontal overflow');
     assert.equal(frames.length, 0, 'mobile must never request image sequence');
     await page.locator('[data-mobile-film]').screenshot({path:out+'/'+width+'.png'});
-    results.push({width, playback:true, scrollDoesNotSeek:true, pauseResumeReplay:true, sequenceRequests:frames.length, videoRequests:videos.length, layout});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await film(page).evaluate(v=>{v.currentTime=v.duration-0.15;});
+    await page.waitForFunction(()=>{const v=document.querySelector('[data-inline-video]');return v.loop&&!v.paused&&v.currentTime>0&&v.currentTime<2;});
+    results.push({width, playback:true, rate:1.5, holdReleaseCancel:true, keyboardPause:true, looping:true, sequenceRequests:frames.length, videoRequests:videos.length, layout});
     await page.close();
   }
+  const hoverSample=await open({viewport:{width:768,height:900},isMobile:false,hasTouch:false});
+  await enter(hoverSample.page);
+  await waitPlaying(hoverSample.page);
+  const hoverBox=await film(hoverSample.page).boundingBox();
+  await hoverSample.page.mouse.move(hoverBox.x+hoverBox.width/2,hoverBox.y+hoverBox.height/2);
+  await pause(hoverSample.page);
+  const hoverTime=await time(hoverSample.page);
+  await hoverSample.page.waitForTimeout(300);
+  assert.ok(Math.abs(await time(hoverSample.page)-hoverTime)<0.05);
+  await hoverSample.page.mouse.move(0,0);
+  await waitPlaying(hoverSample.page);
+  results.push({mode:'mouse-hover',pauseAndResume:true});
+  await hoverSample.page.close();
   const desktop = await open({ viewport:{width:1440,height:900}, isMobile:false, hasTouch:false, deviceScaleFactor:1 });
   await desktop.page.locator('[data-film]').scrollIntoViewIfNeeded();
   await desktop.page.waitForFunction(() => document.querySelector('[data-film]').dataset.ready === 'true');
@@ -107,13 +130,13 @@ try {
     assert.ok(await film(sample.page).evaluate(v => v.paused));
     if(mode!=='autoplay-blocked') assert.equal(sample.videos.length,0);
     await sample.page.evaluate(() => {window.allowTestPlay=true;});
-    await sample.page.locator('[data-film-toggle]').click();
+    await sample.page.locator('[data-film-surface]').tap();
     await waitPlaying(sample.page);
     assert.equal(sample.frames.length,0);
     results.push({mode, noAutoplay:true, tapToPlay:true});
     await sample.page.close();
   }
-  const blocked = await open({}, page => page.route('**/media/meet/mobile-inline.mp4', route => route.abort()));
+  const blocked = await open({}, page => page.route('**/api/meet-film', route => route.abort()));
   await enter(blocked.page);
   await blocked.page.locator('[data-film-error]').waitFor({state:'visible'});
   assert.equal(blocked.frames.length,0);

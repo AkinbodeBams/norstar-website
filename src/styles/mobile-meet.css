@@ -10,7 +10,7 @@
 .mobile-film-intro { display: grid; gap: 22px; }
 .mobile-film-intro .display { max-width: 9em; font-size: clamp(38px, 7vw, 64px); }
 .mobile-film-intro .lede { max-width: 32em; font-size: clamp(17px, 2.4vw, 20px); }
-.mobile-film-stage { width: min(100%, 1000px); margin: 28px auto 12px; }
+.mobile-film-stage { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; width: min(100%, 1000px); margin: 28px auto 12px; }
 .mobile-film-stage video {
   width: 100%; height: auto; aspect-ratio: 960 / 542; object-fit: contain;
   -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent);
@@ -22,10 +22,6 @@
 .mobile-film-captions > div[data-active="false"] { visibility: hidden; }
 .mobile-film-title { font-family: Manrope, sans-serif; font-size: clamp(26px, 4.5vw, 36px); font-weight: 650; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; max-width: 22em; }
 .mobile-film-sub { color: var(--muted); margin-top: 10px; }
-.mobile-film-transcript { color: var(--muted); font-size: 14px; line-height: 1.7; }
-.mobile-film-transcript summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
-.mobile-film-transcript ol { padding-left: 20px; margin: 8px 0 0; }
-.mobile-film-transcript li + li { margin-top: 8px; }
+.mobile-film-start { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gold); font-weight: 650; pointer-events: none; text-shadow: 0 2px 12px var(--bg); }
 
-.mobile-film-body > button { background: transparent; border-color: var(--line); color: var(--gold); }
-.mobile-film-body > button:hover { border-color: var(--gold); }
+.mobile-film-stage { -webkit-touch-callout: none; }

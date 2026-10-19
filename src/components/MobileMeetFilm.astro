@@ -6,25 +6,22 @@ import { FILM_LINES } from '../content/story';
     <h2 id="mobile-meet-title" class="display">Meet Norstar BlockForge.</h2>
     <p class="lede">Norstar BlockForge brings concrete blocks and paving products to construction projects.</p>
   </div>
-  <div class="mobile-film-stage">
-    <video data-inline-video data-src="/media/meet/mobile-inline.mp4" poster="/media/meet/first.webp"
-      width="960" height="542" muted playsinline preload="none"
+  <div class="mobile-film-stage" data-film-surface>
+    <video data-inline-video data-src="/api/meet-film" poster="/media/meet/first.webp"
+      width="960" height="542" muted playsinline loop preload="none"
       aria-label="A BlockForge house and street taking shape" aria-describedby="mobile-film-description"></video>
+    <span class="mobile-film-start" data-film-start hidden>Tap to play</span>
   </div>
+  <p class="sr-only" id="mobile-film-description">A house and street take shape from BlockForge blocks and pavers. Hover or hold to pause the film; release to resume. With a keyboard, hold Space or Enter to pause.</p>
   <div class="mobile-film-body section-width">
-    <button type="button" class="button button-quiet button-small" data-film-toggle hidden>Play film</button>
     <p class="mobile-film-error muted" data-film-error role="status" hidden>The film could not load. You can still explore the range below.</p>
-    <div class="mobile-film-captions" aria-hidden="true">
+    <div class="mobile-film-captions">
       {FILM_LINES.map((line, i) => <div data-video-caption={i} data-active={i === 0 ? 'true' : 'false'}>
         <p class="mobile-film-title">{line.title}</p>
         {'sub' in line && <p class="mobile-film-sub">{line.sub}</p>}
       </div>)}
     </div>
     <a class="link-arrow" href="#product-range">Explore Norstar BlockForge</a>
-    <details class="mobile-film-transcript" id="mobile-film-description">
-      <summary>Read the film story</summary>
-      <ol>{FILM_LINES.map(line => <li>{line.title}{'sub' in line && <> {line.sub}</>}</li>)}</ol>
-    </details>
-    <noscript><a class="inline-link" href="/media/meet/mobile-inline.mp4">Watch the film</a></noscript>
+    <noscript><a class="inline-link" href="/api/meet-film">Watch the film</a></noscript>
   </div>
 </div>
