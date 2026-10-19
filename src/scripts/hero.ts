@@ -1,5 +1,6 @@
-// Hero: one orchestrated moment. The poster (the push-in's first frame) shows at
-// once, the headline rises, then the camera pushes slowly into the press and holds.
+// Hero: the poster (the film's first frame) shows at once and the headline rises, then
+// the film fades in over it. The file runs forward then in reverse (baked in, so it ends
+// on its first frame) and loops while the hero is on screen.
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -14,18 +15,18 @@ if (hero) {
   if (!reduced && !saveData) {
     video.src = innerWidth <= 760 ? video.dataset.srcSmall! : video.dataset.srcLarge!;
     video.preload = "auto";
-    // Start: the video fades in over the identical poster frame (no cut).
-    // End: the film plays at 1× to its last frame (slowing it stutters the ~16 fps footage)
-    // while a decelerating CSS push-in starts just before, carrying the motion on to rest.
-    const settle = () => hero.classList.add("is-settling");
-    const play = () => {
-      video.play().then(() => {
-        hero.classList.add("is-playing");
-        setTimeout(settle, Math.max(0, video.duration - video.currentTime - 0.5) * 1000);
-      }).catch(() => {});
+    // Plays only while the hero is on screen and the tab is visible; resumes where it left off.
+    let started = false, onScreen = true;
+    const sync = () => {
+      if (!started) return;
+      if (onScreen && !document.hidden) video.play().catch(() => {});
+      else video.pause();
     };
-    video.addEventListener("canplaythrough", () => setTimeout(play, 900), { once: true });
-    video.addEventListener("ended", () => { settle(); hero.classList.add("is-held"); });
+    video.addEventListener("canplaythrough", () => setTimeout(() => {
+      video.play().then(() => { started = true; hero.classList.add("is-playing"); sync(); }).catch(() => {});
+    }, 900), { once: true });
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(hero);
+    document.addEventListener("visibilitychange", sync);
     video.load();
 
     // Leaving the hero: the image settles back and dims; the copy lifts away.
