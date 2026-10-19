@@ -15,7 +15,7 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
   let studio: RangeStudio | undefined, loading = false, failed = false, mode: Mode = "single";
 
   const find = (id: string) => products.find((p) => p.id === id)!;
-  const path = (id: string) => `${document.documentElement.dataset.theme === "light" ? "/light" : ""}/products/${id}/#product-range`;
+  const path = (id: string) => `/products/${id}/#product-range`;
   const colour = (p: Product) => colourOf.get(p.id) ?? ("colour" in p ? p.colour : undefined);
 
   function render(p: Product) {

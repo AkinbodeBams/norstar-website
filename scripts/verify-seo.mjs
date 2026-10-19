@@ -26,7 +26,7 @@ const robots = await read('robots.txt');
 const sitemap = await read('sitemap.xml');
 
 for (const route of routes) {
-  for (const theme of ['', 'light/']) {
+  for (const theme of ['']) { // dark only; /light/ paths are redirects (checked below)
     const html = await read(`${theme}${route}index.html`);
     const title = html.match(/<title>(.*?)<\/title>/)?.[1];
     assert.ok(title);
@@ -69,4 +69,6 @@ if (origin) {
 } else {
   assert.equal(robots, 'User-agent: *\nDisallow: /\n');
 }
-console.log(`SEO checks passed: 32 pages, theme canonicals, product metadata, JSON-LD, robots, sitemap (${origin || 'no production origin'}).`);
+// Retired light theme: no light pages are built (the server 301-redirects old /light/ links).
+assert.equal(await readdir(new URL('light/', root)).then(() => true, () => false), false);
+console.log(`SEO checks passed: 16 pages, no light pages, theme canonicals, product metadata, JSON-LD, robots, sitemap (${origin || 'no production origin'}).`);

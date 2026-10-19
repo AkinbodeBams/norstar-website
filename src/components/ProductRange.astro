@@ -1,9 +1,9 @@
 ---
 import { categories, colourName, colours, labelOf, products, widthMm, type ProductId } from '../data/products';
 import { planSvg } from '../data/outlines';
-interface Props { selected?: ProductId; theme?: 'light' | 'dark' }
-const { selected = 'hollow-9inch', theme = 'dark' } = Astro.props;
-const prefix = theme === 'light' ? '/light' : '';
+interface Props { selected?: ProductId }
+const { selected = 'hollow-9inch' } = Astro.props;
+const prefix = '';
 const href = (id: string) => `${prefix}/products/${id}/#product-range`;
 const current = products.find(p => p.id === selected)!;
 const cat = current.category;

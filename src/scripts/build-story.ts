@@ -8,7 +8,6 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
   const track = section.querySelector<HTMLElement>(".story-track")!;
   const meet = section.querySelector<HTMLElement>("[data-story-meet]")!;
   const lines = [...section.querySelectorAll<HTMLElement>("[data-line]")];
-  const bars = [...section.querySelectorAll<HTMLElement>(".story-progress i")];
   let scene: { setProgress(p: number): void } | undefined;
   let loading = false, near = false, raf = 0, current = -1, active = -2, top = 0, span = 1;
   section.dataset.enhanced = "true";
@@ -40,10 +39,6 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
     let line = -1;
     LINE_STARTS.forEach((s, i) => { if (current >= s) line = i; });
     if (line !== active) { active = line; lines.forEach((li, i) => (li.dataset.active = String(i === line))); }
-    bars.forEach((bar, i) => {
-      const a = LINE_STARTS[i], b = LINE_STARTS[i + 1] ?? 1;
-      bar.style.transform = `scaleX(${Math.max(0, Math.min(1, (current - a) / (b - a)))})`;
-    });
     raf = near && !document.hidden ? requestAnimationFrame(tick) : 0;
   }
   const run = () => { if (!raf && near && !document.hidden) raf = requestAnimationFrame(tick); };

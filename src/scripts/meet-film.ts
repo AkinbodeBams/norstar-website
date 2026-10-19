@@ -31,7 +31,6 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-film]")) {
   const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true })!;
   const meet = section.querySelector<HTMLElement>("[data-story-meet]")!;
   const lines = [...section.querySelectorAll<HTMLElement>("[data-line]")];
-  const bars = [...section.querySelectorAll<HTMLElement>(".story-progress i")];
   let blobs: (Blob | undefined)[] = new Array(count);
   let previews: (ImageBitmap | undefined)[] = new Array(count);
   let full = new Map<number, ImageBitmap>();
@@ -206,10 +205,6 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-film]")) {
     let line = -1;
     LINE_STARTS.forEach((s, i) => { if (p >= s) line = i; });
     if (line !== active) { active = line; lines.forEach((li, i) => (li.dataset.active = String(i === line))); }
-    bars.forEach((bar, i) => {
-      const a = LINE_STARTS[i], b = LINE_STARTS[i + 1] ?? 1;
-      bar.style.transform = `scaleX(${Math.max(0, Math.min(1, (p - a) / (b - a)))})`;
-    });
     raf = near && !document.hidden ? requestAnimationFrame(tick) : 0;
   }
   const run = () => { if (!raf && near && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
@@ -219,7 +214,6 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-film]")) {
     if (near) { void preload().then(layout); layout(); run(); }
   }, { rootMargin: "100% 0px" }).observe(section);
   document.addEventListener("visibilitychange", run);
-  document.addEventListener("themechange", () => { layout(); });
   new ResizeObserver(() => {
     const d = small() ? "m" : "d";
     if (d !== dir) {

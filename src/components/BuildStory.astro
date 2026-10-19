@@ -35,7 +35,6 @@ const lines: { title: string; sub?: string }[] = film ? FILM_LINES : story3d;
         <ol class="story-lines" aria-label={film ? "From one block to a street" : "From one block to a home"}>
           {lines.map((l, i) => (
             <li data-line={i} data-active="false">
-              <span class="forge-n">0{i + 1}</span>
               <p class="story-title">{l.title}</p>
               {l.sub && <p class="story-sub">{l.sub}</p>}
               {l.sub && <a class="link-arrow" href="#product-range">Explore the range</a>}
@@ -45,7 +44,6 @@ const lines: { title: string; sub?: string }[] = film ? FILM_LINES : story3d;
         {film
           ? <img class="story-still story-still-house" src="/media/meet/last.webp" alt="A finished house beside an interlock-paved street with two more houses and a warehouse, all built from BlockForge blocks and pavers" width={film.width} height={film.height} loading="lazy" decoding="async" />
           : <img class="story-still story-still-house" src="/catalogue/house.webp" alt="A house built from BlockForge hollow blocks, Lebanese blocks, pavers, interlocks and a stone-dust fence" width="1400" height="900" loading="lazy" decoding="async" />}
-        <div class="story-progress" aria-hidden="true">{lines.map(() => <span><i></i></span>)}</div>
       </div>
     </div>
   </div>

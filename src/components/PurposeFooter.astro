@@ -1,19 +1,16 @@
 ---
-interface Props { theme?: 'light' | 'dark' }
-const { theme = 'dark' } = Astro.props;
-const home = theme === 'light' ? '/light/' : '/';
+const home = '/';
 ---
 <footer class="site-footer">
   <div class="section-width footer-grid">
     <div class="footer-brand">
       <img class="logo-dark" src="/images/norstar-logo-dark.svg" width="111" height="90" alt="Norstar" />
-      <img class="logo-light" src="/images/norstar-logo-light.svg" width="111" height="90" alt="Norstar" />
       <p>BlockForge. A Norstar company.</p>
     </div>
     <nav id="site-navigation" aria-label="Footer navigation">
       <a href={`${home}#meet-blockforge`}>BlockForge</a>
       <a href={`${home}#product-range`}>Product range</a>
-      <a href={theme === 'light' ? '/light/epc/' : '/epc/'}>EPC approach</a>
+      <a href="/epc/">EPC approach</a>
       <a href={`${home}#enquiry`}>Enquiry</a>
     </nav>
     <a class="footer-mail" href="mailto:info@norstang.com">info@norstang.com</a>

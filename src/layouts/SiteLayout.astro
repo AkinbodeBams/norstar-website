@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
-interface Props { theme?: 'dark' | 'light'; title?: string; description?: string }
-const { theme = 'dark', title = 'Norstar — Building the future. Shaping tomorrow.', description = 'Concrete blocks and paving products from Norstar BlockForge, a Norstar company.' } = Astro.props;
-const path = Astro.url.pathname.replace(/^\/light(?=\/|$)/, '') || '/';
+interface Props { title?: string; description?: string }
+const { title = 'Norstar — Building the future. Shaping tomorrow.', description = 'Concrete blocks and paving products from Norstar BlockForge, a Norstar company.' } = Astro.props;
+const path = Astro.url.pathname || '/';
 const canonical = Astro.site ? new URL(`${path.replace(/\/$/, '')}/`, Astro.site).href : undefined;
 const image = Astro.site ? new URL('/media/hero/poster-1820.webp', Astro.site).href : undefined;
 const organization = Astro.site ? JSON.stringify({
@@ -14,13 +14,13 @@ const organization = Astro.site ? JSON.stringify({
 }).replace(/</g, '\\u003c') : undefined;
 ---
 <!doctype html>
-<html lang="en" data-theme={theme}>
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content={theme === 'light' ? '#f4f4f1' : '#041e3b'} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#03173a" />
     <title>{title}</title>
     {!Astro.site && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:type" content="website" />
@@ -46,11 +46,6 @@ const organization = Astro.site ? JSON.stringify({
     <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
       document.documentElement.classList.add('js');
-      try {
-        const saved = localStorage.getItem('norstar-theme');
-        if (!location.pathname.startsWith('/light') && (saved === 'dark' || saved === 'light')) document.documentElement.dataset.theme = saved;
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', document.documentElement.dataset.theme === 'light' ? '#f4f4f1' : '#041e3b');
-      } catch {}
     </script>
   </head>
   <body>
@@ -58,7 +53,6 @@ const organization = Astro.site ? JSON.stringify({
     <slot />
     <script>
       import '../scripts/site';
-      import '../scripts/theme';
     </script>
   </body>
 </html>

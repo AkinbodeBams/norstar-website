@@ -1,7 +1,5 @@
 ---
-interface Props { theme?: 'light' | 'dark' }
-const { theme = 'dark' } = Astro.props;
-const epcPath = theme === 'light' ? '/light/epc/' : '/epc/';
+const epcPath = '/epc/';
 ---
 <section id="norstar" class="purpose" aria-labelledby="purpose-title">
   <div class="section-width purpose-layout">
