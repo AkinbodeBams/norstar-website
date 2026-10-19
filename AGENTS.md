@@ -16,6 +16,7 @@ The owner rejected the previous direction (frame-stepped Forge video, hero vecto
 - **Dark only.** The light theme was retired at the owner's request (19 Oct 2026): no toggle, no `/light/` pages (the server 301-redirects old links), `theme-color` `#03173a`.
 - **One continuous page.** Every section shares one navy (`--bg` `#03173a`, matched to the films' edges): no section backgrounds, divider lines, header bottom line or gradient bands between sections. Films dissolve only their own edges into that navy. No progress bars or gold scroll lines, and no 01/02/03 numbering.
 - Keep “Building a responsible supply chain” before the enquiry; EPC page unchanged in content.
+- **Find us** (`#find-us`, after the enquiry): 3D three.js map of Nigeria (Natural Earth borders, `scripts/prepare-map.mjs`) with a gold pin at 6.4462961, 3.573056 (Lekki); clicking the pin zooms in on those coordinates. Owner request, 19 Oct 2026.
 - Email recipient is exactly `info@norstang.com`. Live delivery still needs server credentials. Never fabricate success or send real enquiries.
 - No strength, weight, compliance or performance claims. Only nominal widths (9-inch 225 mm, 6-inch 150 mm) are shown.
 - Exception: the **Strength and standards** section (`#standards`, between Meet BlockForge and the range) describes SON/NIS conformance and the production process at the owner's request. Its copy in `src/content/standards.ts` is draft pending owner confirmation; never add test figures the owner has not supplied.

@@ -1,5 +1,5 @@
 import { defineConfig } from "astro/config";
-import node from "@astrojs/node";
+import cloudflare from "@astrojs/cloudflare";
 
 const siteUrl = process.env.SITE_URL;
 if (siteUrl) {
@@ -14,9 +14,9 @@ export default defineConfig({
   output: "static",
   // The light theme was retired (dark only); old /light/ links land on the same page.
   redirects: { "/light": "/", "/light/epc": "/epc", "/light/products/[id]": "/products/[id]" },
-  adapter: node({ mode: "standalone", bodySizeLimit: 16384 }),
+  adapter: cloudflare({ imageService: "passthrough", prerenderEnvironment: "node" }),
   security: {
-    allowedDomains: [{ hostname: "localhost" }, { hostname: "127.0.0.1" }],
+    allowedDomains: [{ hostname: "localhost" }, { hostname: "127.0.0.1" }, { hostname: "norstar-blockforge.galaxysailor.workers.dev" }],
   },
   devToolbar: { enabled: false },
   vite: {

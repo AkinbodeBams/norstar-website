@@ -1,19 +1,42 @@
 ---
+import { address, email, phone, socials } from '../content/contact';
 const home = '/';
+const icons: Record<string, string> = {
+  instagram: '<rect x="4" y="4" width="16" height="16" rx="4.6"/><circle cx="12" cy="12" r="3.7"/><circle cx="16.9" cy="7.1" r="0.6" fill="currentColor"/>',
+  linkedin: '<path d="M7 10v7.5M7 6.6v.1M11 17.5V10M11 13.4a3.2 3.2 0 0 1 6.4 0v4.1"/>',
+  tiktok: '<path d="M13.6 4v10.6a3.4 3.4 0 1 1-3.4-3.4M13.6 4c.4 2.6 2.3 4.4 4.9 4.6"/>',
+};
 ---
 <footer class="site-footer">
   <div class="section-width footer-grid">
     <div class="footer-brand">
       <img class="logo-dark" src="/images/norstar-logo-dark.svg" width="111" height="90" alt="Norstar" />
       <p>BlockForge. A Norstar company.</p>
+      <ul class="footer-social" aria-label="Norstar on social media">
+        {socials.map(s => <li>{s.href
+          ? <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} ${s.handle}`} title={`${s.label} ${s.handle}`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[s.id]} /></a>
+          : <span class="is-soon" role="img" aria-label={`${s.label}, coming soon`} title={`${s.label}, coming soon`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[s.id]} /></span>}</li>)}
+      </ul>
     </div>
-    <nav id="site-navigation" aria-label="Footer navigation">
+    <nav id="site-navigation" class="footer-col" aria-labelledby="footer-explore">
+      <h2 id="footer-explore">Explore</h2>
       <a href={`${home}#meet-blockforge`}>BlockForge</a>
       <a href={`${home}#product-range`}>Product range</a>
       <a href="/epc/">EPC approach</a>
-      <a href={`${home}#enquiry`}>Enquiry</a>
+      <a href={`${home}#enquiry`}>Make an enquiry</a>
+      <a href={`${home}#tab-review`}>Leave a review</a>
     </nav>
-    <a class="footer-mail" href="mailto:info@norstang.com">info@norstang.com</a>
+    <div class="footer-col">
+      <h2>Visit</h2>
+      <address><a class="footer-address" href={address.maps} target="_blank" rel="noopener noreferrer">{address.lines.map(line => <span>{line}</span>)}<span class="footer-maps">Open in Google Maps</span></a></address>
+    </div>
+    <div class="footer-col footer-talk">
+      <h2>Talk to us</h2>
+      <a class="footer-big" href={phone.href}>{phone.label}</a>
+      <a class="footer-big" href={`mailto:${email}`}>{email}</a>
+    </div>
   </div>
-  <div class="section-width footer-base"><p>© {new Date().getFullYear()} Norstar.</p></div>
+  <div class="section-width footer-base">
+    <p>© {new Date().getFullYear()} Norstar. All rights reserved.</p>
+  </div>
 </footer>

@@ -85,7 +85,7 @@ function trim(c: number, len: number, openings: [number, number][]) {
 
 export async function createBuildScene(host: HTMLElement) {
   await loadTextures();
-  const studio = createStudio(host, { shadowSpan: 50, maxDpr: 1.25 });
+  const studio = await createStudio(host, { shadowSpan: 50, maxDpr: 1.25 });
   const { scene, sun } = studio;
   sun.position.set(38, 84, 54);
   sun.shadow.camera.far = 240;

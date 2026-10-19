@@ -17,7 +17,8 @@ const easeBack = (t: number) => { const c = 1.4; t = Math.min(1, Math.max(0, t))
 
 export async function createRangeStudio(host: HTMLElement, initial: ProductId, events: { onState?: (s: { mode: Mode; fallen: boolean; busy: boolean }) => void } = {}) {
   await loadTextures();
-  const studio = createStudio(host, { shadowSpan: 16 });
+  await nextFrame(); // the texture hand-off and the WebGL context get separate tasks
+  const studio = await createStudio(host, { shadowSpan: 16 });
   await nextFrame(); // setup is split across frames so scrolling never stalls
   const { scene } = studio;
   const camera = new PerspectiveCamera(32, 1, 0.1, 300);
@@ -171,7 +172,7 @@ export async function createRangeStudio(host: HTMLElement, initial: ProductId, e
 
   // ---------- Loop ----------
   const q = new Quaternion();
-  const stop = visibleLoop(host, (dt) => {
+  const loop = (dt: number) => {
     clock += dt;
     for (const p of pieces) if (!p.body && p.delay >= 0) {
       const k = (clock - p.delay) / (mode === "single" ? 0.7 : 0.6);
@@ -206,14 +207,25 @@ export async function createRangeStudio(host: HTMLElement, initial: ProductId, e
     if (shake > 0.002) { camera.position.x += (Math.random() - 0.5) * shake * 0.7; camera.position.y += (Math.random() - 0.5) * shake * 0.7; shake *= 0.88; }
     camera.lookAt(view.target);
     studio.render(camera);
-  });
+  };
 
   build(true);
   await nextFrame();
   for (const m of mats.values()) for (const mat of [m.main, m.base]) for (const t of [mat?.map, mat?.bumpMap]) if (t) studio.renderer.initTexture(t);
   await nextFrame();
-  await studio.renderer.compileAsync(scene, camera);
+  await studio.compile(camera);
+  // One draw now, offscreen and in idle time: on the first real draw the GPU builds its
+  // draw-time shader variants and the 2048 px shadow map (~170 ms on Windows/ANGLE), which
+  // otherwise landed on the first visible frame as the user scrolled in.
+  await nextFrame();
+  const sp = Math.sin(goal.phi);
+  camera.position.set(goal.target.x + goal.radius * sp * Math.sin(goal.theta), goal.target.y + goal.radius * Math.cos(goal.phi), goal.target.z + goal.radius * sp * Math.cos(goal.theta));
+  camera.lookAt(goal.target);
+  studio.render(camera);
   host.dataset.state = "ready";
+  // The loop starts only now, as it already did when the studio warmed up offscreen: started
+  // earlier, a visitor already at the section got frames that stalled on the setup above.
+  const stop = visibleLoop(host, loop);
 
   return {
     select(next: ProductId) { if (next === id) return; id = next; if (mode === "single") goal.theta = view.theta; build(true); },

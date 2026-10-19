@@ -9,14 +9,25 @@ export const TEXTURE_SPEC: Record<TextureKey, { repeat: number; srgb: boolean }>
   stone: { repeat: 0.5, srgb: true }, paver: { repeat: 0.6, srgb: true }, split: { repeat: 0.4, srgb: true },
 };
 
-export function paintTextures(make: Make) {
+type Out = Record<TextureKey, OffscreenCanvas | HTMLCanvasElement>;
+const BATCH = 600;
+
+/** Paints every texture in one go (main-thread fallback). */
+export function paintTextures(make: Make): Out {
+  const steps = paintSteps(make);
+  for (;;) { const r = steps.next(); if (r.done) return r.value; }
+}
+
+/** Same recipes, pausing every few hundred shapes so a worker can let the GPU catch up between batches. */
+export function* paintSteps(make: Make): Generator<void, Out> {
   let seed = 42;
   const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; // deterministic
-  const concrete = (bump: boolean) => {
+  const concrete = function* (bump: boolean) {
     const N = 512, [c, g] = make(N);
     g.fillStyle = bump ? "#808080" : "#bdbdb9";
     g.fillRect(0, 0, N, N);
     for (let i = 0; i < 26000; i++) {
+      if (i % BATCH === 0) yield;
       const v = bump ? 60 + rand() * 170 : 165 + rand() * 75;
       const warm = bump ? 0 : (rand() - 0.5) * 10;
       g.fillStyle = `rgb(${v + warm},${v},${v - warm})`;
@@ -32,18 +43,19 @@ export function paintTextures(make: Make) {
     }
     return c;
   };
-  const grain = (base: string, count: number, lo: number, span: number, alpha: number) => {
+  const grain = function* (base: string, count: number, lo: number, span: number, alpha: number) {
     const [c, g] = make(256);
     g.fillStyle = base;
     g.fillRect(0, 0, 256, 256);
     for (let i = 0; i < count; i++) {
+      if (i % BATCH === 0) yield;
       const v = lo + rand() * span;
       g.fillStyle = `rgba(${v},${v},${v},${alpha})`;
       g.fillRect(rand() * 256, rand() * 256, 1 + rand() * 2, 1 + rand() * 2);
     }
     return c;
   };
-  const splitFace = () => {
+  const splitFace = function* () {
     const N = 512, [c, g] = make(N);
     g.fillStyle = "#808080";
     g.fillRect(0, 0, N, N);
@@ -56,15 +68,16 @@ export function paintTextures(make: Make) {
       g.fillRect(x - r0, y - r0, r0 * 2, r0 * 2);
     }
     for (let i = 0; i < 16000; i++) {
+      if (i % BATCH === 0) yield;
       const v = 70 + rand() * 120;
       g.fillStyle = `rgba(${v},${v},${v},0.5)`;
       g.fillRect(rand() * N, rand() * N, 1 + rand() * 2, 1 + rand() * 2);
     }
     return c;
   };
-  return {
-    concrete: concrete(false), concreteBump: concrete(true),
-    stone: grain("#808080", 9000, 90, 90, 0.55), paver: grain("#a4a4a4", 7000, 135, 55, 0.5),
-    split: splitFace(),
-  };
+  // Evaluated in this order so the shared random sequence (and every pixel) stays the same.
+  const concreteTex = yield* concrete(false), concreteBump = yield* concrete(true);
+  const stone = yield* grain("#808080", 9000, 90, 90, 0.55), paver = yield* grain("#a4a4a4", 7000, 135, 55, 0.5);
+  const split = yield* splitFace();
+  return { concrete: concreteTex, concreteBump, stone, paver, split };
 }

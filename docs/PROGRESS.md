@@ -1,5 +1,19 @@
 # Norstar implementation progress
 
+## Mobile film rollback - 19 October 2026 (current)
+
+**Mobile performance rollback - 19 October 2026 (CURRENT):** the owner reported that the mobile worker update made the animation worse on phones. Cloudflare has been restored to the previous Downloads-project version 57458bb2-23c0-4c5c-8422-6d4727890afd at 100% traffic. The rejected version was 9cb2e386-7117-45f6-a4a7-0778b92357c4. The source uses the prior shared canvas film renderer again, including its original frame buffering and adjacent-section loading. The original mobile lag remains unresolved.
+
+The rejected worker moved decoding/drawing off the main thread, reduced the full-frame buffer to twelve images with two concurrent loads, and capped progress messages at 30 Hz. Its synthetic page-frame and memory measurements did not establish visual film tracking or physical-phone smoothness. Do not treat those measurements or endpoint smoke checks as acceptance. Source and test scripts from the rejected change are archived in artifacts/archive/2026-10-19-rejected-mobile-worker/; existing mobile-film*.json reports and the performance gallery are historical evidence only. Verify actual displayed-frame progression under touch scrolling and network load before proposing another mobile change. Runtime rollback does not change the approved design; existing native cinematic sync remains pending.
+
+## Cloudflare deployment — 19 October 2026 (initial deployment)
+
+- The owner selected `C:/Users/bbamz/Downloads/website-3` as the actual project. It replaces the earlier Desktop deployment at https://norstar-blockforge.galaxysailor.workers.dev. Future deployments must use this Downloads project.
+- Verified Cloudflare login: `galaxysailor@icloud.com`, account `a74f65be30c4977205ab033bac28d59f`. Worker `norstar-blockforge`, deployed version `57458bb2-23c0-4c5c-8422-6d4727890afd`. No custom domain. `SITE_URL` remains unset, retaining noindex and an empty sitemap.
+- Cloudflare adapter replaces Node, using nodejs_compat and Node prerendering. Existing SESSION namespace is reused. `npm start` previews Workers on 4323; `npm run deploy` rebuilds and deploys. The enquiry retains its 16 KiB request cap, including streamed requests.
+- Type check: 102 files, zero errors and four existing unused-variable hints. Cloudflare production build, 16-page SEO check and mocked enquiry verification passed. Existing lazy-chunk advisory remains. Live checks passed: exact homepage build hash, all 14 product routes, EPC, matching media hashes, retired-light redirect, API validation/origin/streamed-body safeguards, plus reduced-motion browser layout and category selection at 390/768/1440 with no page errors. Evidence: `artifacts/verification/cloudflare.json` and `deployed-*.png`. These are hosting smoke checks, not full motion or real-device acceptance.
+- No content, lighting, geometry or motion changes for hosting; native design and preview gallery need no hosting-specific edits. Email delivery remains unconfigured (`RESEND_API_KEY`, `ENQUIRY_FROM` required as Wrangler secrets); no real enquiries sent. Reviews remain intentionally inactive. Real-device/Safari/Firefox checks remain pending.
+
 ## Next-session starting point — 18 October 2026
 
 - Continue **existing Astro app** at `C:/Users/bbamz/Desktop/norstar/website-3`; do not scaffold another app or edit sibling projects. Build pack: `C:/Users/bbamz/Desktop/norstar-build-pack`.
@@ -143,3 +157,5 @@ Updated working model, collection gallery, native product master and inherited l
 
 ## 19 October 2026 — Cinematic rebuild
 Owner rejected the frame-stepped Forge, hero vectors and inaccurate blocks, and delegated a premium redesign. Rebuilt hero (owner's machine film push-in), canvas scroll film, press band, procedural catalogue models (from the owner's `block catalogue.html`) for the ring and a new interactive range studio with stack/knock-over physics and colour previews. Previous source archived in `artifacts/archive/2026-10-19-before-cinematic/`. Details in handoff section 0.
+
+Rollback verification (19 October 2026): type check and production build passed. Live homepage and all 7 script entry points match the restored Downloads build byte-for-byte; rejected mobile worker is absent. Evidence: artifacts/verification/mobile-film-rollback.json. Original mobile lag remains unresolved; no physical-device retest performed.

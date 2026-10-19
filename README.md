@@ -1,5 +1,7 @@
 # Norstar website implementation
 
+Cloudflare hosting (19 October 2026): deploy **this Downloads project** with `npm run deploy`; do not deploy the older Desktop copy. The Worker is `norstar-blockforge` in the verified `galaxysailor@icloud.com` account, pinned in `wrangler.jsonc`. Temporary address: https://norstar-blockforge.galaxysailor.workers.dev. The Cloudflare adapter replaces the historical Node setup below. `npm start` runs local Workers preview on 4323. Keep `SITE_URL` unset until the final indexing origin is approved. Configure mail with `npx wrangler secret put RESEND_API_KEY` and `npx wrangler secret put ENQUIRY_FROM`; neither is configured yet. Verify the deployment with `node scripts/verify-cloudflare.mjs https://norstar-blockforge.galaxysailor.workers.dev` (no real enquiries).
+
 > **Cinematic edition (19 October 2026):** hero film, canvas scroll film, procedural catalogue models and an interactive range studio. See section 0 of the handoff. Paragraphs below that mention GLBs, the factory WebP hero or the seek-based Forge describe the previous edition.
 
 Astro implementation of the supplied Norstar design, with real Three.js product meshes. The hero uses the user's supplied WebP factory photograph, copied without recompression, with an extended navy overlay in dark mode. The company logo, Manrope / Inter / IBM Plex Mono typography and navy/gold identity are retained. Light and dark routes are available.

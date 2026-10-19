@@ -30,7 +30,7 @@ export const PROOFS: Proof[] = [
   },
   {
     product: "hexagon-paver",
-    title: "Cured, not rushed.",
+    title: "Matured, not rushed.",
     body: "Fresh blocks rest shaded and moist for 7 to 14 days, watered at least twice a day, so the cement hydrates fully and the strength develops.",
   },
   {

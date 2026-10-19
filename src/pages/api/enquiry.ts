@@ -48,7 +48,28 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     });
   let form: FormData;
   try {
-    form = await request.formData();
+    // Retain the former Node adapter's 16 KiB limit for streamed requests.
+    const reader = request.body?.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    if (reader) {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 16384) {
+          await reader.cancel();
+          return respond(413, { ok: false, message: "Please shorten your project details." });
+        }
+        chunks.push(value);
+      }
+    }
+    const body = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
+    form = await new Response(body, {
+      headers: { "Content-Type": request.headers.get("content-type") ?? "" },
+    }).formData();
   } catch {
     return respond(400, {
       ok: false,

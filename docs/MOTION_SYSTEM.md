@@ -1,5 +1,13 @@
 # Runtime motion and handoff
 
+## Mobile Meet film rollback - 19 October 2026 (current)
+
+**Mobile performance rollback - 19 October 2026 (CURRENT):** the owner reported that the mobile worker update made the animation worse on phones. Cloudflare has been restored to the previous Downloads-project version 57458bb2-23c0-4c5c-8422-6d4727890afd at 100% traffic. The rejected version was 9cb2e386-7117-45f6-a4a7-0778b92357c4. The source uses the prior shared canvas film renderer again, including its original frame buffering and adjacent-section loading. The original mobile lag remains unresolved.
+
+The rejected worker moved decoding/drawing off the main thread, reduced the full-frame buffer to twelve images with two concurrent loads, and capped progress messages at 30 Hz. Its synthetic page-frame and memory measurements did not establish visual film tracking or physical-phone smoothness. Do not treat those measurements or endpoint smoke checks as acceptance. Source and test scripts from the rejected change are archived in artifacts/archive/2026-10-19-rejected-mobile-worker/; existing mobile-film*.json reports and the performance gallery are historical evidence only. Verify actual displayed-frame progression under touch scrolling and network load before proposing another mobile change. Runtime rollback does not change the approved design; existing native cinematic sync remains pending.
+
+Hosting update (19 October 2026): deployment source is `C:/Users/bbamz/Downloads/website-3`, using Astro Cloudflare at https://norstar-blockforge.galaxysailor.workers.dev in `galaxysailor@icloud.com`. No cinematic motion, geometry, lighting or layout was changed for hosting. Native design/gallery need no hosting-specific update. See handoff section 0 and PROGRESS for current verification.
+
 ## Implemented: Meet BlockForge
 
 `src/scripts/meet.ts` lazily imports the Three.js ring renderer as the section approaches the viewport. `ring-scene.ts` loads ten baked GLBs, centres each mesh without resizing it, and puts them on a 0.95 m radius ring. Only the ring group's Y rotation changes, at 2π / 20 radians per second. The camera, text and navigation remain fixed. GLBs have no animation tracks and no AnimationMixer is used.

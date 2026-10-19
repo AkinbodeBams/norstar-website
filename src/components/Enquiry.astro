@@ -2,8 +2,13 @@
 import { families } from '../data/products';
 const fields = [ ['name', 'Your name', 'Your full name', 'name', true], ['contact', 'Email or phone', 'Email address or phone number', 'off', true], ['company', 'Company (optional)', 'Company name', 'organization', false], ['area', 'Delivery area', 'Town, city or project location', 'address-level2', true] ] as const;
 ---
-<section id="enquiry" class="enquiry section-width" aria-labelledby="enquiry-title">
-  <div class="enquiry-panel">
+<section id="enquiry" class="enquiry section-width" aria-label="Enquiries and reviews" data-enquiry-tabs>
+  <div class="enquiry-tabs" role="tablist" aria-label="Choose a form">
+    <button id="tab-enquiry" type="button" role="tab" aria-selected="true" aria-controls="panel-enquiry" data-tab="enquiry">Start an enquiry</button>
+    <button id="tab-review" type="button" role="tab" aria-selected="false" aria-controls="panel-review" tabindex="-1" data-tab="review">Leave a review</button>
+  </div>
+
+  <div class="enquiry-panel" id="panel-enquiry" role="tabpanel" aria-labelledby="tab-enquiry" data-panel="enquiry">
     <div class="enquiry-intro"><h2 id="enquiry-title" class="display">Tell us about your project.</h2><p class="lede">Tell us the products, quantities and delivery location for your project.</p><p class="muted">Prefer email? Write to <a class="inline-link" href="mailto:info@norstang.com">info@norstang.com</a></p></div>
     <form action="/api/enquiry" method="post" data-enquiry-form>
       <div class="enquiry-field-grid">{fields.map(([id, label, placeholder, autocomplete, required]) => <div class="form-field"><label for={`enquiry-${id}`}>{label}{required ? ' *' : ''}</label><input id={`enquiry-${id}`} name={id} placeholder={placeholder} autocomplete={autocomplete} required={required} maxlength={id === 'contact' ? 200 : 120} aria-describedby={`error-${id}`} /><p class="field-error" id={`error-${id}`} data-error-for={id}></p></div>)}</div>
@@ -15,5 +20,25 @@ const fields = [ ['name', 'Your name', 'Your full name', 'name', true], ['contac
       <button class="button button-primary enquiry-submit" type="submit">Send enquiry</button>
     </form>
   </div>
+
+  <!-- Reviews are not live yet: the form only shows a notice. Hidden without JavaScript. -->
+  <div class="enquiry-panel" id="panel-review" role="tabpanel" aria-labelledby="tab-review" data-panel="review" hidden>
+    <div class="enquiry-intro"><h2 id="review-title" class="display">Built with our blocks?</h2><p class="lede">Tell other builders how your project went. Add a photo of the finished work if you have one.</p></div>
+    <form class="review-form" data-review-form novalidate>
+      <div class="form-field"><label for="review-name">Your name *</label><input id="review-name" name="name" placeholder="Your full name" autocomplete="name" required maxlength="120" /></div>
+      <div class="form-field">
+        <span class="field-label" id="review-photo-label">Photo (optional)</span>
+        <label class="photo-drop" for="review-photo">
+          <span class="photo-preview" data-photo-preview aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4 17 5-4.5 3.5 3 2.5-2 5 3.5"/></svg></span>
+          <span class="photo-copy"><strong data-photo-name>Choose a photo</strong><span>JPG, PNG or WebP, up to 8 MB</span></span>
+        </label>
+        <input class="photo-input" id="review-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-labelledby="review-photo-label" />
+      </div>
+      <div class="form-field"><label for="review-message">Your review *</label><textarea id="review-message" name="message" rows="5" placeholder="What did you build, and how did the blocks work for you?" required maxlength="1500"></textarea></div>
+      <p class="form-status" role="status" aria-live="polite" tabindex="-1" data-review-status></p>
+      <button class="button button-primary enquiry-submit" type="submit">Post review</button>
+    </form>
+  </div>
 </section>
 <script>import '../scripts/enquiry';</script>
+<script>import '../scripts/enquiry-tabs';</script>

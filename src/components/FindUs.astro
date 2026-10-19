@@ -1,0 +1,58 @@
+---
+// "Find us": a 3D map of Nigeria with a gold pin at the yard, after the enquiry form.
+// Clicking the pin flies the camera in to its coordinates; Back (or Esc) pulls out again.
+// No-JS, reduced motion and no-WebGL: the same map drawn as SVG, the pin links to Google Maps.
+import shapes from '../content/map-shapes.json';
+import { address, location } from '../content/contact';
+import { project, PLACES } from '../scripts/map/project';
+
+// SVG fallback, framed on Nigeria with a little of each neighbour.
+const view = { x: -9.5, y: -7.6, w: 19, h: 15.2 };
+const toPath = (rings: number[][][]) => rings.map((r) => 'M' + r.map(([lon, lat]) => { const [x, y] = project(lon, lat); return `${x.toFixed(3)},${(-y).toFixed(3)}`; }).join('L') + 'Z').join('');
+const countries = shapes.countries.map((c) => ({ nigeria: c.name === 'Nigeria', d: c.polygons.map((p) => toPath(p)).join('') }));
+const [pinX, pinY] = project(location.lon, location.lat);
+const [abX, abY] = project(PLACES.abuja.lon, PLACES.abuja.lat);
+const coords = `${location.lat.toFixed(4)}° N, ${location.lon.toFixed(4)}° E`;
+---
+<section id="find-us" class="findus" aria-labelledby="findus-title" data-map>
+  <div class="findus-stage">
+    <svg class="findus-fallback" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      {countries.map((c) => <path d={c.d} class={c.nigeria ? 'is-nigeria' : undefined} vector-effect="non-scaling-stroke" />)}
+      <circle cx={abX} cy={-abY} r="0.12" class="findus-city" />
+      <text x={abX + 0.3} y={-abY + 0.16} class="findus-svg-label">Abuja</text>
+      <text x={pinX + 0.6} y={-pinY - 0.35} class="findus-svg-label is-pin">Norstar BlockForge</text>
+      <circle cx={pinX} cy={-pinY} r="0.55" class="findus-pulse" />
+      <circle cx={pinX} cy={-pinY} r="0.2" class="findus-dot" />
+    </svg>
+    <div class="findus-canvas" data-map-canvas data-state="static" aria-hidden="true"></div>
+    <div class="findus-labels" aria-hidden="true">
+      <span class="findus-label is-country" data-anchor="nigeria">Nigeria</span>
+      <span class="findus-label is-city" data-anchor="abuja">Abuja</span>
+    </div>
+    <button class="findus-pin" type="button" data-anchor="pin" data-map-pin aria-controls="findus-card" aria-expanded="false" hidden>
+      <span class="findus-pin-chip">Norstar BlockForge <span>Lekki, Lagos</span></span>
+      <span class="sr-only">Zoom in on our location</span>
+    </button>
+
+    <div class="findus-copy section-width">
+      <div class="findus-intro">
+        <p class="eyebrow">Find us</p>
+        <h2 id="findus-title" class="display">Visit us in Lekki.</h2>
+        <address class="findus-address">{address.lines.map((line) => <span>{line}</span>)}</address>
+        <p class="findus-hint muted" data-map-hint hidden>Click or tap the pin to zoom in.</p>
+        <a class="link-arrow" href={location.maps} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="findus-card" id="findus-card" data-map-card role="region" aria-label="Our location" hidden>
+      <p class="eyebrow">Norstar BlockForge</p>
+      <p class="findus-card-place">{address.lines.join(', ')}</p>
+      <p class="findus-card-coords">{coords}</p>
+      <div class="findus-card-actions">
+        <a class="button button-primary" href={location.maps} target="_blank" rel="noopener noreferrer">Get directions</a>
+        <button class="button findus-back" type="button" data-map-back>Back to map</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>import '../scripts/find-us';</script>
