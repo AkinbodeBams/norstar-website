@@ -19,6 +19,7 @@ const SWEEP: number[] = []; // coarse-to-fine order for frames outside the fetch
 const smooth = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 
 for (const section of document.querySelectorAll<HTMLElement>("[data-film]")) {
+  if (section.dataset.mobileInline === "true") continue;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   if (reduced.matches) continue;
   const count = Number(section.dataset.film);

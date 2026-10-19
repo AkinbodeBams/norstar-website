@@ -4,6 +4,8 @@
 //   `node scripts/prepare-meet-film.mjs <video>` has written public/media/meet/meta.json;
 // - 3d: the procedural build scene (catalogue models), used until then.
 import { FILM_LINES } from '../content/story';
+import MobileMeetFilm from './MobileMeetFilm.astro';
+import '../styles/mobile-meet.css';
 // Resolved at build time (a path from import.meta.url would point into dist/ once built);
 // matches nothing, and so falls back to 3D, when the film has been removed.
 const metas = import.meta.glob<{ frames: number; width: number; height: number }>('../../public/media/meet/meta.json', { eager: true, import: 'default' });
@@ -19,6 +21,7 @@ const story3d = [
 const lines: { title: string; sub?: string }[] = film ? FILM_LINES : story3d;
 ---
 <section id="meet-blockforge" class={`story ${film ? 'story-film stage-dark' : ''}`} aria-labelledby="meet-title" data-story={film ? undefined : ''} data-film={film ? film.frames : undefined}>
+  {film && <MobileMeetFilm />}
   <div class="story-track">
     <div class="story-stage">
       {film
@@ -49,6 +52,7 @@ const lines: { title: string; sub?: string }[] = film ? FILM_LINES : story3d;
   </div>
 </section>
 <script>
+  import '../scripts/mobile-meet-video';
   import '../scripts/meet-film';
   import '../scripts/build-story';
 </script>
