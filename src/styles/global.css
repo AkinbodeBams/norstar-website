@@ -618,3 +618,9 @@ html:not(.js) .enquiry-tabs { display: none; }
 .has-reveal .reveal:not(.is-in) { opacity: 0; transform: translate3d(0, 34px, 0); filter: blur(6px); }
 .has-reveal .reveal.display:not(.is-in) { clip-path: inset(0 0 100% 0); transform: translate3d(0, 0.5em, 0); filter: none; }
 .has-reveal .reveal.display.is-in { clip-path: inset(-0.2em -0.2em -0.3em -0.2em); }
+
+/* ---------- Meet story, Three.js edition (branch threejs-scroll) ---------- */
+/* Same scroll length as the film it replaces (the owner found longer tracks slow). */
+.story.story-3d[data-enhanced="true"] .story-track { height: 667vh; }
+@media (max-width: 760px) { .story.story-3d[data-enhanced="true"] .story-track { height: 600vh; } }
+.story-3d[data-enhanced="true"] .story-still-ring { width: 54%; -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent); mask-image: radial-gradient(closest-side, #000 70%, transparent); }

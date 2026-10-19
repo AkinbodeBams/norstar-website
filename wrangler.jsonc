@@ -1,9 +1,9 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "norstar-mobile-preview",
+  "name": "norstar-threejs-preview",
   "account_id": "a74f65be30c4977205ab033bac28d59f",
   "compatibility_date": "2026-10-19",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "kv_namespaces": [{ "binding": "SESSION", "id": "29d3af60b10947698f63ca678e999d70" }]
+  "kv_namespaces": [{ "binding": "SESSION", "id": "16cbc7691f234cb0a4292d72c97af811" }]
 }

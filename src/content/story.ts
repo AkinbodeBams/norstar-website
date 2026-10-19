@@ -43,3 +43,20 @@ export function filmTime(p: number) {
   const [a, b, t0, t1] = seg;
   return t0 + (b > a ? Math.min(1, Math.max(0, (p - a) / (b - a))) : 0) * (t1 - t0);
 }
+
+// ---------- Three.js edition of the film (branch threejs-scroll) ----------
+// The same story and copy as the film (FILM_LINES, FILM_LINE_STARTS, FILM_MEET_OUT), built
+// live from catalogue models by catalogue/film-scene.ts. Scroll windows (0–1) for each beat.
+export const FILM3D = {
+  float: 0.06,               // the blocks hang in the air under the Meet copy
+  fall: [0.05, 0.13],        // they fall and land
+  vanish: [0.15, 0.175],     // and give way to the first course
+  walls: [0.156, 0.3],
+  ground: [0.29, 0.37],
+  slab: [0.365, 0.43],
+  fence: [0.43, 0.5],
+  apron: [0.47, 0.53],
+  road: [0.7, 0.84],
+  junction: [0.78, 0.87],
+  houses: [0.86, 0.95],
+} as const;

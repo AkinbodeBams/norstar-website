@@ -19,7 +19,7 @@ const smooth = (t: number) => { t = clamp01(t); return t * t * (3 - 2 * t); };
 
 interface Item { p: Vector3; q: Quaternion; s: Vector3; t0: number; t1: number; drop: number; grow: boolean }
 /** Several instanced meshes (one per sub-geometry) sharing one list of animated placements. */
-class Batch {
+export class Batch {
   items: Item[] = [];
   meshes: InstancedMesh[] = [];
   constructor(private geos: BufferGeometry[], private mats: Material[], private shadows = true) {}
@@ -69,7 +69,7 @@ const rotY = (a: number) => new Quaternion().setFromAxisAngle(Y_AXIS, a);
 const ONE = () => new Vector3(1, 1, 1);
 
 /** Subtract openings from a block's span; returns kept [centre, length] pieces (half blocks at openings). */
-function trim(c: number, len: number, openings: [number, number][]) {
+export function trim(c: number, len: number, openings: [number, number][]) {
   let parts: [number, number][] = [[c - len / 2, c + len / 2]];
   for (const [o0, o1] of openings) {
     parts = parts.flatMap(([s0, s1]) => {

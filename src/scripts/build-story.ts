@@ -1,5 +1,5 @@
-// Drives the build story from scroll: eased playhead → 3D scene, copy and progress.
-import { LINE_STARTS } from "../content/story"; // tiny module: three.js loads only when the scene starts
+// Drives the Meet story from scroll: eased playhead → Three.js film scene and copy.
+import { FILM_LINE_STARTS, FILM_MEET_OUT } from "../content/story"; // tiny module: three.js loads only when the scene starts
 
 for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -17,8 +17,8 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
     if (scene || loading) return;
     loading = true;
     try {
-      const { createBuildScene } = await import("./catalogue/build-scene");
-      scene = await createBuildScene(host);
+      const { createFilmScene } = await import("./catalogue/film-scene");
+      scene = await createFilmScene(host);
       layout();
     } catch (error) {
       host.dataset.state = "failed";
@@ -32,12 +32,12 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
     if (Math.abs(p - current) < 0.0003) current = p;
     scene?.setProgress(current);
     // Meet copy leaves as the blocks start to fall.
-    const out = Math.max(0, Math.min(1, (current - 0.055) / 0.045));
+    const out = Math.max(0, Math.min(1, (current - FILM_MEET_OUT[0]) / (FILM_MEET_OUT[1] - FILM_MEET_OUT[0])));
     meet.style.opacity = String(1 - out);
     meet.style.transform = `translate3d(0, ${-out * 40}px, 0)`;
     meet.style.visibility = out >= 1 ? "hidden" : "visible";
     let line = -1;
-    LINE_STARTS.forEach((s, i) => { if (current >= s) line = i; });
+    FILM_LINE_STARTS.forEach((s, i) => { if (current >= s) line = i; });
     if (line !== active) { active = line; lines.forEach((li, i) => (li.dataset.active = String(i === line))); }
     raf = near && !document.hidden ? requestAnimationFrame(tick) : 0;
   }
