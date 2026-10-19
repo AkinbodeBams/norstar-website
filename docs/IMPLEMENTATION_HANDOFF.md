@@ -97,6 +97,10 @@ Media preparation used the bundled FFmpeg (commands recorded in this session: li
 - Fallbacks: reduced motion and no-JS show the six beats as a list with each product's still (`public/catalogue/<id>.webp`); while the scene loads, the active product's still stands in its place.
 - Verified: `astro check` 0 errors, production build, `verify:seo`; Playwright (real GPU via ANGLE) at 1440×900, 768×1024 and 390×844 across beats and transitions, plus reduced motion at 390. Not checked: real phones, Safari/Firefox, or frame timing against the range-studio warm-up. FigCraft not synced (server failed to connect).
 
+**Range fixes — 19 October 2026:**
+- *Scroll jump:* every range link (category, type, size) scrolled the page back to the section top (338 px desktop, 732 px phones). Their no-JS hrefs end in `#product-range`, and Lenis's `anchors` click handler on window scrolled to it despite `preventDefault`. `range.ts` now also calls `stopPropagation()`. Measured after: 0 px at 390, 900, 1280 and 1440.
+- *Stage over text:* `.studio-stage` had `min-height: 540px` with `aspect-ratio: 5/4`, forcing ≥675 px width, so it covered the info column at 1181–1400 px (up to ~200 px at 1200) and ~761–1000 px. It now fills its column at `height: clamp(440px, 38vw, 560px)` (phones unchanged: square, ≤72svh). The camera already adapts to the aspect ratio. At 1440 the stage is 636×547 (was 675×540).
+
 **Stale/pending:** `verify:browser`, `verify:forge`, `verify:page` and `verify:assets` target the previous GLB/video implementation and need rewriting. FigCraft native sync was **not** done (the FigCraft MCP server failed to connect this session); the `.figcraft` file still shows the previous design. Light theme background moved from #F7F5F0 to cool concrete #F4F4F1. Owner review needed: chapter copy, press-band line, colour preset names, and whether to keep the colour-preview note.
 
 

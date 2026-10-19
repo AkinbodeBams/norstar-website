@@ -83,6 +83,9 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     const a = (e.target as Element).closest<HTMLAnchorElement>("[data-cat],[data-product-link]");
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
+    // The no-JS hrefs end in #product-range; keep the smooth-scroll library's anchor
+    // handler (on window) from scrolling the page back to the section top.
+    e.stopPropagation();
     if (a.dataset.cat) {
       const first = products.find((p) => p.category === a.dataset.cat)!;
       choose(first.id);

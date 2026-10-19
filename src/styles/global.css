@@ -268,7 +268,7 @@ p { line-height: 1.6; }
 .type-plan svg { width: 54px; height: 24px; fill: color-mix(in srgb, currentColor 32%, transparent); stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
 .type-tile:hover { color: var(--fg); background: color-mix(in srgb, var(--panel) 60%, transparent); }
 .type-tile[aria-current="true"] { color: var(--fg); background: var(--panel); box-shadow: inset 2px 0 0 var(--action); }
-.studio-stage { grid-area: stage; position: relative; min-height: 540px; aspect-ratio: 5 / 4; border-radius: 4px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--panel) 100%, transparent), var(--bg) 85%); }
+.studio-stage { grid-area: stage; position: relative; width: 100%; height: clamp(440px, 38vw, 560px); border-radius: 4px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--panel) 100%, transparent), var(--bg) 85%); }
 .studio-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--line); }
 .stage-fallback, .stage-canvas, .stage-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage-fallback { object-fit: contain; padding: 6%; transition: opacity 0.5s; }
@@ -390,7 +390,7 @@ p { line-height: 1.6; }
 }
 @media (max-width: 860px) {
   .studio { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cats" "stage" "types" "info"; }
-  .studio-stage { aspect-ratio: 1 / 1; min-height: 0; max-height: 72svh; width: 100%; }
+  .studio-stage { aspect-ratio: 1 / 1; height: auto; max-height: 72svh; }
   .type-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(20px, 5.5vw, 80px)); padding-inline: clamp(20px, 5.5vw, 80px); scroll-snap-type: x proximity; }
   .type-tile { flex: none; scroll-snap-align: start; border: 1px solid var(--line); }
   .studio-info { margin-top: 32px; }
