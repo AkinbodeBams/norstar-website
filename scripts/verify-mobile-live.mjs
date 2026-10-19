@@ -12,6 +12,8 @@ assert.equal(home.status,200);
 const html=await home.text();
 assert.equal(hash(html),hash(fs.readFileSync('dist/client/index.html')));
 assert.ok(html.includes('data-inline-video'));
+assert.ok(!html.includes('Read the film story'));
+assert.ok(!html.includes('data-film-toggle'));
 assert.match(html,/noindex, nofollow/);
 const video=await fetch(origin+'/api/meet-film');
 assert.equal(video.status,200);
@@ -34,6 +36,8 @@ try {
   await page.evaluate(()=>document.querySelector('[data-inline-video]').scrollIntoView({block:'center',behavior:'instant'}));
   await page.waitForFunction(()=>{const v=document.querySelector('[data-inline-video]');return !v.paused && v.currentTime>3 && v.getVideoPlaybackQuality().totalVideoFrames>20;});
   playback=await page.locator('[data-inline-video]').evaluate(v=>({time:v.currentTime,decodedFrames:v.getVideoPlaybackQuality().totalVideoFrames,muted:v.muted,playsInline:v.playsInline,rate:v.playbackRate,loop:v.loop}));
+  assert.equal(playback.rate,1.5);
+  assert.equal(playback.loop,true);
   assert.equal(frames.length,0);
   assert.deepEqual(errors,[]);
   await page.locator('[data-film-surface]').focus(); await page.keyboard.down('Space');
