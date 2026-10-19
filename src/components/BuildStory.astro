@@ -3,10 +3,11 @@
 // - film: the Higgsfield/Kling film, scroll-scrubbed on canvas, used automatically once
 //   `node scripts/prepare-meet-film.mjs <video>` has written public/media/meet/meta.json;
 // - 3d: the procedural build scene (catalogue models), used until then.
-import { existsSync, readFileSync } from 'node:fs';
 import { FILM_LINES } from '../content/story';
-const metaPath = new URL('../../public/media/meet/meta.json', import.meta.url);
-const film = existsSync(metaPath) ? (JSON.parse(readFileSync(metaPath, 'utf8')) as { frames: number; width: number; height: number }) : null;
+// Resolved at build time (a path from import.meta.url would point into dist/ once built);
+// matches nothing, and so falls back to 3D, when the film has been removed.
+const metas = import.meta.glob<{ frames: number; width: number; height: number }>('../../public/media/meet/meta.json', { eager: true, import: 'default' });
+const film = Object.values(metas)[0] ?? null;
 const story3d = [
   { title: 'It starts with a single block.' },
   { title: 'Pavers and interlocks lay the ground.' },

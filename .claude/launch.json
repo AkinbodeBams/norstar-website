@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 4321
+    },
+    {
+      "name": "norstar-prod",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["astro", "preview", "--host", "127.0.0.1", "--port", "4322"],
+      "port": 4322
     }
   ]
 }
