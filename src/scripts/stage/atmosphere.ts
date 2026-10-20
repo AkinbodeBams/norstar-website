@@ -6,7 +6,7 @@
 // The same composition exists as a static CSS gradient (.atmosphere in global.css), which is
 // what shows first, on the low/static tiers, without WebGPU, or if Shaders fails.
 // Medium tier: the shader renders only while scroll moves the light, then holds the frame.
-import { engaged, getQuality, onQualityChange, quiet, type Quality } from "./quality";
+import { engaged, getQuality, onQualityChange, type Quality } from "./quality";
 import { bus } from "./bus";
 
 // Colours and the light's path. Keep in step with the CSS fallback in global.css.
@@ -28,7 +28,18 @@ export async function startAtmosphere() {
   // is engaging with the page (first scroll, pointer move or key), never during first load. The
   // CSS twin underneath already shows the same composition, so nothing changes visibly at load.
   await engaged();
-  await quiet(400, 15000); // its runtime is large to parse and its setup is heavy: not mid-scroll (the CSS twin covers)
+  // Last in line: its runtime is large to parse and its setup is heavy, and the CSS twin already
+  // looks the same. It waits until the Meet story's 3D is live (or a while, if there is none),
+  // so it never competes with the first scroll into the story.
+  await new Promise<void>((go) => {
+    const story = document.querySelector<HTMLElement>("[data-story]");
+    const later = () => setTimeout(go, 2500);
+    if (!story) return later();
+    const mo = new MutationObserver(() => { if (story.dataset.live === "true") { mo.disconnect(); later(); } });
+    mo.observe(story, { attributes: true, attributeFilter: ["data-live"] });
+    if (story.dataset.live === "true") { mo.disconnect(); later(); }
+    setTimeout(() => { mo.disconnect(); go(); }, 20000);
+  });
   performance.mark("atmosphere:import");
   const { createShader, getWebGPUSupport } = await import("shaders/js");
   performance.mark("atmosphere:imported");
@@ -42,7 +53,6 @@ export async function startAtmosphere() {
   const at = (t: number) => ({ x: ATMOSPHERE.from.x + (ATMOSPHERE.to.x - ATMOSPHERE.from.x) * t, y: ATMOSPHERE.from.y + (ATMOSPHERE.to.y - ATMOSPHERE.from.y) * t });
   const animated = () => q.atmosphere === "animated";
   let failed = false;
-  await quiet(400, 15000);
   const shader = await createShader(canvas, {
     components: [{
       type: "FilmGrain", id: "grain", props: { strength: 0.035, bias: 1.2, animated: false },

@@ -8,7 +8,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { STORY, STORY_BEATS, STORY_LINE_STARTS } from "../content/story"; // tiny module: three.js loads only when the scene starts
-import { engaged, getQuality, quiet } from "./stage/quality";
+import { engaged, getQuality } from "./stage/quality";
 
 gsap.registerPlugin(ScrollTrigger);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -116,7 +116,6 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
       performance.mark("story:import");
       const [{ getStage }, { createStoryView }] = await Promise.all([import("./stage/stage"), import("./catalogue/film-scene")]);
       performance.mark("stage:create");
-      await quiet(); // renderer and lighting setup are heavy one-off tasks: run them in a scroll pause
       const stage = await getStage();
       performance.mark("stage:ready");
       if (!stage) return staticTier();

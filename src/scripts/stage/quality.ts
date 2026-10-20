@@ -147,29 +147,6 @@ export function sampleFrame(dt: number) {
   }
 }
 
-/** Resolves once scrolling has paused for `gap` ms (or after `max` ms at most). Heavy one-off
- *  setup waits for it: smooth scrolling runs on the main thread, so a long task while the
- *  visitor scrolls is felt as a hang; during a pause it is not. The stills cover the wait.
- *  The waits share one budget: once a wait runs out (the visitor keeps scrolling), the next
- *  ones pass straight through for a while, so a whole setup is delayed by `max` at most. */
-let hurryUntil = 0;
-export function quiet(gap = 200, max = 3000) {
-  if (performance.now() < hurryUntil) return Promise.resolve();
-  return new Promise<void>((done) => {
-    const evs = ["scroll", "wheel", "touchmove", "keydown"] as const;
-    let timer = 0;
-    const finish = (timedOut: boolean) => {
-      clearTimeout(timer); clearTimeout(cap); evs.forEach((e) => removeEventListener(e, poke));
-      if (timedOut) hurryUntil = performance.now() + 10000;
-      done();
-    };
-    const poke = () => { clearTimeout(timer); timer = window.setTimeout(() => finish(false), gap); };
-    const cap = window.setTimeout(() => finish(true), max);
-    evs.forEach((e) => addEventListener(e, poke, { passive: true }));
-    poke();
-  });
-}
-
 let engagedP: Promise<void> | undefined;
 /** Resolves on the visitor's first scroll, touch, key or pointer press (at once if already scrolled). */
 export function engaged() {

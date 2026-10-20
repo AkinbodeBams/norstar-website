@@ -8,7 +8,6 @@ import {
 import type { ModelType } from "../../data/products";
 import { PAVERS, type Pt } from "../../data/outlines";
 import { paintTextures, TEXTURE_KEYS, TEXTURE_SPEC, type TextureKey } from "./texture-recipes";
-import { quiet } from "../stage/quality";
 // Inlined (a blob, no request): as a separate file it queued behind the hero video download
 // on slow links and held the 3D scenes back for 15–20 s.
 import TexturesWorker from "./textures.worker.ts?worker&inline";
@@ -46,8 +45,7 @@ export function loadTextures(): Promise<void> {
     if (typeof OffscreenCanvas === "undefined" || typeof Worker === "undefined") return fallback();
     try {
       const worker = new TexturesWorker();
-      worker.onmessage = async (e: MessageEvent<ImageBitmap[]>) => {
-        await quiet(); // copying the bitmaps is a ~150 ms task: not mid-scroll
+      worker.onmessage = (e: MessageEvent<ImageBitmap[]>) => {
         tex = Object.fromEntries(TEXTURE_KEYS.map((k, i) => [k, wrap(e.data[i], k)])) as Record<TextureKey, Texture>;
         worker.terminate();
         resolve();

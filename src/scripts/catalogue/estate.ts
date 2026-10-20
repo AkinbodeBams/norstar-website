@@ -23,7 +23,7 @@ import { STORY } from "../../content/story";
 import { buildCity } from "./city";
 import { Batch } from "./build-scene";
 import { H, IB, L, SIZES, modelFor, type ProductMaterials } from "./geometry";
-import { quiet, type Quality } from "../stage/quality";
+import type { Quality } from "../stage/quality";
 
 export type Win = readonly [number, number];
 export type Grow = [number, number, number, number];
@@ -729,7 +729,7 @@ export async function buildEstate(ctx: EstateCtx) {
     cars.add(new Vector3(x, 0, z), rotY(a), ONE(), STORY.green, rnd(), 0, true, 0.3).c = pick(CARS);
   }
 
-  await quiet(); // turning the buffers into GPU geometry is the heaviest slice
+  await pause();
   // ---------- Mount ----------
   const meshes: Mesh[] = [];
   const mesh = (b: Builder, m: Material, cast = true, receive = true) => {

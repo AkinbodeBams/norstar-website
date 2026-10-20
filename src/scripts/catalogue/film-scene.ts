@@ -20,11 +20,11 @@ import { Batch, trim } from "./build-scene";
 import { buildMesh, H, IB, L, loadTextures, materialsFor, modelFor, QS, SIZES } from "./geometry";
 import { contactTexture, createFade, createRig, footprintTexture, LOOK, makeFadeable } from "./look";
 import { buildEstate, pause, S1 } from "./estate";
+type Estate = Awaited<ReturnType<typeof buildEstate>>;
 import { blockPose, ELEV, FOV, framing, HOVER, scaleFor, tiltFor } from "./handoff";
 import type { ModelType } from "../../data/products";
 import type { Stage, StageView } from "../stage/stage";
 import { bus } from "../stage/bus";
-import { quiet } from "../stage/quality";
 import type { Quality } from "../stage/quality";
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -119,7 +119,6 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   performance.mark("story:start");
   await loadTextures();
   performance.mark("story:textures");
-  await quiet();
   let q: Quality = stage.quality;
   const coarse = stage.coarse;
   const scene = new Scene();
@@ -242,20 +241,28 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     (r === AP - 1 ? edge : road).add(new Vector3(x, 0.3, z), rotY(Math.PI / 2), ONE(), STORY.apron, apronOrder(x, z), 2.5, false, 0.25);
   }
 
-  // ---------- The estate around it ----------
+  // ---------- The neighbourhood and city around it ----------
+  // Built only after this view is live (see bringIn below), into a hidden group, so the first
+  // scroll into the story costs no more than the hanging blocks and the first walls. They are
+  // revealed once every shader they need is compiled and every buffer uploaded.
   const footprints: { m: Mesh; win: Win }[] = [];
-  const tBuild = performance.now();
-  const estate = await buildEstate({
-    world, q, coarse, own,
+  const later = new Group();
+  later.visible = false;
+  world.add(later);
+  let estate: Estate | null = null;
+  const anchors = { walkway: new Vector3(), infill: new Vector3(), forecourt: new Vector3(), carPark: new Vector3() };
+  const truckAt = new Vector3(0, -1e4, 0);
+  const estateCtx = {
+    world: later, q, coarse, own,
     walls,
     mats: { wall: wallMats, lebanese: lebaneseMats, kerb: kerbMats, road: roadMats, roadDark: roadEdge, beam: beamMat },
     first: { cz: HC, HX, HZ, top: topY, front: FRONT },
-    footprint(x, z, sx, sz, win) {
+    footprint(x: number, z: number, sx: number, sz: number, win: Win) {
       if (!baked()) return;
       const f = decal(footprintTexture(), 0); f.position.set(x, 0.04, z); f.scale.set(sx, sz, 1);
       footprints.push({ m: f, win });
     },
-  });
+  };
 
   const batches = [houseWalls, ground, pathA, pathB, fence, kerb, road, edge];
   batches.forEach((b) => b.mount(world, 0.07));
@@ -281,14 +288,15 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   handContact.position.set(T.x, handFloor.position.y + 0.01, T.z);
   handContact.scale.setScalar(9 * 0.55);
   scene.add(handContact);
-  const roofStart = new Vector3(4, estate.ridge + 2.5, HC + 2);
+  // Above the first house's ridge (the sheet roof in estate.ts: 9 rise, 3 overhang, on the walls).
+  const roofStart = new Vector3(4, topY + 0.3 - 3 * (9 / ((HZ + 0.8) / 2 + 3)) + 9 + 2.5, HC + 2);
 
   performance.mark("story:built");
-  if (/[?&]debug(&|$)/.test(location.search)) console.info(`Story: estate and city built in ${Math.round(performance.now() - tBuild)} ms`);
   // Far shots below the high tier: the key light's shadow box covers only a patch around the
   // target, yet every caster would still go through the shadow pass. Switch casting off there.
   const casters: Object3D[] = [];
-  world.traverse((ob) => { if ((ob as Mesh).isMesh && ob.castShadow) casters.push(ob); });
+  const collectCasters = () => { casters.length = 0; world.traverse((ob) => { if ((ob as Mesh).isMesh && ob.castShadow) casters.push(ob); }); };
+  collectCasters();
   let castersOn = true;
   const shadowsFor = (dist: number) => {
     const on = q.tier === "high" || dist < 600;
@@ -299,7 +307,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   // or lagoon (inside the feathered radius and the land/water extent), with nothing dissolving.
   const ray = new Vector3();
   function coversScreen() {
-    if (fade.fade.value < 0.999 || !world.visible) return false;
+    if (!estate || fade.fade.value < 0.999 || !world.visible) return false;
     const R = estate.opaqueRadius();
     camera.updateMatrixWorld();
     for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
@@ -312,7 +320,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   }
 
   // ---------- Product labels: catalogue names pinned to what they built (live view only) ----------
-  const A = estate.anchors;
+  const A = anchors;
   const TAGS: { text: string; at: Vector3; win: Win }[] = [
     { text: "Concrete hollow blocks · 9 inch", at: new Vector3(14, 13, FRONT), win: [0.205, 0.3] },
     { text: "Stone-dust hollow blocks", at: new Vector3(-28, 4, FZ), win: [0.41, 0.455] },
@@ -321,7 +329,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     { text: "Interlock blocks · kerbs", at: new Vector3(30, 1.4, S1.z0 - 0.6), win: [0.575, 0.62] },
     { text: "Concrete hollow blocks", at: new Vector3(200, 14, 339.6), win: [0.615, 0.66] },
     { text: "I-shape paver walkways", at: A.walkway, win: [0.67, 0.71] },
-    { text: "Hollow blocks on delivery", at: estate.truck, win: [0.665, 0.76] },
+    { text: "Hollow blocks on delivery", at: truckAt, win: [0.665, 0.76] },
     { text: "Lebanese hollow blocks · walls", at: A.infill, win: [0.735, 0.785] },
     { text: "I-shape pavers · forecourt", at: A.forecourt, win: [0.78, 0.815] },
     { text: "I-shape pavers · car park", at: A.carPark, win: [0.78, 0.815] },
@@ -415,7 +423,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     rig.hemi.color.copy(SKY0).lerp(SKY_DUSK, d);
     rig.hemi.intensity = LOOK.hemi.intensity * (1 + 0.3 * d);
     scene.environmentIntensity = LOOK.env * (1 - 0.4 * d);
-    estate.dusk(d, fade.fade.value);
+    estate?.dusk(d, fade.fade.value);
     // Distance fade follows the camera so the far street always meets the page.
     fade.range.value.set(Math.max(560, dist * 1.6), Math.max(1150, dist * 3.4));
   }
@@ -479,7 +487,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   function render(p: number, time: number, dt: number) {
     placeBlocks(p, time);
     batches.forEach((b) => b.update(Math.max(0, p)));
-    estate.update(Math.max(0, p));
+    if (estate) { estate.update(Math.max(0, p)); truckAt.copy(estate.truck); }
     // Once rendered and roofed, the first house's block walls are hidden: skip drawing them.
     const covered = p > STORY.roof[1] + 0.005;
     for (const b of [houseWalls]) b.meshes.forEach((m) => (m.visible = !covered && m.count > 0));
@@ -580,12 +588,70 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   performance.mark("story:compiled");
   hidden.forEach((ob) => (ob.visible = false));
   counts.forEach(([im, c]) => (im.count = c));
-  raw = cur = clamp01(o.progress ?? 0);
+  const startP = clamp01(o.progress ?? 0);
+  raw = cur = startP;
   camReady = false;
   render(cur, 0, 0);
   lastP = cur;
+
+  /** Compiles and uploads a hidden group's objects a few at a time, off screen: each slice is
+   *  moved into a scratch scene lit by copies of this view's lights (so the shader variants are
+   *  exactly the ones live frames use), compiled, drawn once through an empty scissor (buffers
+   *  and textures uploaded, nothing written) and moved back. Live frames never meet a program
+   *  or buffer that is not ready. */
+  async function bringIn(group: Group) {
+    const r = stage.renderer, tmp = new Scene(), SLICE = 4;
+    tmp.environment = scene.environment;
+    tmp.environmentIntensity = scene.environmentIntensity;
+    const lights = [rig.hemi.clone(), rig.key.clone(), rig.rim.clone()];
+    tmp.add(...lights);
+    const items = group.children.slice();
+    for (let i = 0; i < items.length; i += SLICE) {
+      const slice = items.slice(i, i + SLICE), shown: Object3D[] = [], counts: [InstancedMesh, number][] = [];
+      for (const ob of slice) {
+        ob.traverse((o: Object3D) => {
+          if (!o.visible) { shown.push(o); o.visible = true; }
+          if ((o as InstancedMesh).isInstancedMesh) { const im = o as InstancedMesh; counts.push([im, im.count]); im.count = Math.max(1, im.count); }
+          const mat = (o as Mesh).material as MeshStandardMaterial | undefined;
+          for (const t of [mat?.map, mat?.bumpMap, mat?.roughnessMap, mat?.emissiveMap]) if (t) r.initTexture(t);
+        });
+        tmp.add(ob);
+      }
+      await stage.compile(tmp, camera);
+      const prev = r.getRenderTarget();
+      r.setRenderTarget(null); r.setScissor(0, 0, 0, 0); r.setScissorTest(true);
+      r.render(tmp, camera);
+      r.setScissorTest(false); r.setRenderTarget(prev);
+      shown.forEach((o) => (o.visible = false));
+      counts.forEach(([im, c]) => (im.count = c));
+      for (const ob of slice) group.add(ob);
+      await pause();
+    }
+    for (const l of lights) (l as { shadow?: { map?: { dispose(): void } | null } }).shadow?.map?.dispose();
+    r.shadowMap.needsUpdate = true;
+  }
+  async function loadEstate() {
+    performance.mark("estate:start");
+    const e = await buildEstate(estateCtx);
+    performance.mark("estate:built");
+    for (const k of ["walkway", "infill", "forecourt", "carPark"] as const) anchors[k].copy(e.anchors[k]); // the labels hold these vectors
+    await bringIn(later);
+    e.update(Math.max(0, cur));
+    estate = e;
+    later.visible = true;
+    collectCasters();
+    if (!castersOn) casters.forEach((ob) => (ob.castShadow = false));
+    lastP = -2;
+    performance.mark("estate:live");
+  }
+  // Scrolling in from the top: live at once (the first house is all the opening beats need), the
+  // neighbourhood and city follow in the background. Landing past the first house (reload, link,
+  // scroll restore): build them first, so the first live frame is already the right scene.
+  const estateDone = (startP > STORY.trusses[0] - 0.04 ? loadEstate() : null);
+  if (estateDone) await estateDone;
   performance.mark("story:added");
   stage.add(view);
+  if (!estateDone) void loadEstate().catch((err) => console.warn("Story: the neighbourhood and city could not be built.", err));
   /** Dev aid: one full render at progress p (time, draw calls, triangles). */
   function profile(p: number) { const t = performance.now(); render(p, time0, 0); stage.renderer.render(scene, camera); stage.renderer.getContext().finish(); return { ms: performance.now() - t, calls: stage.renderer.info.render.calls, tris: stage.renderer.info.render.triangles }; }
   // Checks only (?debug, capture mode): the view's progress, and the scene alone read back.

@@ -15,7 +15,7 @@ import { applyRenderer, environment, LOOK } from "../catalogue/look";
 import { setMaterialQuality } from "../catalogue/geometry";
 import { warmPmrem, compileWithShadows } from "../catalogue/studio";
 import { bus, type Attractor } from "./bus";
-import { getQuality, onQualityChange, quiet, sampleFrame, type Quality } from "./quality";
+import { getQuality, onQualityChange, sampleFrame, type Quality } from "./quality";
 
 export interface StageView {
   name: string;
@@ -69,7 +69,6 @@ async function create() {
   const renderer = new WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: q.aa, powerPreference: "high-performance", stencil: false });
   applyRenderer(renderer, q);
   document.body.prepend(canvas);
-  await quiet(); // creating the context and prefiltering the environment are separate heavy steps
   const env = await environment(renderer, (pmrem, room) => warmPmrem(renderer, pmrem, room));
 
   // Post-processing (high tier) renders the view into a target, then this blit composites it.
