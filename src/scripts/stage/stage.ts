@@ -169,6 +169,8 @@ async function create() {
     add(view: StageView) { views.push(view); view.resize(w, h); view.setQuality?.(q); dirty = true; run(); },
     /** Compile a scene's programs (and its shadow pass) without drawing it. */
     compile: (scene: Scene, camera: PerspectiveCamera) => compileWithShadows(renderer, scene, camera),
+    /** Draw now and read the canvas back in the same task (scene pixels only, alpha kept): still capture and load checks. */
+    snapshot() { dirty = true; draw(0); return canvas.toDataURL("image/png"); },
   };
 }
 export type { Stage };

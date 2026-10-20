@@ -195,8 +195,13 @@ html[data-hero-mode="3d"][data-tier="static"] .hero-media { display: block; }
 .story[data-enhanced="true"] .story-overlay a { pointer-events: auto; }
 .story[data-enhanced="true"] .meet-copy { position: absolute; left: 0; top: 50%; translate: 0 -50%; max-width: 34%; will-change: opacity, transform; }
 .story[data-enhanced="true"] .story-lines { position: absolute; left: 0; right: 0; bottom: clamp(64px, 11vh, 110px); gap: 0; }
-.story[data-enhanced="true"] .story-lines li { grid-area: 1 / 1; transition: opacity 0.7s var(--ease), transform 0.9s var(--ease), visibility 0.7s; }
-.story[data-enhanced="true"] .story-lines li[data-active="false"] { opacity: 0; visibility: hidden; transform: translateY(28px); }
+/* One caption at a time, from the first paint: with JS the lines share one cell and only the
+   active one shows (the server renders them all inactive). The outgoing line clears quickly
+   before the next fades in, so two never sit on top of each other mid-change. */
+.js .story-lines li { grid-area: 1 / 1; }
+.js .story-lines li:not([data-active="true"]) { opacity: 0; visibility: hidden; }
+.story[data-enhanced="true"] .story-lines li { transition: opacity 0.6s var(--ease) 0.2s, transform 0.9s var(--ease) 0.2s, visibility 0s; }
+.story[data-enhanced="true"] .story-lines li:not([data-active="true"]) { transform: translateY(28px); transition: opacity 0.18s linear, transform 0s linear 0.18s, visibility 0s 0.18s; }
 /* Legibility: a soft scrim travels with each block of copy (no full-width band, so nothing
    has an edge when the stage scrolls away). Same navy, feathered to nothing. */
 .story[data-enhanced="true"] .meet-copy::before, .story[data-enhanced="true"] .story-lines li::before {

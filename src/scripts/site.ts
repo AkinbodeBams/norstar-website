@@ -7,12 +7,33 @@ gsap.registerPlugin(ScrollTrigger);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Smooth wheel scrolling (touch keeps native momentum). Anchor links glide too.
+let lenis: Lenis | undefined;
 if (!reduced && !document.documentElement.hasAttribute("data-capture")) {
-  const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: { offset: -72 } });
+  lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: { offset: -72 } });
   lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
   document.documentElement.classList.add("has-lenis");
+}
+
+// Arriving from another page at /#section: the browser jumps while the HTML is parsed, before
+// the scripts give the pinned tracks their full height, so it lands short. Once the page has
+// loaded, land again on the target, exactly as an in-page link would (unless the visitor has
+// already scrolled, or this is a reload / back-forward, which restore their own position).
+const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+const hashTarget = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+if (hashTarget && (!nav || nav.type === "navigate")) {
+  let moved = false;
+  const stop = () => (moved = true);
+  for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, stop, { once: true, passive: true });
+  const land = () => {
+    if (moved) return;
+    ScrollTrigger.refresh();
+    if (lenis) lenis.scrollTo(hashTarget, { offset: -72, immediate: true, force: true });
+    else hashTarget.scrollIntoView({ behavior: "instant", block: "start" });
+  };
+  if (document.readyState === "complete") requestAnimationFrame(land);
+  else addEventListener("load", () => requestAnimationFrame(land), { once: true });
 }
 
 const header = document.querySelector<HTMLElement>("[data-site-header]");

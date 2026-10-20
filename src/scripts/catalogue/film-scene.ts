@@ -10,7 +10,7 @@
 // house and carries into Standards while the rest dissolves into the page. Scroll position
 // fully determines the scene (reversible); time only turns hanging blocks and drifts dust.
 import {
-  BoxGeometry, BufferGeometry, CanvasTexture, CustomBlending, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
+  BoxGeometry, BufferGeometry, CanvasTexture, CustomBlending, Euler, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, OneFactor, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, Quaternion, Scene, ShadowMaterial,
   SRGBColorSpace, SrcAlphaFactor, Vector3, ZeroFactor, type Material, type Object3D,
 } from "three";
@@ -103,7 +103,7 @@ function catmull(p0: number, p1: number, p2: number, p3: number, t: number) {
   return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
 }
 
-export async function createStoryView(stage: Stage, o: { section: HTMLElement; track: HTMLElement; heroMode: boolean; hero?: HTMLElement | null }) {
+export async function createStoryView(stage: Stage, o: { section: HTMLElement; track: HTMLElement; heroMode: boolean; hero?: HTMLElement | null; progress?: number }) {
   await loadTextures();
   let q: Quality = stage.quality;
   const coarse = stage.coarse;
@@ -443,7 +443,8 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
       // Progress: raw from ScrollTrigger; eased so wheel steps glide. A big jump snaps.
       let target = raw;
       if (o.heroMode && raw <= 0 && o.hero) target = KEYS[0][0] * (1 - clamp01(-o.hero.getBoundingClientRect().top / Math.max(1, o.hero.offsetHeight) * 1.0)); // −0.12 → 0 as the hero scrolls away
-      if (cur < -0.5 || Math.abs(target - cur) > 0.3) cur = target;
+      // A jump (anchor, scroll restore, scrollbar drag) seeks: no slow glide through states in between.
+      if (cur < -0.5 || Math.abs(target - cur) > 0.08) { cur = target; camReady = false; }
       else cur += (target - cur) * (1 - Math.exp(-dt * 6));
       if (Math.abs(target - cur) < 0.00005) cur = target;
       const alive = cur < STORY.fall[1] || cur > STORY.handoff[0];
@@ -466,16 +467,34 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     setQuality(next) { q = next; rig.setShadows(next); lastP = -2; },
   };
 
-  // Link every program before the first visible frame, then hand the view to the stage.
-  render(0, 0, 0);
-  hTilt.visible = true;
+  // Link every program before the first visible frame: everything is made visible for the
+  // compile (batches that have not started yet included), so landing anywhere in the story
+  // never compiles on screen. Then the first frame is drawn at the progress the page is at.
+  render(0.5, 0, 0);
+  const hidden: Object3D[] = [], counts: [InstancedMesh, number][] = [];
   scene.traverse((ob: Object3D) => {
+    if (!ob.visible) { hidden.push(ob); ob.visible = true; }
+    if ((ob as InstancedMesh).isInstancedMesh) { const im = ob as InstancedMesh; counts.push([im, im.count]); im.count = Math.max(1, im.count); }
     const mat = (ob as Mesh).material as MeshStandardMaterial | undefined;
     for (const t of [mat?.map, mat?.bumpMap, mat?.roughnessMap]) if (t) stage.renderer.initTexture(t);
   });
   await stage.compile(scene, camera);
-  render(0, 0, 0);
+  hidden.forEach((ob) => (ob.visible = false));
+  counts.forEach(([im, c]) => (im.count = c));
+  raw = cur = clamp01(o.progress ?? 0);
+  camReady = false;
+  render(cur, 0, 0);
+  lastP = cur;
   stage.add(view);
+  // Checks only (?debug, capture mode): the view's progress, and the scene alone read back.
+  if (/[?&]debug(&|$)/.test(location.search) || document.documentElement.hasAttribute("data-capture")) {
+    (window as unknown as { __story: unknown }).__story = {
+      state: () => ({ raw, cur, reveal, shown }),
+      snapshot: () => stage.snapshot(),
+      /** Still capture: the scene alone at progress p, fully revealed, camera settled. */
+      still(p: number) { raw = cur = clamp01(p); camReady = false; reveal = 1; lastP = -2; render(cur, time0, 0); return stage.snapshot(); },
+    };
+  }
   return {
     view,
     setProgress(p: number) { raw = clamp01(p); },

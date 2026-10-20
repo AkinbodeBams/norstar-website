@@ -2,10 +2,10 @@
 // Meet BlockForge → "From one block to a street" (continuous edition, branch feat/continuous-3d).
 // The story is built live in WebGL on the page's shared stage (stage/stage.ts,
 // catalogue/film-scene.ts); this section holds the pinned track, the copy and the static
-// fallback: pre-rendered stills of each beat (rendered from the high tier on a transparent
-// background, so the page colour is the same), crossfaded with scroll until the live view's
-// first frame is on screen, and always on the static tier. No-JS: the copy, all eight lines
-// and two stills.
+// fallback: stills of each beat, read back from the 3D canvas alone (no page text) on a
+// transparent background. No still is in the markup: build-story.ts adds them once the tier is
+// known (all of them on the static tier; on WebGL tiers one placeholder for the current beat
+// until the live view's first frame, then removed). No-JS: the copy, all lines and two stills.
 import { FILM_LINES, STORY_BEATS } from '../content/story';
 const still = (i: number, s: 'd' | 'm') => `/media/story/${s}/beat-${i}.webp`;
 const ALT = [
@@ -19,14 +19,12 @@ const ALT = [
   'A single hollow block hanging in the air',
 ];
 const noJs = [0, 6];
+const beats = JSON.stringify(STORY_BEATS.map((_, i) => ({ d: still(i, 'd'), m: still(i, 'm') })));
 ---
-<section id="meet-blockforge" class="story story-3d" aria-labelledby="meet-title" data-story>
+<section id="meet-blockforge" class="story story-3d" aria-labelledby="meet-title" data-story data-beats={beats}>
   <div class="story-track">
     <div class="story-stage">
       <div class="story-beats">
-        {STORY_BEATS.map((_, i) => (
-          <img class="story-beat" data-beat={i} data-src-d={still(i, 'd')} data-src-m={still(i, 'm')} alt="" width="1600" height="900" decoding="async" />
-        ))}
         <noscript>{noJs.map((i) => <img class="story-still" src={still(i, 'd')} alt={ALT[i]} width="1600" height="900" loading="lazy" decoding="async" />)}</noscript>
       </div>
       <div class="story-overlay section-width">
