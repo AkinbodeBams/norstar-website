@@ -53,6 +53,7 @@ if (!reduced) {
   document.documentElement.classList.add("has-reveal");
 }
 
-// The ambient particle field loads once the page is idle, so it never delays the hero.
+// The particle field and the atmosphere load once the page is idle, so they never delay the hero.
 const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300));
 idle(() => void import("./ambient").then((m) => m.startAmbient()).catch((error) => console.warn("Ambient field unavailable.", error)));
+idle(() => void import("./stage/atmosphere").then((m) => m.startAtmosphere()).catch((error) => console.warn("Atmosphere: CSS gradient only.", error)));

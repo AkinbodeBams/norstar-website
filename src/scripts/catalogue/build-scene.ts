@@ -4,7 +4,7 @@
 // the slab; stone-dust blocks close the yard. Every block is a catalogue model,
 // drawn with instancing. Scroll position fully determines the scene (reversible).
 import {
-  BoxGeometry, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  BoxGeometry, Color, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PerspectiveCamera, Quaternion, TorusGeometry, Vector3, type BufferGeometry, type Material, type Object3D,
 } from "three";
 import { products } from "../../data/products";
@@ -28,11 +28,16 @@ export class Batch {
     this.items.push({ p, q, s, t0, t1: t0 + (b - a) * dur, drop, grow });
     this.lo = Math.min(this.lo, t0); this.hi = Math.max(this.hi, t0 + (b - a) * dur);
   }
-  mount(parent: Object3D) {
+  /** `vary`: per-block brightness spread (no two cast blocks are quite the same shade). */
+  mount(parent: Object3D, vary = 0) {
     this.items.sort((x, y) => x.t0 - y.t0); // draw only blocks that have appeared (see update)
+    let seed = 3 + this.items.length;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const shade = this.items.map(() => { const v = 1 + (rnd() - 0.5) * 2 * vary, warm = (rnd() - 0.5) * vary * 0.5; return new Color(v + warm, v, v - warm); });
     this.meshes = this.geos.map((g, i) => {
       const m = new InstancedMesh(g, this.mats[i] ?? this.mats[0], Math.max(1, this.items.length));
       m.castShadow = this.shadows; m.receiveShadow = true; m.frustumCulled = false;
+      if (vary) shade.forEach((c, k) => m.setColorAt(k, c));
       parent.add(m);
       return m;
     });
@@ -42,7 +47,7 @@ export class Batch {
   update(p: number) {
     // Nothing moves if both the last and current progress sit wholly before or after this batch.
     const a = Math.min(p, this.last), b = Math.max(p, this.last);
-    if (this.last >= 0 && (b < this.lo || a > this.hi)) { this.last = p; return; }
+    if (this.last >= 0 && (b < this.lo || a > this.hi)) { this.last = p; return false; }
     this.last = p;
     this.items.forEach((it, i) => {
       const k = (p - it.t0) / (it.t1 - it.t0);
@@ -61,6 +66,7 @@ export class Batch {
     let visible = 0;
     while (visible < this.items.length && this.items[visible].t0 < p) visible++;
     for (const mesh of this.meshes) { mesh.instanceMatrix.needsUpdate = true; mesh.count = visible; mesh.visible = visible > 0; }
+    return true;
   }
 }
 

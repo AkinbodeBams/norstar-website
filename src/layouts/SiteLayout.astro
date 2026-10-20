@@ -46,9 +46,12 @@ const organization = Astro.site ? JSON.stringify({
     <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Hero comparison (continuous edition): ?hero=3d replaces the hero film with the live 3D blocks.
+      if (/[?&]hero=3d(&|$)/.test(location.search)) document.documentElement.dataset.heroMode = '3d';
     </script>
   </head>
   <body>
+    <div class="atmosphere" aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
     <script>

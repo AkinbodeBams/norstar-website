@@ -60,3 +60,26 @@ export const FILM3D = {
   junction: [0.78, 0.87],
   houses: [0.86, 0.95],
 } as const;
+
+// ---------- Continuous edition (branch feat/continuous-3d) ----------
+// A longer pinned track (~9.5 screens) and a camera that travels: it drifts in through the
+// hanging blocks, orbits and lowers to eye level as the walls rise, climbs to an aerial view
+// of the house and the road, then settles on one hollow block that carries into Standards.
+export const STORY = {
+  meetOut: [0.035, 0.065],
+  fall: [0.1, 0.17],
+  vanish: [0.18, 0.2],
+  walls: [0.19, 0.38],
+  ground: [0.38, 0.46],
+  slab: [0.46, 0.53],
+  fence: [0.53, 0.6],
+  apron: [0.58, 0.63],
+  road: [0.66, 0.79],
+  junction: [0.73, 0.81],
+  houses: [0.8, 0.88],
+  handoff: [0.86, 0.985],    // one hollow block lifts off the house and the camera settles on it
+  dissolve: [0.925, 0.99],   // everything else dissolves into the page
+} as const;
+export const STORY_LINE_STARTS = [0.04, 0.19, 0.38, 0.46, 0.53, 0.63, 0.66, 0.8];
+// Beats for the static fallback stills (one image each, crossfaded with scroll).
+export const STORY_BEATS = [0.0, 0.1, 0.3, 0.45, 0.6, 0.79, 0.88, 1.0];

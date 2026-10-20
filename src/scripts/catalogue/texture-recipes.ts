@@ -2,11 +2,12 @@
 // worker via OffscreenCanvas so painting never blocks scrolling or video playback.
 type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 type Make = (n: number) => [OffscreenCanvas | HTMLCanvasElement, Ctx];
-export const TEXTURE_KEYS = ["concrete", "concreteBump", "stone", "paver", "split"] as const;
+export const TEXTURE_KEYS = ["concrete", "concreteBump", "stone", "paver", "split", "rough"] as const;
 export type TextureKey = (typeof TEXTURE_KEYS)[number];
 export const TEXTURE_SPEC: Record<TextureKey, { repeat: number; srgb: boolean }> = {
   concrete: { repeat: 0.6, srgb: true }, concreteBump: { repeat: 0.6, srgb: false },
   stone: { repeat: 0.5, srgb: true }, paver: { repeat: 0.6, srgb: true }, split: { repeat: 0.4, srgb: true },
+  rough: { repeat: 0.7, srgb: false },
 };
 
 type Out = Record<TextureKey, OffscreenCanvas | HTMLCanvasElement>;
@@ -79,5 +80,8 @@ export function* paintSteps(make: Make): Generator<void, Out> {
   const concreteTex = yield* concrete(false), concreteBump = yield* concrete(true);
   const stone = yield* grain("#808080", 9000, 90, 90, 0.55), paver = yield* grain("#a4a4a4", 7000, 135, 55, 0.5);
   const split = yield* splitFace();
-  return { concrete: concreteTex, concreteBump, stone, paver, split };
+  // Roughness (continuous-3d): values 0.8–1.0 so concrete stays matte, with faint smoother
+  // patches. Painted last so the textures above keep their exact pixels.
+  const rough = yield* grain("#ececec", 6000, 196, 59, 0.55);
+  return { concrete: concreteTex, concreteBump, stone, paver, split, rough };
 }

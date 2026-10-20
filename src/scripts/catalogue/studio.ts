@@ -1,17 +1,21 @@
-// Shared studio: renderer, lighting and shadow floor for catalogue products.
+// Range studio: its own small renderer (interactive, boxed), with the page's shared look
+// (catalogue/look.ts) and a shadow floor. Also exports the shader warm-up helpers the stage uses.
 import {
-  BackSide, BoxGeometry, DirectionalLight, DoubleSide, FrontSide, HemisphereLight, Mesh, MeshBasicMaterial,
-  MeshDepthMaterial, NeutralToneMapping, NoToneMapping, OrthographicCamera, PCFShadowMap, PerspectiveCamera,
+  BackSide, BoxGeometry, DirectionalLight, DoubleSide, FrontSide, Mesh, MeshBasicMaterial,
+  MeshDepthMaterial, NoToneMapping, OrthographicCamera, PerspectiveCamera,
   PMREMGenerator, PlaneGeometry, Scene, ShadowMaterial, WebGLRenderer, WebGLRenderTarget, type Camera, type Material,
   type MeshStandardMaterial,
 } from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { applyRenderer, contactTexture, createRig, environment } from "./look";
+import { setMaterialQuality } from "./geometry";
+import { getQuality } from "../stage/quality";
 
 export interface Studio {
   renderer: WebGLRenderer;
   scene: Scene;
   sun: DirectionalLight;
   floor: Mesh<PlaneGeometry, ShadowMaterial>;
+  contact: Mesh<PlaneGeometry, MeshBasicMaterial>;
   size: () => { w: number; h: number };
   render: (camera: Camera) => void;
   /** compileAsync for the scene plus its shadow pass, so the first visible frame links nothing. */
@@ -27,7 +31,7 @@ const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => set
 // programs first with compileAsync (KHR_parallel_shader_compile) so fromScene finds them
 // ready. Same programs, same output: this only changes when the work happens. Uses
 // PMREMGenerator internals of the pinned three 0.186.1; if they change it skips the warm-up.
-async function warmPmrem(renderer: WebGLRenderer, pmrem: PMREMGenerator, room: Scene) {
+export async function warmPmrem(renderer: WebGLRenderer, pmrem: PMREMGenerator, room: Scene) {
   const p = pmrem as unknown as { _setSize?: (n: number) => void; _allocateTargets?: () => WebGLRenderTarget; _blurMaterial?: Material; _ggxMaterial?: Material; _pingPongRenderTarget?: WebGLRenderTarget; _lodMeshes?: Mesh[] };
   if (!p._setSize || !p._allocateTargets) return () => {};
   p._setSize(256); // fromScene's default size; allocating now creates the blur/GGX materials it reuses
@@ -58,7 +62,7 @@ async function warmPmrem(renderer: WebGLRenderer, pmrem: PMREMGenerator, room: S
 // Link identical stand-ins in parallel too. They are never disposed: disposing would release
 // the shared program before the shadow pass picks it up.
 const SHADOW_SIDE = { [FrontSide]: BackSide, [BackSide]: FrontSide, [DoubleSide]: DoubleSide };
-async function compileWithShadows(renderer: WebGLRenderer, scene: Scene, camera: Camera) {
+export async function compileWithShadows(renderer: WebGLRenderer, scene: Scene, camera: Camera) {
   const casters = new Scene(), seen = new Set<string>();
   scene.traverse((o) => {
     const mesh = o as Mesh;
@@ -93,45 +97,32 @@ async function compileWithShadows(renderer: WebGLRenderer, scene: Scene, camera:
 }
 
 export async function createStudio(host: HTMLElement, { shadowSpan = 15, maxDpr = 1.75 } = {}): Promise<Studio> {
+  const q = await getQuality();
+  setMaterialQuality(q);
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, maxDpr));
-  renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
+  applyRenderer(renderer, q); // the page's one look: AgX, transparent, soft key shadows
+  renderer.setPixelRatio(Math.min(devicePixelRatio, maxDpr, q.maxDpr));
   renderer.domElement.setAttribute("aria-hidden", "true");
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
-  // Approved product look: soft room reflections plus a hemisphere fill. Keep these values.
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  await nextFrame();
-  const warmed = await warmPmrem(renderer, pmrem, room);
-  const env = pmrem.fromScene(room, 0.04).texture;
-  warmed();
-  scene.environment = env;
-  scene.environmentIntensity = 0.3;
-  pmrem.dispose();
-
-  scene.add(new HemisphereLight(0xf4f6ff, 0x6d6150, 1.05));
-  const sun = new DirectionalLight(0xfff6ea, 2.1);
-  sun.position.set(8, 18, 12);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.radius = 4;
-  sun.shadow.bias = -0.0004;
-  Object.assign(sun.shadow.camera, { left: -shadowSpan, right: shadowSpan, top: shadowSpan, bottom: -shadowSpan, near: 1, far: 60 });
-  scene.add(sun);
-  const rim = new DirectionalLight(0xffc56b, 1.3); // warm gold rim from behind, Norstar accent
-  rim.position.set(-12, 7, -14);
-  scene.add(rim);
+  const env = await environment(renderer, (pmrem, room) => warmPmrem(renderer, pmrem, room));
+  const rig = createRig(scene, env, q, shadowSpan);
+  rig.aim(0, 0, 0, shadowSpan);
+  const sun = rig.key;
 
   const floor = new Mesh(new PlaneGeometry(400, 400), new ShadowMaterial({ opacity: 0.3 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
+  // Soft contact shadow under whatever stands at the origin: grounds it on every tier,
+  // and is the only shadow on the low tier.
+  const contact = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: contactTexture(), transparent: true, depthWrite: false, opacity: q.shadows === "baked" ? 0.55 : 0.32, toneMapped: false }));
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.y = 0.01;
+  contact.scale.setScalar(shadowSpan * 0.55);
+  contact.renderOrder = -1;
+  scene.add(contact);
 
   let w = 1, h = 1;
   const listeners: ((w: number, h: number) => void)[] = [];
@@ -146,7 +137,7 @@ export async function createStudio(host: HTMLElement, { shadowSpan = 15, maxDpr 
   resize();
 
   return {
-    renderer, scene, sun, floor,
+    renderer, scene, sun, floor, contact,
     size: () => ({ w, h }),
     render: (camera) => renderer.render(scene, camera),
     compile: (camera) => compileWithShadows(renderer, scene, camera),

@@ -1,48 +1,51 @@
-// Drives "Strength and standards" from scroll: eased playhead → floating blocks and copy.
+// Drives "Strength and standards" from scroll: ScrollTrigger progress → the Standards view on
+// the shared stage (floating blocks) and the copy. Static tier: the copy and each block's still.
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PROOFS } from "../content/standards"; // tiny module: three.js loads only when the scene starts
+import { engaged, getQuality } from "./stage/quality";
+
+gsap.registerPlugin(ScrollTrigger);
 
 for (const section of document.querySelectorAll<HTMLElement>("[data-proof]")) {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  if (reduced.matches) continue;
-  const host = section.querySelector<HTMLElement>("[data-proof-canvas]")!;
   const track = section.querySelector<HTMLElement>(".proof-track")!;
   const lines = [...section.querySelectorAll<HTMLElement>("[data-line]")];
   const n = PROOFS.length, end = n - 0.6; // the last block hangs for a moment before the range
-  let scene: { setProgress(p: number): void } | undefined;
-  let loading = false, near = false, raf = 0, current = Number.NaN, active = -1, top = 0, beat = 1, lead = 0;
+  let scene: { setProgress(p: number): void; progress(): number } | undefined;
+  let loading = false, raw = 0, active = -1, raf = 0;
   section.dataset.enhanced = "true";
 
-  const layout = () => {
-    top = track.getBoundingClientRect().top + scrollY;
-    const span = Math.max(1, track.offsetHeight - innerHeight);
-    beat = span / end;
-    lead = beat * 0.5; // the first block drops in while the section scrolls into view
-  };
+  ScrollTrigger.create({ trigger: track, start: "top top", end: "bottom bottom", onUpdate: (st) => { raw = st.progress; scene?.setProgress(raw); run(); } });
+
   async function start() {
     if (scene || loading) return;
     loading = true;
     try {
-      const { createProofScene } = await import("./catalogue/proof-scene");
-      scene = await createProofScene(host, PROOFS.map((p) => p.product));
-      layout();
+      await engaged();
+      const q = await getQuality();
+      if (q.tier === "static") return;
+      const [{ getStage }, { createProofView }] = await Promise.all([import("./stage/stage"), import("./catalogue/proof-scene")]);
+      const stage = await getStage();
+      if (!stage) return;
+      const s = await createProofView(stage, PROOFS.map((p) => p.product), { section, track });
+      s.setProgress(raw);
+      scene = s;
+      section.dataset.live = "true";
+      run();
     } catch (error) {
-      host.dataset.state = "failed";
       console.warn("Standards: showing still images.", error);
     } finally { loading = false; }
   }
-  function tick() {
-    const p = Math.max(-lead, Math.min(end * beat, scrollY - top)) / beat;
-    current = Number.isNaN(current) ? p : current + (p - current) * 0.14;
-    if (Math.abs(p - current) < 0.0005) current = p;
-    scene?.setProgress(current);
-    const line = Math.max(0, Math.min(n - 1, Math.floor(current + 0.2)));
+  function update() {
+    raf = 0;
+    const p = scene ? scene.progress() : raw * end;
+    const line = Math.max(0, Math.min(n - 1, Math.floor(p + 0.2)));
     if (line !== active) { active = line; lines.forEach((li, i) => (li.dataset.active = String(i === line))); }
-    raf = near && !document.hidden ? requestAnimationFrame(tick) : 0;
+    if (scene && Math.abs(scene.progress() - raw * end) > 0.001) run();
   }
-  const run = () => { if (!raf && near && !document.hidden) raf = requestAnimationFrame(tick); };
-  // Loads in idle time once the reader nears it, so it never competes with the film above.
+  function run() { if (!raf) raf = requestAnimationFrame(update); }
+  // Loads in idle time once the reader nears it (well before: it takes over from the story).
   const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
-  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) { idle(() => void start()); layout(); run(); } }, { rootMargin: "60% 0px" }).observe(section);
-  new ResizeObserver(layout).observe(document.body);
-  document.addEventListener("visibilitychange", run);
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) { idle(() => void start()); run(); } }, { rootMargin: "150% 0px" }).observe(section);
+  update();
 }

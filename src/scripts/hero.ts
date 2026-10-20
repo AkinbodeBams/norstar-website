@@ -12,7 +12,9 @@ if (hero) {
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   requestAnimationFrame(() => hero.classList.add("is-in"));
 
-  if (!reduced && !saveData) {
+  // ?hero=3d: no film; the live 3D blocks of the Meet story stand in the hero instead.
+  const threeD = document.documentElement.dataset.heroMode === "3d";
+  if (!reduced && !saveData && !threeD) {
     video.src = innerWidth <= 760 ? video.dataset.srcSmall! : video.dataset.srcLarge!;
     video.preload = "auto";
     // Plays only while the hero is on screen and the tab is visible; resumes where it left off.

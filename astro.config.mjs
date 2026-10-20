@@ -16,7 +16,7 @@ export default defineConfig({
   redirects: { "/light": "/", "/light/epc": "/epc", "/light/products/[id]": "/products/[id]" },
   adapter: cloudflare({ imageService: "passthrough", prerenderEnvironment: "node" }),
   security: {
-    allowedDomains: [{ hostname: "localhost" }, { hostname: "127.0.0.1" }, { hostname: "norstar-blockforge.galaxysailor.workers.dev" }, { hostname: "norstar-mobile-preview.galaxysailor.workers.dev" }],
+    allowedDomains: [{ hostname: "localhost" }, { hostname: "127.0.0.1" }, { hostname: "norstar-blockforge.galaxysailor.workers.dev" }, { hostname: "norstar-mobile-preview.galaxysailor.workers.dev" }, { hostname: "norstar-continuous-3d.galaxysailor.workers.dev" }],
   },
   devToolbar: { enabled: false },
   vite: {

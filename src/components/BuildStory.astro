@@ -1,14 +1,34 @@
 ---
-// Meet BlockForge → "From one block to a street" (Three.js edition, branch threejs-scroll).
-// The Kling film's story and copy, built live in WebGL from catalogue models and driven by
-// scroll on every device (catalogue/film-scene.ts). Reduced motion, no-JS and no-WebGL:
-// the Meet copy, all eight lines and stills of the first and last frames of the film.
-import { FILM_LINES } from '../content/story';
+// Meet BlockForge → "From one block to a street" (continuous edition, branch feat/continuous-3d).
+// The story is built live in WebGL on the page's shared stage (stage/stage.ts,
+// catalogue/film-scene.ts); this section holds the pinned track, the copy and the static
+// fallback: pre-rendered stills of each beat (rendered from the high tier on a transparent
+// background, so the page colour is the same), crossfaded with scroll until the live view's
+// first frame is on screen, and always on the static tier. No-JS: the copy, all eight lines
+// and two stills.
+import { FILM_LINES, STORY_BEATS } from '../content/story';
+const still = (i: number, s: 'd' | 'm') => `/media/story/${s}/beat-${i}.webp`;
+const ALT = [
+  'Seven Norstar BlockForge blocks and pavers hanging in the air',
+  'Close up among the hanging blocks',
+  'Hollow-block walls rising course by course',
+  'Square pavers filling the compound around the house walls',
+  'A stone-dust boundary wall and interlock apron around the finished house',
+  'Aerial view of the house and the interlocking road beside it',
+  'A street of houses and a warehouse built from BlockForge blocks and pavers',
+  'A single hollow block hanging in the air',
+];
+const noJs = [0, 6];
 ---
 <section id="meet-blockforge" class="story story-3d" aria-labelledby="meet-title" data-story>
   <div class="story-track">
-    <div class="story-stage" data-ambient-cover="coarse">
-      <div class="story-canvas" aria-hidden="true" data-story-canvas data-state="static"></div>
+    <div class="story-stage">
+      <div class="story-beats">
+        {STORY_BEATS.map((_, i) => (
+          <img class="story-beat" data-beat={i} data-src-d={still(i, 'd')} data-src-m={still(i, 'm')} alt="" width="1600" height="900" decoding="async" />
+        ))}
+        <noscript>{noJs.map((i) => <img class="story-still" src={still(i, 'd')} alt={ALT[i]} width="1600" height="900" loading="lazy" decoding="async" />)}</noscript>
+      </div>
       <div class="story-overlay section-width">
         <div class="meet-copy" data-story-meet>
           <h2 id="meet-title" class="display">Meet Norstar BlockForge.</h2>
@@ -16,7 +36,6 @@ import { FILM_LINES } from '../content/story';
           <p class="muted">Explore our block and paving range, and speak with us about your project requirements.</p>
           <a class="link-arrow" href="#product-range">Explore Norstar BlockForge</a>
         </div>
-        <img class="story-still story-still-ring" src="/media/meet/first.webp" alt="" width="1912" height="1080" loading="lazy" decoding="async" />
         <ol class="story-lines" aria-label="From one block to a street">
           {FILM_LINES.map((l, i) => (
             <li data-line={i} data-active="false">
@@ -26,7 +45,6 @@ import { FILM_LINES } from '../content/story';
             </li>
           ))}
         </ol>
-        <img class="story-still story-still-house" src="/media/meet/last.webp" alt="A finished house beside an interlock-paved street with two more houses and a warehouse, all built from BlockForge blocks and pavers" width="1912" height="1080" loading="lazy" decoding="async" />
       </div>
     </div>
   </div>

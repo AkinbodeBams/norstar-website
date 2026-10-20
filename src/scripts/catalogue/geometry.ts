@@ -2,7 +2,7 @@
 // sculpture poses (Three r128 → r186). Scene units: 1 unit ≈ 115 mm; the 9-inch
 // hollow block is 3.9 × 1.9 × 1.9. Do not reshape these profiles without the owner.
 import {
-  CanvasTexture, Color, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Path,
+  CanvasTexture, Color, ExtrudeGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Path,
   RepeatWrapping, SRGBColorSpace, Shape, Vector2, type BufferGeometry, type Texture,
 } from "three";
 import type { ModelType } from "../../data/products";
@@ -67,27 +67,40 @@ export function tint(mat: MeshStandardMaterial, hex: string, norm: number) {
   const c = new Color(hex), n = srgbToLinear(norm);
   mat.color.setRGB(c.r / n, c.g / n, c.b / n);
 }
+// Concrete look (continuous-3d edition): high roughness with a roughness map from the same
+// grain as the bump, a low dielectric specular, and per-family character so the three hollow
+// blocks read apart: standard concrete mid grey; stone-dust darker, warmer and coarser;
+// Lebanese paler and finer. Low tier: plain standard materials, no roughness map.
+const look = { physical: true, bevel: true };
+export function setMaterialQuality(q: { physical: boolean; bevel: boolean }) { look.physical = q.physical; look.bevel = q.bevel; }
+type Params = { color?: number; map?: Texture; bumpMap?: Texture; bumpScale: number; roughness: number; roughnessMap?: Texture };
+function concreteMaterial(p: Params): MeshStandardMaterial {
+  if (!look.physical) return new MeshStandardMaterial({ color: p.color, map: p.map, bumpMap: p.bumpMap, bumpScale: p.bumpScale, roughness: 1 });
+  return new MeshPhysicalMaterial({ ...p, metalness: 0, specularIntensity: 0.35, ior: 1.5 });
+}
 export interface ProductMaterials { main: MeshStandardMaterial; base?: MeshStandardMaterial; norm?: number }
 export function materialsFor(type: ModelType, colour?: string): ProductMaterials {
   const t = textures();
-  if (type === "concrete" || type === "lebanese")
-    return { main: new MeshStandardMaterial({ color: 0xa8a8a8, map: t.concrete, bumpMap: t.concreteBump, bumpScale: 1.6, roughness: 1 }) };
+  if (type === "concrete")
+    return { main: concreteMaterial({ color: 0xa8a8a6, map: t.concrete, bumpMap: t.concreteBump, bumpScale: 1.6, roughness: 0.94, roughnessMap: t.rough }) };
+  if (type === "lebanese")
+    return { main: concreteMaterial({ color: 0xb8b2a6, map: t.concrete, bumpMap: t.concreteBump, bumpScale: 0.9, roughness: 0.86, roughnessMap: t.rough }) };
   if (type === "stone")
-    return { main: new MeshStandardMaterial({ color: 0x8c8c8c, map: t.stone, bumpMap: t.stone, bumpScale: 1.2, roughness: 1 }) };
+    return { main: concreteMaterial({ color: 0x8a857c, map: t.stone, bumpMap: t.stone, bumpScale: 1.9, roughness: 0.98, roughnessMap: t.rough }) };
   if (type === "iblock") {
-    const main = new MeshStandardMaterial({ map: t.concrete, bumpMap: t.concreteBump, bumpScale: 1.6, roughness: 1 });
+    const main = concreteMaterial({ map: t.concrete, bumpMap: t.concreteBump, bumpScale: 1.6, roughness: 0.92, roughnessMap: t.rough });
     tint(main, colour ?? "#555a5f", 0.76);
     return { main, norm: 0.76 };
   }
   if (type === "quad") {
-    const main = new MeshStandardMaterial({ map: t.split, bumpMap: t.split, bumpScale: 3, roughness: 1 });
-    const base = new MeshStandardMaterial({ map: t.paver, bumpMap: t.paver, bumpScale: 0.6, roughness: 1 });
+    const main = concreteMaterial({ map: t.split, bumpMap: t.split, bumpScale: 3, roughness: 0.96, roughnessMap: t.rough });
+    const base = concreteMaterial({ map: t.paver, bumpMap: t.paver, bumpScale: 0.6, roughness: 0.92, roughnessMap: t.rough });
     const set = colour ?? "#8d9196";
     tint(main, set, 0.5);
     tint(base, set, 0.64);
     return { main, base, norm: 0.5 };
   }
-  const main = new MeshStandardMaterial({ map: t.paver, bumpMap: t.paver, bumpScale: 0.6, roughness: 1 });
+  const main = concreteMaterial({ map: t.paver, bumpMap: t.paver, bumpScale: 0.6, roughness: 0.92, roughnessMap: t.rough });
   tint(main, colour ?? "#a3a3a3", 0.64);
   return { main, norm: 0.64 };
 }
@@ -105,7 +118,7 @@ export const IB = { L: 3.6, W: 1.3, H: 1.2, sd: 0.14 };
 export const QS = { S: 4.2, h: 0.6, gap: 0.1, rise: 0.06 };
 const HOLLOW = { concrete: { grooved: true, coreX: 0.85, coreHW: 0.6 }, stone: { grooved: false, coreX: 0.95, coreHW: 0.62 } } as const;
 
-function hollowGeometry(W: number, type: "concrete" | "stone" | "lebanese", segments = 24) {
+function hollowGeometry(W: number, type: "concrete" | "stone" | "lebanese", segments = 24, bevel = look.bevel) {
   const s = new Shape();
   const k = W / 1.9;
   const gy = 0.46 * k, gw = 0.085, gd = 0.15;
@@ -154,7 +167,13 @@ function hollowGeometry(W: number, type: "concrete" | "stone" | "lebanese", segm
       s.holes.push(h);
     }
   }
-  const geo = new ExtrudeGeometry(s, { depth: H, bevelEnabled: false, curveSegments: segments });
+  // Real blocks are never knife-sharp: a small rounded edge (inset first, so the profile at
+  // mid-height and the overall size are unchanged). Off on the low tier, and for the low-detail
+  // copies drawn by the hundred in walls (too small on screen to show it).
+  const bt = 0.035, bs = 0.035;
+  const geo = bevel
+    ? new ExtrudeGeometry(s, { depth: H - 2 * bt, bevelEnabled: true, bevelThickness: bt, bevelSize: bs, bevelOffset: -bs, bevelSegments: 2, curveSegments: segments })
+    : new ExtrudeGeometry(s, { depth: H, bevelEnabled: false, curveSegments: segments });
   geo.rotateX(-Math.PI / 2); // cores run vertically (Y)
   geo.center();
   return geo;
@@ -276,12 +295,12 @@ export interface Model {
 const cache = new Map<string, Model>();
 /** `lowDetail` trims curve segments for scenes that draw hundreds of copies. */
 export function modelFor(type: ModelType, size: 9 | 6 = 9, lowDetail = false): Model {
-  const key = type + (["concrete", "stone", "lebanese"].includes(type) ? size : "") + (lowDetail ? "-lo" : "");
+  const key = type + (["concrete", "stone", "lebanese"].includes(type) ? size : "") + (lowDetail ? "-lo" : "") + (look.bevel && !lowDetail ? "-b" : "");
   let m = cache.get(key);
   if (m) return m;
   if (type === "concrete" || type === "stone" || type === "lebanese") {
     const W = SIZES[size];
-    m = { geos: [hollowGeometry(W, type, lowDetail ? 8 : 24)], shapes: [{ h: [L / 2, H / 2, W / 2], o: [0, 0, 0] }], poses: SCULPTURE, halfHeight: H / 2, radius: Math.hypot(L, W) / 2 };
+    m = { geos: [hollowGeometry(W, type, lowDetail ? 8 : 24, look.bevel && !lowDetail)], shapes: [{ h: [L / 2, H / 2, W / 2], o: [0, 0, 0] }], poses: SCULPTURE, halfHeight: H / 2, radius: Math.hypot(L, W) / 2 };
   } else if (type === "iblock") {
     m = { geos: interlockGeometries(), shapes: [{ h: [IB.L / 2, IB.H / 2, IB.W / 2], o: [0, 0, 0] }], poses: pilePoses(IB.H / 2, 2.5), halfHeight: IB.H / 2, radius: Math.hypot(IB.L, IB.W) / 2 };
   } else if (type === "quad") {
