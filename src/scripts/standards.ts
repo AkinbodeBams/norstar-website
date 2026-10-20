@@ -1,8 +1,8 @@
-// Drives "Strength and standards" from scroll: ScrollTrigger progress → the Standards view on
+// Drives product applications from scroll: ScrollTrigger progress → the existing Standards view on
 // the shared stage (floating blocks) and the copy. Static tier: the copy and each block's still.
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PROOFS } from "../content/standards"; // tiny module: three.js loads only when the scene starts
+import { USE_CASES as PROOFS } from "../content/block-uses"; // tiny module: three.js loads only when the scene starts
 import { engaged, getQuality } from "./stage/quality";
 
 gsap.registerPlugin(ScrollTrigger);

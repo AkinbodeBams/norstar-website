@@ -1,30 +1,22 @@
 ---
-// Strength and standards: a pinned scroll scene between Meet BlockForge and the range.
-// Each beat drops a different catalogue block into the air beside one quality property.
-// Reduced motion and no-JS: the same beats as a list with each product's still.
+// The original standards copy now follows the range, on the shared page background.
+// Its process/conformance statements remain draft pending owner confirmation.
 import { PROOFS } from '../content/standards';
-import { products, labelOf } from '../data/products';
-const beats = PROOFS.map((b) => ({ ...b, label: labelOf(products.find((p) => p.id === b.product)!) }));
 ---
-<section id="standards" class="proof" aria-label="Strength and standards" data-proof>
-  <div class="proof-track">
-    <div class="proof-stage">
-      <div class="proof-canvas" aria-hidden="true" data-proof-canvas data-state="static"></div>
-      <div class="proof-overlay section-width">
-        <ol class="proof-lines">
-          {beats.map((b, i) => (
-            <li data-line={i} data-active={i === 0 ? 'true' : 'false'}>
-              <img class="proof-still" src={`/catalogue/${b.product}.webp`} alt={b.label} width="901" height="721" loading="lazy" decoding="async" />
-              <div class="proof-copy">
-                <h3 class="proof-title">{b.title}</h3>
-                <p class="proof-body">{b.body}</p>
-                {i === beats.length - 1 && <a class="link-arrow" href="#product-range">Explore the range</a>}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
+<section id="standards" class="quality-section section-width" aria-labelledby="standards-title">
+  <div class="quality-heading">
+    <h2 id="standards-title" class="display">Strength and standards.</h2>
+    <p class="muted">From the first mix to the final checks.</p>
+  </div>
+  <div class="quality-grid">
+    {PROOFS.map((b) => (
+      <article class="quality-item">
+        <h3>{b.title}</h3>
+        <p>{b.body}</p>
+      </article>
+    ))}
+  </div>
+  <div class="quality-contact">
+    <a class="link-arrow" href="#enquiry">Talk to us about your specification</a>
   </div>
 </section>
-<script>import '../scripts/standards';</script>

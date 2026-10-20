@@ -18,6 +18,7 @@ const MOODS: Record<string, Partial<Mood>> = {
   hero: { grid: 0.55, dust: 1, lines: 0.55, lift: 0.1 },
   "meet-blockforge": { grid: 0.55, dust: 1, lines: 0.3 },
   standards: { grid: 0.6, dust: 0.9, lines: 0.75, lift: 0.4 },
+  "block-uses": { grid: 0.6, dust: 0.9, lines: 0.75, lift: 0.4 },
   "product-range": { grid: 1, dust: 0.55, lines: 0.45, lift: 0.15 },
   norstar: { grid: 0.7, dust: 0.8, lines: 1, lift: 0.6 },
   enquiry: { grid: 0.5, dust: 0.45, lines: 0.35 },

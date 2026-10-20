@@ -1,4 +1,4 @@
-// "Strength and standards": one catalogue block per beat, dropped in and held in the air.
+// "Strength and standards": editorial copy after the range (formerly floating-block beats).
 // Copy is drawn from the CAC Register guide "Requirements for Block Making Business in
 // Nigeria" (SON/NIS, compressive strength, materials, compaction, 7–14 day curing, checks).
 // DRAFT: these describe Norstar's process and conformance. The owner must confirm each
@@ -20,7 +20,7 @@ export const PROOFS: Proof[] = [
   },
   {
     product: "lebanese-9inch",
-    title: "Clean materials, weighed.",
+    title: "Every batch starts with measured materials.",
     body: "Ordinary Portland cement, sharp sand free of clay, silt and organic matter, and clean water, proportioned on scales for every batch.",
   },
   {

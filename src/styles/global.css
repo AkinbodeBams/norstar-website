@@ -256,6 +256,20 @@ html[data-hero-mode="3d"][data-tier="static"] .hero-media { display: block; }
   .proof-body { font-size: 16px; }
 }
 
+/* ---------- Standards copy, after the range; the shared background shows through ---------- */
+.quality-section { padding-block: clamp(80px, 10vw, 144px); }
+.quality-heading { display: grid; gap: 24px; margin-bottom: clamp(48px, 7vw, 96px); }
+.quality-heading .display { max-width: 12ch; }
+.quality-heading .muted { font-size: clamp(17px, 1.3vw, 20px); }
+.quality-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 6vw, 88px) clamp(40px, 8vw, 120px); }
+.quality-item { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.quality-item h3 { max-width: 20ch; font-family: Manrope, sans-serif; font-size: clamp(28px, 2.7vw, 42px); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+.quality-item p { max-width: 40em; color: var(--muted); font-size: clamp(17px, 1.3vw, 20px); line-height: 1.55; text-wrap: pretty; }
+.quality-contact { margin-top: clamp(40px, 6vw, 72px); }
+@media (max-width: 760px) {
+  .quality-grid { grid-template-columns: 1fr; }
+}
+
 /* ---------- Press band ---------- */
 .press { position: relative; min-height: clamp(600px, 96svh, 980px); display: flex; align-items: center; overflow: hidden; isolation: isolate; }
 .press-media { will-change: clip-path; }

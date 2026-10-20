@@ -1,0 +1,29 @@
+---
+// The existing floating-block scene, now paired with applications.
+// Keep its stage, handoff, fallbacks and lazy initializer unchanged.
+import { USE_CASES } from '../content/block-uses';
+import { products, labelOf } from '../data/products';
+const beats = USE_CASES.map((b) => ({ ...b, label: labelOf(products.find((p) => p.id === b.product)!) }));
+---
+<section id="block-uses" class="proof" aria-label="Blocks and pavers: where to use them" data-proof>
+  <div class="proof-track">
+    <div class="proof-stage">
+      <div class="proof-canvas" aria-hidden="true" data-proof-canvas data-state="static"></div>
+      <div class="proof-overlay section-width">
+        <ol class="proof-lines">
+          {beats.map((b, i) => (
+            <li data-line={i} data-active={i === 0 ? 'true' : 'false'}>
+              <img class="proof-still" src={`/catalogue/${b.product}.webp`} alt={b.label} width="901" height="721" loading="lazy" decoding="async" />
+              <div class="proof-copy">
+                <h3 class="proof-title">{b.title}</h3>
+                <p class="proof-body">{b.body}</p>
+                {i === beats.length - 1 && <a class="link-arrow" href="#product-range">Explore the range</a>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+<script>import '../scripts/standards';</script>
