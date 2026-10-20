@@ -42,17 +42,30 @@ export function loadTextures(): Promise<void> {
       tex = Object.fromEntries(TEXTURE_KEYS.map((k) => [k, wrap(out[k] as HTMLCanvasElement, k)])) as Record<TextureKey, Texture>;
       resolve();
     };
-    if (typeof OffscreenCanvas === "undefined" || typeof Worker === "undefined") return fallback();
-    try {
-      const worker = new TexturesWorker();
-      worker.onmessage = (e: MessageEvent<ImageBitmap[]>) => {
-        tex = Object.fromEntries(TEXTURE_KEYS.map((k, i) => [k, wrap(e.data[i], k)])) as Record<TextureKey, Texture>;
-        worker.terminate();
-        resolve();
-      };
-      worker.onerror = () => { worker.terminate(); fallback(); };
-      worker.postMessage(0);
-    } catch { fallback(); }
+    const paint = () => {
+      if (typeof OffscreenCanvas === "undefined" || typeof Worker === "undefined") return fallback();
+      try {
+        const worker = new TexturesWorker();
+        worker.onmessage = (e: MessageEvent<ImageBitmap[]>) => {
+          tex = Object.fromEntries(TEXTURE_KEYS.map((k, i) => [k, wrap(e.data[i], k)])) as Record<TextureKey, Texture>;
+          worker.terminate();
+          resolve();
+        };
+        worker.onerror = () => { worker.terminate(); fallback(); };
+        worker.postMessage(0);
+      } catch { fallback(); }
+    };
+    // Baked: the same recipes painted once ahead of time (scripts/bake-textures.mjs), lossless,
+    // so the pixels are the same. Loading them takes a fraction of a second; painting them here
+    // took seconds and held the story back on a first visit. Painting stays as the fallback.
+    Promise.all(TEXTURE_KEYS.map(async (k) => {
+      const res = await fetch(`/textures/${k}.webp`);
+      if (!res.ok) throw new Error(`${k}: ${res.status}`);
+      return createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+    })).then((maps) => {
+      tex = Object.fromEntries(TEXTURE_KEYS.map((k, i) => [k, wrap(maps[i], k)])) as Record<TextureKey, Texture>;
+      resolve();
+    }, paint);
   }));
 }
 function textures() {

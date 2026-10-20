@@ -8,8 +8,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const [base = "https://norstar-continuous-3d.galaxysailor.workers.dev", secs = "22"] = process.argv.slice(2);
 const out = "artifacts/verification/first-visit";
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ headless: false, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-webgpu"] });
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, recordVideo: { dir: out, size: { width: 960, height: 600 } } });
+const args = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-webgpu"];
+// PROFILE_DIR: a persistent profile (second run = return visit with Chrome's caches warm).
+const browser = process.env.PROFILE_DIR ? null : await chromium.launch({ headless: false, args });
+const context = process.env.PROFILE_DIR
+  ? await chromium.launchPersistentContext(process.env.PROFILE_DIR, { headless: false, args, viewport: { width: 1440, height: 900 } })
+  : await browser.newContext({ viewport: { width: 1440, height: 900 }, recordVideo: { dir: out, size: { width: 960, height: 600 } } });
 const page = await context.newPage();
 const logs = [];
 page.on("console", (m) => logs.push(`${m.type()}: ${m.text()}`.slice(0, 300)));
@@ -21,7 +25,7 @@ await page.addInitScript(() => {
   new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: "longtask", buffered: true });
 });
 await page.goto(base + "/", { waitUntil: "load" });
-await page.waitForTimeout(1500);
+await page.waitForTimeout(+(process.env.WAIT ?? 1500)); // time on the hero before scrolling
 await page.mouse.move(720, 450);
 const t0 = await page.evaluate(() => performance.now());
 const wheels = [];
@@ -43,8 +47,9 @@ for (let i = 1; i < r.frames.length; i++) {
 const stuck = [];
 let lastMove = t0, lastY = -1;
 for (const [t, y] of r.frames) { if (t < t0) continue; if (y !== lastY) { if (t - lastMove > 400 && wheels.some((w) => w > lastMove && w < t)) stuck.push({ from: lastMove, ms: t - lastMove, story: +((lastY - r.top) / r.len).toFixed(3) }); lastMove = t; lastY = y; } }
-const res = { tier: r.tier, live: r.live, gaps, stuck, marks: r.marks.filter(([n]) => /story|stage|atmo|estate/.test(n)), errors: logs.filter((l) => /error|warn/i.test(l)).slice(0, 15), t0: Math.round(t0) };
+const reach = r.frames.find(([t, y]) => t > t0 && y >= r.top);
+const res = { reachedStoryAt: reach ? Math.round(reach[0]) : null, tier: r.tier, live: r.live, gaps, stuck, marks: r.marks.filter(([n]) => /story|stage|atmo|estate/.test(n)), errors: logs.filter((l) => /error|warn/i.test(l)).slice(0, 15), t0: Math.round(t0) };
 writeFileSync(`${out}/report.json`, JSON.stringify(res, null, 2));
 console.log(JSON.stringify(res, null, 1).slice(0, 6000));
 await context.close();
-await browser.close();
+await browser?.close();

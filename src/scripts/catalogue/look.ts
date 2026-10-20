@@ -39,6 +39,7 @@ export function environment(renderer: WebGLRenderer, warm?: (pmrem: PMREMGenerat
       const pmrem = new PMREMGenerator(renderer), room = new RoomEnvironment();
       await nextFrame();
       const done = warm ? await warm(pmrem, room) : () => {};
+      performance.mark("stage:pmrem-warm");
       const tex = pmrem.fromScene(room, 0.04).texture;
       done();
       pmrem.dispose();

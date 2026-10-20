@@ -21,6 +21,7 @@ import { buildMesh, H, IB, L, loadTextures, materialsFor, modelFor, QS, SIZES } 
 import { contactTexture, createFade, createRig, footprintTexture, LOOK, makeFadeable } from "./look";
 import { buildEstate, pause, S1 } from "./estate";
 type Estate = Awaited<ReturnType<typeof buildEstate>>;
+const CATCH_UP = 0.3; // keep in step with build-story.ts
 import { blockPose, ELEV, FOV, framing, HOVER, scaleFor, tiltFor } from "./handoff";
 import type { ModelType } from "../../data/products";
 import type { Stage, StageView } from "../stage/stage";
@@ -115,7 +116,7 @@ function catmull(p0: number, p1: number, p2: number, p3: number, t: number) {
   return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
 }
 
-export async function createStoryView(stage: Stage, o: { section: HTMLElement; track: HTMLElement; heroMode: boolean; hero?: HTMLElement | null; progress?: number }) {
+export async function createStoryView(stage: Stage, o: { section: HTMLElement; track: HTMLElement; heroMode: boolean; hero?: HTMLElement | null; progress?: number; catchUp?: boolean }) {
   performance.mark("story:start");
   await loadTextures();
   performance.mark("story:textures");
@@ -525,7 +526,9 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
       let target = raw;
       if (o.heroMode && raw <= 0 && o.hero) target = KEYS[0][0] * (1 - clamp01(-o.hero.getBoundingClientRect().top / Math.max(1, o.hero.offsetHeight) * 1.0)); // −0.12 → 0 as the hero scrolls away
       // A jump (anchor, scroll restore, scrollbar drag) seeks: no slow glide through states in between.
-      if (cur < -0.5 || Math.abs(target - cur) > 0.08) { cur = target; camReady = false; }
+      if (catchUp && (target < cur || Math.abs(target - cur) < 0.004)) catchUp = false;
+      if (catchUp) cur += Math.max(0.0005, (target - cur) * (1 - Math.exp(-dt * 2.2))); // plays forward from the still
+      else if (cur < -0.5 || Math.abs(target - cur) > 0.08) { cur = target; camReady = false; }
       else cur += (target - cur) * (1 - Math.exp(-dt * 6));
       if (Math.abs(target - cur) < 0.00005) cur = target;
       const alive = cur < STORY.fall[1] || cur > STORY.handoff[0];
@@ -589,7 +592,12 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   hidden.forEach((ob) => (ob.visible = false));
   counts.forEach(([im, c]) => (im.count = c));
   const startP = clamp01(o.progress ?? 0);
-  raw = cur = startP;
+  // Going live in the opening beats (scrolling in before the 3D was ready): start from the still
+  // that stood in (the hanging blocks) and play forward to the scroll position, rather than
+  // jumping there. Landing further in (reload, link) still seeks straight to the position.
+  let catchUp = !!o.catchUp && startP > 0.005 && startP < CATCH_UP;
+  raw = startP;
+  cur = catchUp ? 0 : startP;
   camReady = false;
   render(cur, 0, 0);
   lastP = cur;

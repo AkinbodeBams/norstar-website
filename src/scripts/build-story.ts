@@ -12,6 +12,19 @@ import { engaged, getQuality } from "./stage/quality";
 
 gsap.registerPlugin(ScrollTrigger);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+const CATCH_UP = 0.3; // keep in step with film-scene.ts
+
+// Page loaded (hero film and fonts in), then a quiet moment: when the story's 3D starts.
+// On a reload or back/forward visit the browser restores the scroll position just after load:
+// wait for it (or 1.2 s), so the view's first frame is at the restored position, not the top.
+const nav = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+const restored = nav === "reload" || nav === "back_forward"
+  ? () => new Promise<void>((done) => { const t = setTimeout(done, 1200); addEventListener("scroll", () => { clearTimeout(t); setTimeout(done, 150); }, { once: true, passive: true }); })
+  : () => Promise.resolve();
+const loadedAndIdle = new Promise<void>((go) => {
+  const quietly = () => void restored().then(() => setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(() => go(), { timeout: 2000 }) : go()), 400));
+  if (document.readyState === "complete") quietly(); else addEventListener("load", quietly, { once: true });
+});
 
 for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
   const track = section.querySelector<HTMLElement>(".story-track")!;
@@ -31,9 +44,18 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
 
   // Progress comes from the trigger itself, not only from scroll events: a reload with the
   // scroll restored, an anchor jump or a refresh all land with the right value.
-  const sync = (st: ScrollTrigger) => { raw = st.progress; story?.setProgress(raw); run(); };
+  // A jump in progress (scroll restoration, reload, link) rather than steps from scrolling: the
+  // visitor did not scroll in past the first still, so a late live view must not play forward.
+  let jumped = false;
+  // And the visitor's own first scroll input began above the story (not a reload or link landing).
+  let inputFrom: number | undefined;
+  const firstInput = () => { inputFrom ??= raw; ["wheel", "touchmove", "keydown"].forEach((e) => removeEventListener(e, firstInput)); };
+  ["wheel", "touchmove", "keydown"].forEach((e) => addEventListener(e, firstInput, { passive: true }));
+  const scrolledIn = () => !jumped && inputFrom !== undefined && inputFrom <= 0.005;
+  const sync = (st: ScrollTrigger) => { if (Math.abs(st.progress - raw) > 0.05) jumped = true; raw = st.progress; story?.setProgress(raw); run(); };
   const trigger = ScrollTrigger.create({ trigger: track, start: "top top", end: "bottom bottom", onUpdate: sync, onRefresh: sync });
   raw = trigger.progress;
+  if (raw > 0.005) jumped = true; // opened inside the story
   addEventListener("pageshow", () => { trigger.update(); sync(trigger); }); // scroll restoration can land after this module runs
 
   // ---------- Stills ----------
@@ -54,7 +76,9 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
   function stills(p: number) {
     if (stillMode === "placeholder" && !live) {
       // One image: the beat nearest the scroll position, until the live view takes over.
-      const i = beatAt(p), img = beats[0];
+      // In the opening beats it stays on the first (blocks hanging) rather than stepping through
+      // later beats: the live view then starts from that same image and plays forward.
+      const i = beatAt(p < CATCH_UP && scrolledIn() ? 0 : p), img = beats[0];
       if (img.dataset.beat !== String(i)) img.dataset.beat = String(i);
       load(img, i);
       img.style.opacity = "1";
@@ -112,17 +136,23 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
     try {
       const q = await tier;
       if (q.tier === "static") return;
-      if (!heroMode) await engaged(); // never during first load
+      // Not during the page's own load, but not waiting for the first scroll either: the story is
+      // one screen below the hero, and the setup takes a few seconds, so it starts once the page
+      // has loaded and gone idle. (Waiting for the first scroll meant the stills stood in, and
+      // skipped from beat to beat, while a visitor scrolled into the section.)
+      if (!heroMode) await Promise.race([engaged(), loadedAndIdle]);
       performance.mark("story:import");
-      const [{ getStage }, { createStoryView }] = await Promise.all([import("./stage/stage"), import("./catalogue/film-scene")]);
+      const [{ getStage }, { createStoryView }, { loadTextures }] = await Promise.all([import("./stage/stage"), import("./catalogue/film-scene"), import("./catalogue/geometry")]);
+      void loadTextures(); // fetches alongside the stage set-up (the view awaits the same promise)
       performance.mark("stage:create");
       const stage = await getStage();
       performance.mark("stage:ready");
       if (!stage) return staticTier();
       // The view's first frame (and its shader compile) is at the progress the page is at now.
       trigger.update();
+      if (Math.abs(trigger.progress - raw) > 0.05) jumped = true;
       raw = trigger.progress;
-      story = await createStoryView(stage, { section, track, heroMode, hero, progress: raw });
+      story = await createStoryView(stage, { section, track, heroMode, hero, progress: raw, catchUp: scrolledIn() });
       story.setProgress(raw);
       // The view fades in once its first frame has rendered (section[data-live] set by the view);
       // the placeholder fades with .story-beats, then leaves the DOM.
@@ -142,6 +172,7 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-story]")) {
   // Heavy work waits for idle time near the section (or starts at once when the 3D hero is on).
   const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
   if (heroMode) idle(() => void start());
+  void loadedAndIdle.then(() => idle(() => void start()));
   new IntersectionObserver(([e]) => { near = e.isIntersecting || heroMode; if (near) { idle(() => void start()); run(); } }, { rootMargin: "60% 0px" }).observe(section);
   addEventListener("resize", () => run());
   void cover();

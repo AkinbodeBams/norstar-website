@@ -60,6 +60,7 @@ export function getStage() { return (pending ??= create().catch((e) => { console
 
 async function create() {
   const q = await getQuality();
+  performance.mark("stage:quality");
   if (q.tier === "static") return null;
   setMaterialQuality(q);
   const coarse = matchMedia("(pointer: coarse)").matches;
@@ -69,6 +70,7 @@ async function create() {
   const renderer = new WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: q.aa, powerPreference: "high-performance", stencil: false });
   applyRenderer(renderer, q);
   document.body.prepend(canvas);
+  performance.mark("stage:renderer");
   const env = await environment(renderer, (pmrem, room) => warmPmrem(renderer, pmrem, room));
 
   // Post-processing (high tier) renders the view into a target, then this blit composites it.
@@ -111,6 +113,7 @@ async function create() {
     run();
   };
   onQualityChange((nq, step) => void applyQuality(nq, step));
+  performance.mark("stage:env");
   await applyQuality(q);
   resize();
 
