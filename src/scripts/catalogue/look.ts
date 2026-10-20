@@ -4,7 +4,7 @@
 // geometry.ts (materialsFor) and read the same quality flags.
 import {
   AgXToneMapping, CanvasTexture, Color, CustomBlending, DirectionalLight, HemisphereLight, OneFactor, OneMinusSrcAlphaFactor,
-  PCFShadowMap, PMREMGenerator, SRGBColorSpace, Vector2, type Material, type Scene, type Texture, type WebGLRenderer,
+  PCFShadowMap, PMREMGenerator, SRGBColorSpace, Vector2, Vector3, type Material, type Scene, type Texture, type WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { Quality } from "../stage/quality";
@@ -88,6 +88,22 @@ export function createRig(scene: Scene, env: Texture, q: Pick<Quality, "shadows"
   rig.setShadows(q);
   rig.aim(0, 0, 0, span);
   return rig;
+}
+
+const sF = new Vector3(), sR = new Vector3(), sU = new Vector3(), UP = new Vector3(0, 1, 0);
+/** Moves a directional light (and its target) so its shadow box sits on whole shadow-map
+ *  texels. A box that slides with the camera otherwise resamples every frame, and shadow
+ *  edges crawl and flicker. The shift is under one texel, so the lighting does not change. */
+export function snapShadow(key: DirectionalLight) {
+  const cam = key.shadow.camera, texel = (cam.right - cam.left) / key.shadow.mapSize.x;
+  sF.subVectors(key.target.position, key.position).normalize();
+  sR.crossVectors(sF, UP).normalize();
+  sU.crossVectors(sR, sF);
+  const t = key.target.position, a = t.dot(sR), b = t.dot(sU);
+  const da = Math.round(a / texel) * texel - a, db = Math.round(b / texel) * texel - b;
+  sR.multiplyScalar(da).addScaledVector(sU, db);
+  key.target.position.add(sR);
+  key.position.add(sR);
 }
 
 /** Shared fade controls for one view: `fade` dissolves the whole view into the page (0–1);

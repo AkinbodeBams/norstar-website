@@ -18,7 +18,7 @@ import {
 import { STORY } from "../../content/story";
 import { Batch, trim } from "./build-scene";
 import { buildMesh, H, IB, L, loadTextures, materialsFor, modelFor, QS, SIZES } from "./geometry";
-import { contactTexture, createFade, createRig, footprintTexture, LOOK, makeFadeable } from "./look";
+import { contactTexture, createFade, createRig, footprintTexture, LOOK, makeFadeable, snapShadow } from "./look";
 import { buildEstate, pause, S1 } from "./estate";
 type Estate = Awaited<ReturnType<typeof buildEstate>>;
 const CATCH_UP = 0.3; // keep in step with build-story.ts
@@ -294,14 +294,30 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
 
   performance.mark("story:built");
   // Far shots below the high tier: the key light's shadow box covers only a patch around the
-  // target, yet every caster would still go through the shadow pass. Switch casting off there.
+  // target, yet every caster would still go through the shadow pass. Switch casting off there,
+  // after the shadows have faded out (520–680, centred on the old 600 cut): switched off at
+  // once, every shadow on the bridge beat vanished in one frame.
   const casters: Object3D[] = [];
   const collectCasters = () => { casters.length = 0; world.traverse((ob) => { if ((ob as Mesh).isMesh && ob.castShadow) casters.push(ob); }); };
   collectCasters();
   let castersOn = true;
   const shadowsFor = (dist: number) => {
-    const on = q.tier === "high" || dist < 600;
+    const k = q.tier === "high" ? 1 : 1 - smooth((dist - 520) / 160);
+    rig.key.shadow.intensity = k;
+    const on = k > 0;
     if (on !== castersOn) { castersOn = on; casters.forEach((ob) => (ob.castShadow = on)); }
+  };
+  // The key light's shadow box steps through sizes 25% apart (with a margin before stepping
+  // down) instead of resizing every few frames: each resize re-samples every shadow, and
+  // shadows at wall bases on the grass flicked on and off while the camera pulled in or out.
+  // Rung 0 is the Standards size (9), so the hand-off frame is unchanged.
+  const RUNG = 1.25, rung = (n: number) => Math.min(260, 9 * RUNG ** n);
+  let shadowRung = 0;
+  const shadowSpan = (need: number, handoff: boolean) => {
+    if (handoff) shadowRung = 0;
+    while (rung(shadowRung) < need && rung(shadowRung) < 260) shadowRung++;
+    while (shadowRung > 0 && need < rung(shadowRung - 1) / 1.08) shadowRung--;
+    return rung(shadowRung);
   };
 
   // Does the view fill the screen? Rays through the four corners must all land on opaque ground
@@ -403,11 +419,15 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     let ox = 0, oy = 0;
     if (aspect > 1.1) ox = -w * (0.13 + 0.07 * meetShift); else oy = h * (0.12 - 0.3 * meetShift);
     ox += (f.offset[0] - ox) * endBlend; oy += (f.offset[1] - oy) * endBlend;
+    // Near plane follows the camera's distance: with a fixed 0.5 the aerial and city shots had too
+    // little depth precision, and close surfaces (lawn on yard, deck on pier, shadow floor on
+    // grass) z-fought as the camera moved. Up close it stays 0.5. (setViewOffset applies it.)
+    camera.near = Math.min(60, Math.max(0.5, (dist - 100) * 0.025));
     camera.setViewOffset(w, h, ox, oy - slide, w, h);
     shadowsFor(dist);
     bus.covered = coversScreen();
     // Key light's shadow box follows what the camera looks at.
-    const sp = p > 0.99 ? 9 : Math.min(260, Math.max(9, dist * 0.55)); // Standards uses 9
+    const sp = shadowSpan(p > 0.99 ? 9 : Math.min(260, Math.max(9, dist * 0.55)), p > 0.99); // Standards uses 9
     rig.aim(target.x, Math.min(target.y, p > 0.9 ? target.y : 0), target.z, sp);
     // Dusk (story only): a warm, low key with longer shadows, a cooler sky; eases back to the
     // approved look for the hand-off, so the block matches Standards exactly.
@@ -421,6 +441,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     rig.key.intensity = LOOK.key.intensity * (1 - 0.3 * d);
     rig.rim.color.copy(RIM0).lerp(RIM_DUSK, d);
     rig.rim.intensity = LOOK.rim.intensity * (1 - 0.25 * d);
+    if (p <= 0.99) snapShadow(rig.key); // no crawling shadow edges as the box follows the camera; the hand-off matches Standards exactly
     rig.hemi.color.copy(SKY0).lerp(SKY_DUSK, d);
     rig.hemi.intensity = LOOK.hemi.intensity * (1 + 0.3 * d);
     scene.environmentIntensity = LOOK.env * (1 - 0.4 * d);
