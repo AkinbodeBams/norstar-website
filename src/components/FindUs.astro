@@ -1,57 +1,102 @@
 ---
-// "Find us": a 3D map of Nigeria with a gold pin at the yard, after the enquiry form.
-// Clicking the pin flies the camera in to its coordinates; Back (or Esc) pulls out again.
-// No-JS, reduced motion and no-WebGL: the same map drawn as SVG, the pin links to Google Maps.
+// "Find us": a pinned scroll zoom from West Africa down to the street outside the yard (3D,
+// map/map-scene.ts, driven by scripts/find-us.ts), above the enquiry form. Road and place
+// labels are HTML, placed and culled each frame. Reduced motion, the static tier and no-JS get
+// the street-level map drawn here as SVG from the same OpenStreetMap data, with road names on
+// their paths. While the 3D loads, the country SVG stands in.
 import shapes from '../content/map-shapes.json';
+import osm from '../content/map-osm.json';
 import { address, location } from '../content/contact';
-import { project, PLACES } from '../scripts/map/project';
+import { project } from '../scripts/map/project';
 
-// SVG fallback, framed on Nigeria with a little of each neighbour.
-const view = { x: -9.5, y: -7.6, w: 19, h: 15.2 };
+// Country SVG (placeholder while the 3D loads), framed on West Africa like the zoom's first view.
+const view = { x: -14, y: -9, w: 30, h: 19 };
 const toPath = (rings: number[][][]) => rings.map((r) => 'M' + r.map(([lon, lat]) => { const [x, y] = project(lon, lat); return `${x.toFixed(3)},${(-y).toFixed(3)}`; }).join('L') + 'Z').join('');
 const countries = shapes.countries.map((c) => ({ nigeria: c.name === 'Nigeria', d: c.polygons.map((p) => toPath(p)).join('') }));
-const [pinX, pinY] = project(location.lon, location.lat);
-const [abX, abY] = project(PLACES.abuja.lon, PLACES.abuja.lat);
 const coords = `${location.lat.toFixed(4)}° N, ${location.lon.toFixed(4)}° E`;
+
+// ---------- Street map (SVG) around the yard, in metres east/north of the pin ----------
+const M = { x: 111320 * Math.cos((location.lat * Math.PI) / 180), y: 110570 };
+const R = 1300; // half-width shown, metres
+const xy = ([lon, lat]: number[]) => [(lon - location.lon) * M.x, -(lat - location.lat) * M.y];
+const inView = (pts: number[][]) => pts.some((p) => { const [x, y] = xy(p); return Math.abs(x) < R * 1.4 && Math.abs(y) < R * 1.1; });
+const d = (pts: number[][], close = false) => 'M' + pts.map((p) => xy(p).map((v) => v.toFixed(1)).join(',')).join('L') + (close ? 'Z' : '');
+type Road = { name: string; cls: number; scope: string; pts: number[][] };
+const roads = (osm.roads as Road[]).filter((r) => r.scope !== 'lagos' && inView(r.pts));
+const width = [9, 8, 7, 6, 4.5, 3];
+// Names on paths: the longest straight-ish stretch per road, left to right, greedy without overlap.
+type Lbl = { id: string; name: string; d: string; box: [number, number, number, number]; len: number };
+const lbls: Lbl[] = [];
+{
+  const best = new Map<string, { a: number[]; b: number[]; len: number }>();
+  for (const r of roads) {
+    if (!r.name) continue;
+    for (let i = 1; i < r.pts.length; i++) {
+      const a = xy(r.pts[i - 1]), b = xy(r.pts[i]), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      // Only where every width shows it (phones crop the sides of this map).
+      if (Math.abs(a[0]) > R * 0.4 || Math.abs(b[0]) > R * 0.4 || Math.abs(a[1]) > R * 0.62 || Math.abs(b[1]) > R * 0.62) continue;
+      if (len > (best.get(r.name)?.len ?? 0)) best.set(r.name, { a, b, len });
+    }
+  }
+  const taken: [number, number, number, number][] = [[-40, -70, 420, 40]]; // the pin and its name
+  const sorted = [...best.entries()].filter(([name, s]) => s.len > name.length * 13 + 40).sort((x, y) => y[1].len - x[1].len);
+  for (const [name, s] of sorted) {
+    let [a, b] = [s.a, s.b];
+    if (b[0] < a[0]) [a, b] = [b, a]; // upright text
+    const pad = 22, box: [number, number, number, number] = [Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) - pad, Math.max(a[0], b[0]) + pad, Math.max(a[1], b[1]) + pad];
+    if (taken.some((t) => !(box[2] < t[0] || box[0] > t[2] || box[3] < t[1] || box[1] > t[3]))) continue;
+    taken.push(box);
+    lbls.push({ id: `fu-road-${lbls.length}`, name, d: `M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}`, box, len: s.len });
+    if (lbls.length >= 10) break;
+  }
+}
+const seaRing = (() => {
+  const c = (osm.coast as number[][][]).filter((l) => l.length > 1).sort((a, b) => a[0][0] - b[0][0]).flat();
+  return c.length > 2 ? [...c, [c[c.length - 1][0], 6.3], [c[0][0], 6.3]] : null;
+})();
+const water = (osm.water as number[][][]).filter(inView);
 ---
 <section id="find-us" class="findus" aria-labelledby="findus-title" data-map>
-  <div class="findus-stage">
-    <svg class="findus-fallback" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      {countries.map((c) => <path d={c.d} class={c.nigeria ? 'is-nigeria' : undefined} vector-effect="non-scaling-stroke" />)}
-      <circle cx={abX} cy={-abY} r="0.12" class="findus-city" />
-      <text x={abX + 0.3} y={-abY + 0.16} class="findus-svg-label">Abuja</text>
-      <text x={pinX + 0.6} y={-pinY - 0.35} class="findus-svg-label is-pin">Norstar BlockForge</text>
-      <circle cx={pinX} cy={-pinY} r="0.55" class="findus-pulse" />
-      <circle cx={pinX} cy={-pinY} r="0.2" class="findus-dot" />
-    </svg>
-    <div class="findus-canvas" data-map-canvas data-state="static" aria-hidden="true"></div>
-    <div class="findus-labels" aria-hidden="true">
-      <span class="findus-label is-country" data-anchor="nigeria">Nigeria</span>
-      <span class="findus-label is-city" data-anchor="abuja">Abuja</span>
-    </div>
-    <button class="findus-pin" type="button" data-anchor="pin" data-map-pin aria-controls="findus-card" aria-expanded="false" hidden>
-      <span class="findus-pin-chip">Norstar BlockForge <span>Lekki, Lagos</span></span>
-      <span class="sr-only">Zoom in on our location</span>
-    </button>
+  <div class="findus-track">
+    <div class="findus-stage">
+      <svg class="findus-fallback" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        {countries.map((c) => <path d={c.d} class={c.nigeria ? 'is-nigeria' : undefined} vector-effect="non-scaling-stroke" />)}
+      </svg>
+      <svg class="findus-street" viewBox={`${-R} ${-R * 0.72} ${R * 2} ${R * 1.44}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Street map around Norstar BlockForge, ${address.lines.join(', ')}`}>
+        <rect x={-R * 2} y={-R * 2} width={R * 4} height={R * 4} class="fs-land" />
+        {seaRing && <path d={d(seaRing, true)} class="fs-sea" />}
+        {water.map((r) => <path d={d(r, true)} class="fs-water" />)}
+        {[5, 4, 3, 2, 1, 0].map((cls) => roads.filter((r) => r.cls === cls).map((r) => <path d={d(r.pts)} class={`fs-road c${cls}`} stroke-width={width[cls]} />))}
+        <defs>{lbls.map((l) => <path id={l.id} d={l.d} />)}</defs>
+        {lbls.map((l) => <text class="fs-label"><textPath href={`#${l.id}`} startOffset="50%" text-anchor="middle">{l.name}</textPath></text>)}
+        <circle cx="0" cy="0" r="38" class="fs-pulse" />
+        <circle cx="0" cy="0" r="13" class="fs-pin" />
+        <text x="22" y="-20" class="fs-pin-label">Norstar BlockForge</text>
+      </svg>
+      <div class="findus-canvas" data-map-canvas data-state="static" aria-hidden="true"></div>
+      <div class="findus-labels" aria-hidden="true" data-map-labels></div>
+      <span class="findus-pin" data-anchor="pin" aria-hidden="true">
+        <span class="findus-pin-chip">Norstar BlockForge <span>Lekki Scheme II, Ajah</span></span>
+      </span>
 
-    <div class="findus-copy section-width">
-      <div class="findus-intro">
-        <p class="eyebrow">Find us</p>
-        <h2 id="findus-title" class="display">Visit us in Lekki.</h2>
-        <address class="findus-address">{address.lines.map((line) => <span>{line}</span>)}</address>
-        <p class="findus-hint muted" data-map-hint hidden>Click or tap the pin to zoom in.</p>
-        <a class="link-arrow" href={location.maps} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+      <div class="findus-copy section-width">
+        <div class="findus-intro">
+          <p class="eyebrow">Find us</p>
+          <h2 id="findus-title" class="display">Visit us in Lekki.</h2>
+          <address class="findus-address">{address.lines.map((line) => <span>{line}</span>)}</address>
+          <a class="link-arrow" href={location.maps} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+        </div>
       </div>
-    </div>
 
-    <div class="findus-card" id="findus-card" data-map-card role="region" aria-label="Our location" hidden>
-      <p class="eyebrow">Norstar BlockForge</p>
-      <p class="findus-card-place">{address.lines.join(', ')}</p>
-      <p class="findus-card-coords">{coords}</p>
-      <div class="findus-card-actions">
-        <a class="button button-primary" href={location.maps} target="_blank" rel="noopener noreferrer">Get directions</a>
-        <button class="button findus-back" type="button" data-map-back>Back to map</button>
+      <div class="findus-card" id="findus-card" data-map-card role="region" aria-label="Our location">
+        <p class="eyebrow">Norstar BlockForge</p>
+        <p class="findus-card-place">{address.lines.join(', ')}</p>
+        <p class="findus-card-coords">{coords}</p>
+        <div class="findus-card-actions">
+          <a class="button button-primary" href={location.maps} target="_blank" rel="noopener noreferrer">Get directions</a>
+        </div>
       </div>
+      <p class="findus-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</p>
     </div>
   </div>
 </section>

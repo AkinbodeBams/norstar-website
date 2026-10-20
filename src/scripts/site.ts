@@ -36,6 +36,22 @@ if (hashTarget && (!nav || nav.type === "navigate")) {
   else addEventListener("load", () => requestAnimationFrame(land), { once: true });
 }
 
+// Links to the enquiry form jump straight there: the Find us map's pinned scroll zoom sits just
+// above the form, and gliding through it would play the whole zoom on the way. The map is then
+// at street level if the visitor scrolls back up. Other handlers on the link still run.
+const enquiry = document.getElementById("enquiry");
+if (enquiry) addEventListener("click", (e) => {
+  const a = (e.target as Element | null)?.closest?.("a");
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const url = new URL(a.href, location.href);
+  if (url.hash !== "#enquiry" || url.pathname !== location.pathname) return;
+  e.preventDefault();
+  ScrollTrigger.refresh();
+  if (lenis) lenis.scrollTo(enquiry, { offset: -72, immediate: true, force: true });
+  else enquiry.scrollIntoView({ behavior: "instant", block: "start" });
+  history.pushState(null, "", "#enquiry");
+}, { capture: true });
+
 const header = document.querySelector<HTMLElement>("[data-site-header]");
 if (header) {
   const update = () => header.classList.toggle("is-solid", scrollY > Math.min(120, innerHeight * 0.15));
