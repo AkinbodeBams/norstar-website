@@ -8,6 +8,9 @@ import {
 import type { ModelType } from "../../data/products";
 import { PAVERS, type Pt } from "../../data/outlines";
 import { paintTextures, TEXTURE_KEYS, TEXTURE_SPEC, type TextureKey } from "./texture-recipes";
+// Inlined (a blob, no request): as a separate file it queued behind the hero video download
+// on slow links and held the 3D scenes back for 15–20 s.
+import TexturesWorker from "./textures.worker.ts?worker&inline";
 
 // ---------- Procedural textures ----------
 // Painted off the main thread (worker + OffscreenCanvas); call loadTextures() first.
@@ -41,7 +44,7 @@ export function loadTextures(): Promise<void> {
     };
     if (typeof OffscreenCanvas === "undefined" || typeof Worker === "undefined") return fallback();
     try {
-      const worker = new Worker(new URL("./textures.worker.ts", import.meta.url), { type: "module" });
+      const worker = new TexturesWorker();
       worker.onmessage = (e: MessageEvent<ImageBitmap[]>) => {
         tex = Object.fromEntries(TEXTURE_KEYS.map((k, i) => [k, wrap(e.data[i], k)])) as Record<TextureKey, Texture>;
         worker.terminate();
