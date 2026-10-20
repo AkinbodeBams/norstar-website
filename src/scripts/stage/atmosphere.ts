@@ -7,6 +7,7 @@
 // what shows first, on the low/static tiers, without WebGPU, or if Shaders fails.
 // Medium tier: the shader renders only while scroll moves the light, then holds the frame.
 import { engaged, getQuality, onQualityChange, type Quality } from "./quality";
+import { bus } from "./bus";
 
 // Colours and the light's path. Keep in step with the CSS fallback in global.css.
 export const ATMOSPHERE = {
@@ -57,7 +58,7 @@ export async function startAtmosphere() {
   requestAnimationFrame(() => canvas.classList.add("is-in"));
 
   // The light follows the page: scroll progress moves it, plus a slow drift on the high tier.
-  let hold = 0, raf = 0, t0 = performance.now();
+  let hold = 0, raf = 0, t0 = performance.now(), covered = false;
   const update = () => {
     raf = 0;
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -69,6 +70,8 @@ export async function startAtmosphere() {
     if (animated()) raf = requestAnimationFrame(update);
   };
   const onScroll = () => {
+    if (bus.covered) { shader.pause(); covered = true; return; } // behind a view that fills the screen
+    if (covered) { covered = false; if (animated()) shader.resume(); }
     if (q.atmosphere === "slow") {
       // Medium: render while the light moves, then hold the last frame.
       shader.resume();

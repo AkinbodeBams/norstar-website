@@ -11,7 +11,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import ffmpeg from "@ffmpeg-installer/ffmpeg";
 
 const base = process.argv[2] ?? "http://127.0.0.1:4326";
-const BEATS = [0.0, 0.1, 0.3, 0.45, 0.6, 0.79, 0.88, 1.0]; // keep in step with STORY_BEATS
+const BEATS = [0.0, 0.1, 0.28, 0.41, 0.51, 0.7, 0.86, 1.0]; // keep in step with STORY_BEATS
 const tmp = "artifacts/verification/continuous/stills-png";
 mkdirSync(tmp, { recursive: true });
 const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
@@ -30,18 +30,21 @@ for (const [dir, viewport, dpr, mobile] of [["d", { width: 1600, height: 900 }, 
     await page.evaluate((pp) => window.__story.still(pp), p);
     await page.waitForTimeout(500);
     const url = await page.evaluate((pp) => window.__story.still(pp), p);
-    // Checks: no opaque page fill (corners not all solid, most pixels clear), and a scene in it.
+    // Checks: no baked page fill (opaque navy corners), and a scene in it.
     const chk = await page.evaluate(async (u) => {
       const img = new Image(); img.src = u; await img.decode();
       const c = new OffscreenCanvas(img.width, img.height), g = c.getContext("2d");
       g.drawImage(img, 0, 0);
       const d = g.getImageData(0, 0, img.width, img.height).data, W = img.width, H = img.height;
       const a = (x, y) => d[(y * W + x) * 4 + 3];
+      // A baked page background would be opaque page navy (#03173a) in the corners.
+      const navy = (x, y) => { const o = (y * W + x) * 4; return d[o + 3] > 200 && Math.abs(d[o] - 3) + Math.abs(d[o + 1] - 23) + Math.abs(d[o + 2] - 58) < 18; };
       let clear = 0, solid = 0;
       for (let k = 3; k < d.length; k += 4) { if (d[k] === 0) clear++; else if (d[k] > 200) solid++; }
-      return { corners: [a(0, 0), a(W - 1, 0), a(0, H - 1), a(W - 1, H - 1)], clear: clear / (W * H), solid: solid / (W * H) };
+      return { corners: [a(0, 0), a(W - 1, 0), a(0, H - 1), a(W - 1, H - 1)], navy: [navy(0, 0), navy(W - 1, 0), navy(0, H - 1), navy(W - 1, H - 1)].every(Boolean), clear: clear / (W * H), solid: solid / (W * H) };
     }, url);
-    if (chk.corners.every((v) => v > 128) || chk.clear < 0.05 || chk.solid < 0.002) throw new Error(`${dir} beat ${i}: not a clean transparent scene still ${JSON.stringify(chk)}`);
+    // The city's ground can fill the frame (no clear pixels); a page fill cannot be in it.
+    if (chk.navy || chk.solid < 0.002) throw new Error(`${dir} beat ${i}: not a clean scene still ${JSON.stringify(chk)}`);
     const png = `${tmp}/${dir}-beat-${i}.png`;
     writeFileSync(png, Buffer.from(url.split(",")[1], "base64"));
     const out = `public/media/story/${dir}/beat-${i}.webp`;

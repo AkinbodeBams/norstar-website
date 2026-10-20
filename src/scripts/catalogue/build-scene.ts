@@ -17,7 +17,7 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 const ease = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
 const smooth = (t: number) => { t = clamp01(t); return t * t * (3 - 2 * t); };
 
-interface Item { p: Vector3; q: Quaternion; s: Vector3; t0: number; t1: number; drop: number; grow: boolean }
+interface Item { p: Vector3; q: Quaternion; s: Vector3; t0: number; t1: number; drop: number; grow: boolean; c?: Color }
 /** Several instanced meshes (one per sub-geometry) sharing one list of animated placements. */
 export class Batch {
   items: Item[] = [];
@@ -25,11 +25,14 @@ export class Batch {
   constructor(private geos: BufferGeometry[], private mats: Material[], private shadows = true) {}
   add(p: Vector3, q: Quaternion, s: Vector3, win: readonly [number, number], order: number, drop: number, grow = false, dur = 0.2) {
     const [a, b] = win, t0 = a + clamp01(order) * (b - a) * (1 - dur);
-    this.items.push({ p, q, s, t0, t1: t0 + (b - a) * dur, drop, grow });
+    const item: Item = { p, q, s, t0, t1: t0 + (b - a) * dur, drop, grow };
+    this.items.push(item);
     this.lo = Math.min(this.lo, t0); this.hi = Math.max(this.hi, t0 + (b - a) * dur);
+    return item;
   }
-  /** `vary`: per-block brightness spread (no two cast blocks are quite the same shade). */
-  mount(parent: Object3D, vary = 0) {
+  /** `vary`: per-block brightness spread (no two cast blocks are quite the same shade).
+   *  Items given a colour (`item.c`) carry it on the sub-meshes listed in `tinted`. */
+  mount(parent: Object3D, vary = 0, tinted: number[] = [0]) {
     this.items.sort((x, y) => x.t0 - y.t0); // draw only blocks that have appeared (see update)
     let seed = 3 + this.items.length;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -37,7 +40,8 @@ export class Batch {
     this.meshes = this.geos.map((g, i) => {
       const m = new InstancedMesh(g, this.mats[i] ?? this.mats[0], Math.max(1, this.items.length));
       m.castShadow = this.shadows; m.receiveShadow = true; m.frustumCulled = false;
-      if (vary) shade.forEach((c, k) => m.setColorAt(k, c));
+      const own = tinted.includes(i) && this.items.some((it) => it.c);
+      if (vary || own) shade.forEach((c, k) => m.setColorAt(k, own && this.items[k].c ? c.clone().multiply(this.items[k].c!) : c));
       parent.add(m);
       return m;
     });
@@ -48,8 +52,11 @@ export class Batch {
     // Nothing moves if both the last and current progress sit wholly before or after this batch.
     const a = Math.min(p, this.last), b = Math.max(p, this.last);
     if (this.last >= 0 && (b < this.lo || a > this.hi)) { this.last = p; return false; }
+    const prev = this.last;
     this.last = p;
     this.items.forEach((it, i) => {
+      // Settled (or not yet started) at both the last and this progress: its matrix is unchanged.
+      if (prev >= 0 && ((prev >= it.t1 && p >= it.t1) || (prev <= it.t0 && p <= it.t0))) return;
       const k = (p - it.t0) / (it.t1 - it.t0);
       if (k <= 0) this.m.makeScale(0, 0, 0);
       else {

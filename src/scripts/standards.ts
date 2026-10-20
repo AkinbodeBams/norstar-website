@@ -47,5 +47,15 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-proof]")) {
   // Loads in idle time once the reader nears it (well before: it takes over from the story).
   const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
   new IntersectionObserver(([e]) => { if (e.isIntersecting) { idle(() => void start()); run(); } }, { rootMargin: "150% 0px" }).observe(section);
+  // Or earlier: once the Meet story's live view is up. Its first beats are light on the GPU,
+  // whereas compiling these programs during the city beats (heavy frames queued ahead of the
+  // link) blocked the page for seconds on integrated GPUs.
+  const story = document.querySelector<HTMLElement>("[data-story]");
+  if (story) {
+    const whenLive = () => { if (story.dataset.live === "true") { mo.disconnect(); setTimeout(() => idle(() => void start()), 1500); } };
+    const mo = new MutationObserver(whenLive);
+    mo.observe(story, { attributes: true, attributeFilter: ["data-live"] });
+    whenLive();
+  }
   update();
 }

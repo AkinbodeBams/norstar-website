@@ -20,7 +20,7 @@ export const LOOK = {
 /** The page background token, for anything that must match it exactly. */
 export const PAGE_BG = new Color("#03173a");
 
-export function applyRenderer(renderer: WebGLRenderer, q: Pick<Quality, "shadows">) {
+export function applyRenderer(renderer: WebGLRenderer, q: Pick<Quality, "shadows" | "shadowSize">) {
   renderer.toneMapping = AgXToneMapping;
   renderer.toneMappingExposure = LOOK.exposure;
   renderer.outputColorSpace = SRGBColorSpace;
@@ -49,10 +49,10 @@ export function environment(renderer: WebGLRenderer, warm?: (pmrem: PMREMGenerat
   return p;
 }
 
-export interface Rig { key: DirectionalLight; rim: DirectionalLight; hemi: HemisphereLight; setShadows(q: Pick<Quality, "shadows">): void; aim(x: number, y: number, z: number, span: number): void }
+export interface Rig { key: DirectionalLight; rim: DirectionalLight; hemi: HemisphereLight; setShadows(q: Pick<Quality, "shadows" | "shadowSize">): void; aim(x: number, y: number, z: number, span: number): void }
 
 /** Lights a scene. `span` is the half-size of the key light's shadow box around its target. */
-export function createRig(scene: Scene, env: Texture, q: Pick<Quality, "shadows">, span = 15): Rig {
+export function createRig(scene: Scene, env: Texture, q: Pick<Quality, "shadows" | "shadowSize">, span = 15): Rig {
   scene.environment = env;
   scene.environmentIntensity = LOOK.env;
   const hemi = new HemisphereLight(LOOK.hemi.sky, LOOK.hemi.ground, LOOK.hemi.intensity);
@@ -66,7 +66,7 @@ export function createRig(scene: Scene, env: Texture, q: Pick<Quality, "shadows"
     key, rim, hemi,
     setShadows(q) {
       key.castShadow = q.shadows !== "baked";
-      const size = q.shadows === "soft" ? 2048 : 1024;
+      const size = q.shadowSize ?? (q.shadows === "soft" ? 2048 : 1024);
       if (key.shadow.mapSize.x !== size) { key.shadow.mapSize.set(size, size); key.shadow.map?.dispose(); key.shadow.map = null; }
       key.shadow.radius = q.shadows === "soft" ? 6 : 2.5;
       key.shadow.blurSamples = q.shadows === "soft" ? 16 : 8;

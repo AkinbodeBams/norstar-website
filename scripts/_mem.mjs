@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const tier = process.argv[2] ?? "medium";
+const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-precise-memory-info"] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = []; page.on("console", (m) => { if (m.type() === "error" || /Story:/.test(m.text())) errs.push(m.text()); }); page.on("crash", () => errs.push("CRASH"));
+await page.goto(`http://127.0.0.1:4322/?tier=${tier}&debug`, { waitUntil: "load" });
+const h0 = await page.evaluate(() => performance.memory.usedJSHeapSize / 1e6);
+await page.evaluate(() => { const t = document.querySelector(".story-track"); window.scrollTo(0, t.getBoundingClientRect().top + scrollY + 2); });
+await page.mouse.wheel(0, 10);
+await page.waitForFunction(() => document.querySelector("[data-story]")?.dataset.live === "true" || document.querySelector("[data-story]")?.dataset.tier === "static", null, { timeout: 120000 });
+const r = await page.evaluate(() => { let v = 0; const s = window.__story; return { live: document.querySelector("[data-story]").dataset.live, heap: performance.memory.usedJSHeapSize / 1e6, info: s?.renderer?.info.memory }; });
+console.log(tier, "heap before", h0.toFixed(0), "MB after", r.heap.toFixed(0), "MB", JSON.stringify(r.info), r.live, errs.slice(0, 5));
+await browser.close();

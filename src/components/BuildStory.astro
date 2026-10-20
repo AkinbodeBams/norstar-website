@@ -1,21 +1,21 @@
 ---
-// Meet BlockForge → "From one block to a street" (continuous edition, branch feat/continuous-3d).
+// Meet BlockForge → "From one block to a city" (continuous edition, branch feat/continuous-3d).
 // The story is built live in WebGL on the page's shared stage (stage/stage.ts,
 // catalogue/film-scene.ts); this section holds the pinned track, the copy and the static
 // fallback: stills of each beat, read back from the 3D canvas alone (no page text) on a
 // transparent background. No still is in the markup: build-story.ts adds them once the tier is
 // known (all of them on the static tier; on WebGL tiers one placeholder for the current beat
 // until the live view's first frame, then removed). No-JS: the copy, all lines and two stills.
-import { FILM_LINES, STORY_BEATS } from '../content/story';
+import { STORY_LINES, STORY_BEATS } from '../content/story';
 const still = (i: number, s: 'd' | 'm') => `/media/story/${s}/beat-${i}.webp`;
 const ALT = [
   'Seven Norstar BlockForge blocks and pavers hanging in the air',
   'Close up among the hanging blocks',
-  'Hollow-block walls rising course by course',
-  'Square pavers filling the compound around the house walls',
-  'A stone-dust boundary wall and interlock apron around the finished house',
-  'Aerial view of the house and the interlocking road beside it',
-  'A street of houses and a warehouse built from BlockForge blocks and pavers',
+  'Hollow-block walls of the first building rising course by course',
+  'The first building rendered and roofed, its compound paved and walled',
+  'A neighbourhood rising around the first building',
+  'A city at work: an expressway and bridge, a terminal, a hospital and a tower going up under a crane',
+  'Aerial view at dusk of a city built from BlockForge blocks and pavers',
   'A single hollow block hanging in the air',
 ];
 const noJs = [0, 6];
@@ -34,8 +34,8 @@ const beats = JSON.stringify(STORY_BEATS.map((_, i) => ({ d: still(i, 'd'), m: s
           <p class="muted">Explore our block and paving range, and speak with us about your project requirements.</p>
           <a class="link-arrow" href="#product-range">Explore Norstar BlockForge</a>
         </div>
-        <ol class="story-lines" aria-label="From one block to a street">
-          {FILM_LINES.map((l, i) => (
+        <ol class="story-lines" aria-label="From one block to a city">
+          {STORY_LINES.map((l, i) => (
             <li data-line={i} data-active="false">
               <p class="story-title">{l.title}</p>
               {l.sub && <p class="story-sub">{l.sub}</p>}

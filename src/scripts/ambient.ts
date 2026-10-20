@@ -295,7 +295,7 @@ export async function startAmbient() {
   const tick = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
-    draw(dt);
+    if (!bus.covered) draw(dt); // hidden behind a view that fills the screen: nothing to draw
     raf = requestAnimationFrame(tick);
   };
   const run = () => {

@@ -62,24 +62,47 @@ export const FILM3D = {
 } as const;
 
 // ---------- Continuous edition (branch feat/continuous-3d) ----------
-// A longer pinned track (~9.5 screens) and a camera that travels: it drifts in through the
-// hanging blocks, orbits and lowers to eye level as the walls rise, climbs to an aerial view
-// of the house and the road, then settles on one hollow block that carries into Standards.
+// A long pinned track (~12.5 screens) and a camera that travels: in through the hanging blocks,
+// down to eye level as the first building's walls rise, round it as it is rendered and roofed,
+// then back as a neighbourhood grows around it (homes, paver roads, kerbs and drains, a block
+// boundary wall), out through the gate to a city at work (an expressway and a cable-stayed
+// bridge, a transport terminal, a hospital, towers, a tower going up under a crane and a
+// Norstar truck delivering blocks), up to a high aerial at dusk, and finally onto one hollow
+// block that carries into Standards.
 export const STORY = {
   meetOut: [0.035, 0.065],
   fall: [0.1, 0.17],
   vanish: [0.18, 0.2],
-  walls: [0.19, 0.38],
-  ground: [0.38, 0.46],
-  slab: [0.46, 0.53],
-  fence: [0.53, 0.6],
-  apron: [0.58, 0.63],
-  road: [0.66, 0.79],
-  junction: [0.73, 0.81],
-  houses: [0.8, 0.88],
-  handoff: [0.86, 0.985],    // one hollow block lifts off the house and the camera settles on it
-  dissolve: [0.925, 0.99],   // everything else dissolves into the page
+  walls: [0.19, 0.3],        // the first building: hollow-block walls, course by course
+  trusses: [0.3, 0.345],     // timber roof trusses straight onto the walls (no slab)
+  plaster: [0.345, 0.375],   // render goes up the walls
+  windows: [0.365, 0.39],    // frames, glass and the door
+  roof: [0.375, 0.41],       // long-span roofing sheets drop onto the trusses
+  ground: [0.385, 0.425],    // split-face pavers fill its compound, interlock path to the door
+  fence: [0.405, 0.44],      // stone-dust compound wall, interlock kerbs and apron
+  apron: [0.42, 0.45],
+  homes: [0.43, 0.55],       // a neighbourhood rises around it (staggered from near to far)
+  roads: [0.54, 0.62],       // interlocking paver roads
+  kerbs: [0.56, 0.64],       // kerbs and U-channel drains
+  wall: [0.6, 0.66],         // the hollow-block boundary wall, gatehouse and gate
+  green: [0.62, 0.68],       // trees, street lights, cars
+  city: [0.64, 0.8],         // expressway and bridge, terminal, hospital, towers, a tower going up
+  truck: [0.66, 0.79],       // a Norstar truck brings blocks from the gate to the tower site
+  dusk: [0.77, 0.84],        // the light goes warm and low; windows and lamps come on
+  undusk: [0.89, 0.95],      // and eases back to the approved look for the hand-off
+  handoff: [0.885, 0.985],   // one hollow block lifts off the first building; the camera settles on it
+  dissolve: [0.94, 0.99],    // everything else dissolves into the page
 } as const;
-export const STORY_LINE_STARTS = [0.04, 0.19, 0.38, 0.46, 0.53, 0.63, 0.66, 0.8];
+// Captions. No strength or performance claims.
+export const STORY_LINES = [
+  { title: "It starts with a single block." },
+  { title: "Hollow blocks raise the walls." },
+  { title: "Then it becomes a building." },
+  { title: "A neighbourhood rises around it." },
+  { title: "Interlocking pavers lay the roads." },
+  { title: "Then terminals, hospitals, bridges and towers." },
+  { title: "From one block to a city.", sub: "All it takes is a block." },
+];
+export const STORY_LINE_STARTS = [0.06, 0.19, 0.345, 0.43, 0.54, 0.64, 0.82];
 // Beats for the static fallback stills (one image each, crossfaded with scroll).
-export const STORY_BEATS = [0.0, 0.1, 0.3, 0.45, 0.6, 0.79, 0.88, 1.0];
+export const STORY_BEATS = [0.0, 0.1, 0.28, 0.41, 0.51, 0.7, 0.86, 1.0];

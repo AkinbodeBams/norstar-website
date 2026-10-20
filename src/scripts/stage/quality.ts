@@ -2,7 +2,9 @@
 // the first guess from the GPU name; benchmarks are self-hosted under /gpu-benchmarks), then
 // the frame rate is watched while the stage is drawing: if it stays under ~50 fps the
 // governor drops one feature at a time, in this order:
-//   post-processing → atmosphere animation → AO → shadow quality → particle count → pixel ratio.
+//   post-processing → atmosphere animation → AO → shadow softness → shadow map size → particle count → pixel ratio.
+// It never switches shadows off: that changes every shader program, and recompiling them all
+// mid-scroll froze the page for seconds on integrated GPUs. Softer and smaller maps cost nothing to apply.
 // `?tier=high|medium|low|static` overrides the guess (captures and device testing).
 // Heavy 3D work also waits for `engaged()`: the visitor's first scroll, touch, key or pointer
 // press (the stills cover the story until the live view is ready).
@@ -18,6 +20,8 @@ export interface Quality {
   atmosphere: "animated" | "slow" | "css";
   /** "soft" (2048 map, wide filter), "basic" (1024), "baked" (contact blobs only). */
   shadows: "soft" | "basic" | "baked";
+  /** Shadow map size override (the governor halves it under load; the light's programs stay the same). */
+  shadowSize?: number;
   /** Multiplier on particle counts. */
   particles: number;
   maxDpr: number;
@@ -107,7 +111,8 @@ const LADDER: [string, (q: Quality) => boolean][] = [
   ["post", (q) => q.post && !(q.post = false)],
   ["atmosphere", (q) => q.atmosphere === "animated" ? ((q.atmosphere = "slow"), true) : q.atmosphere === "slow" ? ((q.atmosphere = "css"), true) : false],
   ["ao", (q) => q.ao && !(q.ao = false)],
-  ["shadows", (q) => q.shadows === "soft" ? ((q.shadows = "basic"), true) : q.shadows === "basic" ? ((q.shadows = "baked"), true) : false],
+  ["shadows", (q) => q.shadows === "soft" ? ((q.shadows = "basic"), true) : false],
+  ["shadow map", (q) => q.shadows !== "baked" && (q.shadowSize ?? 1024) > 512 ? ((q.shadowSize = 512), true) : false],
   ["particles", (q) => q.particles > 0.3 ? ((q.particles = Math.max(0.3, q.particles * 0.5)), true) : false],
   ["pixel ratio", (q) => q.maxDpr > 1 ? ((q.maxDpr = Math.max(1, q.maxDpr - 0.5)), true) : false],
 ];

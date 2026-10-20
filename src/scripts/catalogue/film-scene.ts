@@ -1,26 +1,29 @@
-// Meet BlockForge, continuous edition: the film's story ("From one block to a street") built
-// live from catalogue models as a view on the page's shared stage (stage/stage.ts), so it sits
-// in the same particle field and atmosphere as every other section and paints no background
-// of its own. Seven products hang in dust under the Meet copy, fall and land; hollow blocks
-// raise the walls; square pavers fill the compound; Lebanese blocks make the roof slab; a
-// stone-dust wall and interlock apron close the plot; an interlocking road, a junction, two
-// houses and a warehouse follow. The camera travels with scroll (Catmull-Rom through key
-// poses, damped): in through the hanging blocks, an orbit down to eye level as the walls rise,
-// up to an aerial view of the house and road, then onto one hollow block that lifts off the
-// house and carries into Standards while the rest dissolves into the page. Scroll position
-// fully determines the scene (reversible); time only turns hanging blocks and drifts dust.
+// Meet BlockForge, continuous edition: "From one block to an estate", built live from catalogue
+// models as a view on the page's shared stage (stage/stage.ts), so it sits in the same particle
+// field and atmosphere as every other section and paints no background of its own. Seven
+// products hang in dust under the Meet copy, fall and land; hollow blocks raise the first
+// house's walls; timber trusses and roofing sheets go on; it is rendered and glazed; square
+// pavers fill its compound and a stone-dust wall and interlock apron close it. Then a Lagos
+// estate grows around it (catalogue/estate.ts): homes, paver roads with kerbs and drains, a
+// hollow-block boundary wall and gatehouse, trees, lights and cars, seen from a high aerial at
+// dusk. The camera travels with scroll (Catmull-Rom through key poses, damped) and ends on one
+// hollow block that lifts off the house and carries into Standards while the rest dissolves
+// into the page. Scroll position fully determines the scene (reversible); time only turns
+// hanging blocks and drifts dust.
 import {
-  BoxGeometry, BufferGeometry, CanvasTexture, CustomBlending, Euler, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial,
+  BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, Euler, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, OneFactor, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, Quaternion, Scene, ShadowMaterial,
   SRGBColorSpace, SrcAlphaFactor, Vector3, ZeroFactor, type Material, type Object3D,
 } from "three";
 import { STORY } from "../../content/story";
 import { Batch, trim } from "./build-scene";
 import { buildMesh, H, IB, L, loadTextures, materialsFor, modelFor, QS, SIZES } from "./geometry";
-import { contactTexture, createFade, createRig, footprintTexture, makeFadeable } from "./look";
+import { contactTexture, createFade, createRig, footprintTexture, LOOK, makeFadeable } from "./look";
+import { buildEstate, S1 } from "./estate";
 import { blockPose, ELEV, FOV, framing, HOVER, scaleFor, tiltFor } from "./handoff";
 import type { ModelType } from "../../data/products";
 import type { Stage, StageView } from "../stage/stage";
+import { bus } from "../stage/bus";
 import type { Quality } from "../stage/quality";
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -87,15 +90,23 @@ const KEYS: Key[] = [
   [0.1, 2, 21, 0, 38, 0.05, -0.2],     // in among the blocks, close enough for texture
   [0.17, 0, 5, 1, 92, 0.34, 0.12],     // they land
   [0.2, 0, 7, -3, 118, 0.4, 0.42],     // first course; the orbit starts
-  [0.29, 0, 9, -3, 100, 0.22, 0.05],
-  [0.38, 0, 10, -3, 84, 0.06, -0.32],  // walls up: ~42° round the build, at eye level
-  [0.46, 0, 4, 0, 130, 0.42, -0.42],   // pavers fill the compound
-  [0.53, 0, 12, -2, 140, 0.68, -0.3],  // the slab, from above
-  [0.63, 2, 6, 2, 165, 0.42, -0.58],   // the finished home
-  [0.7, 16, 2, -20, 260, 0.78, -0.48],
-  [0.79, 22, 0, -36, 320, 1.0, -0.5],  // aerial: the house and its road
-  [0.86, 50, 0, -90, 340, 0.72, -0.5], // the street
-  [0.93, T.x, T.y - 10, T.z - 6, 150, 0.32, -0.16],
+  [0.25, 0, 9, -3, 100, 0.22, 0.05],
+  [0.3, 0, 10, -3, 84, 0.06, -0.32],   // walls up: ~42 degrees round the build, at eye level
+  [0.345, 0, 14, -3, 118, 0.62, -0.3], // the roof trusses, from above
+  [0.39, 0, 12, 2, 122, 0.16, -0.5],   // rendered, glazed and roofed: a home
+  [0.43, 0, 8, 6, 165, 0.36, -0.62],   // its compound paved and walled
+  [0.49, 30, 0, 50, 340, 0.55, -0.5],  // pull back: a neighbourhood rises around it
+  [0.54, 60, 0, 110, 520, 0.72, -0.36],
+  [0.59, 120, 0, S1.z0 + 18, 230, 0.26, 1.2],  // down the street as the pavers are laid
+  [0.635, 250, 0, 300, 300, 0.4, 0.3],          // boundary wall, gatehouse and gate
+  [0.68, -120, 12, 690, 280, 0.3, 0.5],         // out on the expressway: the Norstar truck passes
+  [0.715, 330, 14, 690, 420, 0.28, -0.75],      // following it east, the bridge ahead
+  [0.75, 520, 60, 560, 560, 0.36, 0.55],        // the works site: block infill under the crane
+  [0.79, 150, 60, 100, 1500, 0.55, 0.35],       // terminal, hospital, towers
+  [0.845, 150, 0, 120, 2700, 0.95, -0.25],      // high aerial at dusk
+  [0.885, 120, 0, 80, 2800, 1.05, -0.45],
+  [0.915, 20, 30, 10, 650, 0.6, -0.3],
+  [0.945, T.x, T.y - 10, T.z - 6, 150, 0.32, -0.16],
   [1.0, T.x, T.y, T.z, 0, ELEV, 0],   // distance filled in from the Standards framing
 ];
 function catmull(p0: number, p1: number, p2: number, p3: number, t: number) {
@@ -108,7 +119,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   let q: Quality = stage.quality;
   const coarse = stage.coarse;
   const scene = new Scene();
-  const camera = new PerspectiveCamera(FOV, 1, 0.5, 1600);
+  const camera = new PerspectiveCamera(FOV, 1, 0.5, 14000);
   const world = new Group(), fade = createFade(420, 1100);
   scene.add(world);
   const rig = createRig(scene, stage.env, q, 60);
@@ -131,12 +142,11 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
 
   // ---------- Materials ----------
   const fm = (t: ModelType, c?: string) => { const m = materialsFor(t, c); own(m.main); if (m.base) own(m.base); return m; };
-  const wallMats = fm("concrete"), fenceMats = fm("stone"), slabMats = fm("lebanese");
+  const wallMats = fm("concrete"), fenceMats = fm("stone"), lebaneseMats = fm("lebanese");
   const quadMats = fm("quad"), kerbMats = fm("iblock");
   const pathDark = fm("ishape", "#555a5f"), pathWarm = fm("ishape", "#b5523b");
   const roadMats = fm("ishape", "#8b8780"), roadEdge = fm("ishape", "#5b5d61");
   const beamMat = own(new MeshStandardMaterial({ color: 0xa9a7a1, roughness: 0.95, map: wallMats.main.map, bumpMap: wallMats.main.bumpMap, bumpScale: 0.8 }));
-  const doorMat = own(new MeshStandardMaterial({ color: 0x4a4f57, roughness: 0.55, metalness: 0.35 }));
 
   // ---------- Seven catalogue products hang in the air (the film's first frame) ----------
   const hanging: { type: ModelType; size?: 9 | 6; at: [number, number, number]; rot: [number, number, number]; land: [number, number, number] }[] = [
@@ -176,7 +186,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   }
   const n = (k: number) => Math.round(k * Math.max(0.35, q.particles) * (coarse ? 0.55 : 1));
   const burst = cloud(n(520), [-34, 34, 10, 40, -14, 14], 0.42, 0xe8d8b4, 0.85);
-  const haze = cloud(n(800), [-140, 240, 0, 70, -280, 90], 0.75, 0xf4cd75, 0.5);
+  const haze = cloud(n(900), [-300, 380, 0, 80, -80, 420], 0.8, 0xf4cd75, 0.5);
 
   // ---------- The house ----------
   const HC = -4, HXn = 12, HZn = 8, COURSES = 11, HX = HXn * L, HZ = HZn * L, FRONT = HC + HZ / 2;
@@ -203,29 +213,18 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   const pathA = new Batch(ishape.geos, [pathDark.main], false), pathB = new Batch(ishape.geos, [pathWarm.main], false);
   for (let r = 0; r * 1.55 + FRONT + 1 < 6.5 * pitch + QS.S / 2; r++) {
     const z = FRONT + 1 + r * 1.55;
-    for (const x of [-2.45, 0, 2.45]) (x === 0 ? pathB : pathA).add(new Vector3(x, 0.3, z), new Quaternion(), ONE(), [STORY.ground[0] + 0.03, STORY.ground[1]], r / 12, 3, false, 0.3);
+    for (const x of [-2.45, 0, 2.45]) (x === 0 ? pathB : pathA).add(new Vector3(x, 0.3, z), new Quaternion(), ONE(), [STORY.ground[0] + 0.012, STORY.ground[1]], r / 12, 3, false, 0.3);
   }
 
-  // Roof slab: Lebanese blocks between concrete ribs, a ring beam on the walls.
-  const slab = new Batch(modelFor("lebanese", 9, true).geos, [slabMats.main], true);
-  const topY = COURSES * H, rows = 11, inner = HZ - 2 * BW, rowPitch = inner / rows;
-  for (let r = 0; r < rows; r++) for (let i = 0; i < 11; i++) {
-    slab.add(new Vector3(-HX / 2 + BW + L * (i + 0.5), topY + H / 2, HC - HZ / 2 + BW + rowPitch * (r + 0.5)), new Quaternion(), ONE(), [STORY.slab[0], STORY.slab[1] - 0.02], (r + i / 11) / rows, 6, false, 0.12);
-  }
-  const beams = new Batch([new BoxGeometry(1, 1, 1)], [beamMat], true);
-  const beam = (x: number, y: number, z: number, sx: number, sy: number, sz: number, win: Win, o2: number, drop = 3) =>
-    beams.add(new Vector3(x, y + sy / 2, z), new Quaternion(), new Vector3(sx, sy, sz), win, o2, drop, true, 0.5);
-  const ringWin: Win = [STORY.slab[1] - 0.035, STORY.slab[1]];
-  beam(0, topY, FRONT - BW / 2, HX, H, BW, ringWin, 0); beam(0, topY, HC - HZ / 2 + BW / 2, HX, H, BW, ringWin, 0.2);
-  beam(-HX / 2 + BW / 2, topY, HC, BW, H, HZ - 2 * BW, ringWin, 0.4); beam(HX / 2 - BW / 2, topY, HC, BW, H, HZ - 2 * BW, ringWin, 0.6);
-  for (let r = 1; r < rows; r++) beam(0, topY, HC - HZ / 2 + BW + rowPitch * r, HX - 2 * BW, H * 0.96, rowPitch - BW, ringWin, 0.7 + (r / rows) * 0.3);
+  // No slab: timber trusses and roofing sheets go straight onto the walls (catalogue/estate.ts).
+  const topY = COURSES * H;
 
   // Boundary: a stone-dust wall with a gate, interlock kerbs along the path, an interlock apron outside.
   const fence = new Batch(modelFor("stone", 9, true).geos, [fenceMats.main], true);
   const FXn = 20, FZn = 16, FX = (FXn * L) / 2, FZ = (FZn * L) / 2;
   walls(fence, { cx: 0, cz: 0, nx: FXn, nz: FZn, courses: 3, win: STORY.fence, front: [{ span: [-4.6, 4.6], c: [0, 3] }] });
   const kerb = new Batch(modelFor("iblock").geos, [kerbMats.main, kerbMats.main], true);
-  for (const x of [-4.95, 4.95]) for (let k = 0; k < 4; k++) kerb.add(new Vector3(x, IB.H / 2, FRONT + 2.6 + k * 3.8), rotY(Math.PI / 2), ONE(), [STORY.fence[1] - 0.04, STORY.fence[1]], k / 4 + (x > 0 ? 0.1 : 0), 4, false, 0.4);
+  for (const x of [-4.95, 4.95]) for (let k = 0; k < 4; k++) kerb.add(new Vector3(x, IB.H / 2, FRONT + 2.6 + k * 3.8), rotY(Math.PI / 2), ONE(), [STORY.fence[1] - 0.015, STORY.fence[1]], k / 4 + (x > 0 ? 0.1 : 0), 4, false, 0.4);
 
   const road = new Batch(ishape.geos, [roadMats.main], false), edge = new Batch(ishape.geos, [roadEdge.main], false);
   const AP = 3, APW = AP * 1.55; // apron: three rows of interlocking pavers around the wall
@@ -239,54 +238,23 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     (r === AP - 1 ? edge : road).add(new Vector3(x, 0.3, z), rotY(Math.PI / 2), ONE(), STORY.apron, apronOrder(x, z), 2.5, false, 0.25);
   }
 
-  // ---------- The street: an interlocking road from the plot, a junction, two houses and a warehouse ----------
-  const RX = FX + APW + 6.4, ROAD_W = 5, R0 = FZ + APW, R1 = -196, JZ = -128;
-  const roadLen = R0 - R1;
-  for (let z = R0 - 0.775; z > R1; z -= 1.55) for (let c = 0; c < ROAD_W; c++) {
-    const x = RX + (c - (ROAD_W - 1) / 2) * 2.45;
-    (c === 0 || c === ROAD_W - 1 ? edge : road).add(new Vector3(x, 0.3, z), new Quaternion(), ONE(), STORY.road, (R0 - z) / roadLen, 2.5, false, 0.08);
-  }
-  const J1 = RX + 160, half = (ROAD_W * 2.45) / 2;
-  for (let x = RX + half + 0.775; x < J1; x += 1.55) for (let c = 0; c < ROAD_W; c++) {
-    const z = JZ + (c - (ROAD_W - 1) / 2) * 2.45;
-    (c === 0 || c === ROAD_W - 1 ? edge : road).add(new Vector3(x, 0.3, z), rotY(Math.PI / 2), ONE(), STORY.junction, (x - RX) / (J1 - RX), 2.5, false, 0.08);
-  }
-
-  const [h0, h1] = STORY.houses, hs = (h1 - h0) / 10;
-  const streetWalls = new Batch(modelFor("concrete", 9, true).geos, [wallMats.main], true);
-  const streetFence = new Batch(modelFor("stone", 9, true).geos, [fenceMats.main], true);
-  const doors = new Batch([new BoxGeometry(1, 1, 1)], [doorMat], false);
+  // ---------- The estate around it ----------
   const footprints: { m: Mesh; win: Win }[] = [];
-  const smallHouse = (cx: number, cz: number, start: number) => {
-    const nx = 8, nz = 6, courses = 8, win: Win = [start, start + hs * 6];
-    const { HX: hx, HZ: hz } = walls(streetWalls, {
-      cx, cz, nx, nz, courses, win, drop: 4, dur: 0.08,
-      front: [{ span: [cx - 2, cx + 2], c: [0, 5] }, { span: [cx - 13, cx - 7], c: [3, 5] }, { span: [cx + 7, cx + 13], c: [3, 5] }],
-      left: [{ span: [cz - 3, cz + 3], c: [3, 5] }], right: [{ span: [cz - 3, cz + 3], c: [3, 5] }],
-    });
-    beam(cx, courses * H, cz, hx + 0.6, H, hz + 0.6, [start + hs * 6, start + hs * 7.5], 0, 4);
-    walls(streetFence, { cx, cz: cz + 3, nx: 12, nz: 10, courses: 2, win: [start + hs * 2, start + hs * 7], drop: 3, dur: 0.1, front: [{ span: [cx - 3.5, cx + 3.5], c: [0, 2] }] });
-    const f = decal(footprintTexture(), 0); f.position.set(cx, 0.04, cz); f.scale.set(hx * 1.4, hz * 1.5, 1);
-    footprints.push({ m: f, win });
-  };
-  smallHouse(RX - 42, -82, h0);
-  smallHouse(RX + 46, -78, h0 + hs * 0.8);
-  // Warehouse beyond the junction, its roller door facing the road.
-  {
-    const cx = RX + 56, cz = -180, nx = 12, nz = 9, courses = 10, start = h0 + hs * 1.6, win: Win = [start, start + hs * 6.5];
-    const { HX: wx, HZ: wz } = walls(streetWalls, {
-      cx, cz, nx, nz, courses, win, drop: 4, dur: 0.06,
-      front: [{ span: [cx - 7.8, cx + 7.8], c: [0, 7] }], left: [{ span: [cz - 6, cz + 6], c: [6, 7] }], right: [{ span: [cz - 6, cz + 6], c: [6, 7] }],
-    });
-    beam(cx, courses * H, cz, wx + 0.6, H, wz + 0.6, [start + hs * 6.5, start + hs * 8], 0, 4);
-    doors.add(new Vector3(cx, 4 * H, cz + wz / 2 - BW / 2), new Quaternion(), new Vector3(15.6, 8 * H, BW * 0.5), [start + hs * 6.6, start + hs * 8.2], 0, 0, true, 1);
-    walls(streetFence, { cx: cx - 10, cz: cz + 4, nx: 6, nz: 13, courses: 2, win: [start + hs * 3, start + hs * 8], drop: 3, dur: 0.1, front: [{ span: [cx - 22, cx + 2], c: [0, 2] }] });
-    const f = decal(footprintTexture(), 0); f.position.set(cx, 0.04, cz); f.scale.set(wx * 1.35, wz * 1.45, 1);
-    footprints.push({ m: f, win });
-  }
+  const tBuild = performance.now();
+  const estate = buildEstate({
+    world, q, coarse, own,
+    walls,
+    mats: { wall: wallMats, lebanese: lebaneseMats, kerb: kerbMats, road: roadMats, roadDark: roadEdge, beam: beamMat },
+    first: { cz: HC, HX, HZ, top: topY, front: FRONT },
+    footprint(x, z, sx, sz, win) {
+      if (!baked()) return;
+      const f = decal(footprintTexture(), 0); f.position.set(x, 0.04, z); f.scale.set(sx, sz, 1);
+      footprints.push({ m: f, win });
+    },
+  });
 
-  const batches = [houseWalls, ground, pathA, pathB, slab, beams, fence, kerb, road, edge, streetWalls, streetFence, doors];
-  batches.forEach((b) => b.mount(world, b === doors ? 0 : 0.07));
+  const batches = [houseWalls, ground, pathA, pathB, fence, kerb, road, edge];
+  batches.forEach((b) => b.mount(world, 0.07));
 
   // ---------- The hand-off block: lifts off the roof and becomes Standards' first block ----------
   const handModel = modelFor("concrete", 9);
@@ -309,9 +277,81 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   handContact.position.set(T.x, handFloor.position.y + 0.01, T.z);
   handContact.scale.setScalar(9 * 0.55);
   scene.add(handContact);
-  const roofStart = new Vector3(4, topY + H * 1.5, HC + 2);
+  const roofStart = new Vector3(4, estate.ridge + 2.5, HC + 2);
+
+  if (/[?&]debug(&|$)/.test(location.search)) console.info(`Story: estate and city built in ${Math.round(performance.now() - tBuild)} ms`);
+  // Far shots below the high tier: the key light's shadow box covers only a patch around the
+  // target, yet every caster would still go through the shadow pass. Switch casting off there.
+  const casters: Object3D[] = [];
+  world.traverse((ob) => { if ((ob as Mesh).isMesh && ob.castShadow) casters.push(ob); });
+  let castersOn = true;
+  const shadowsFor = (dist: number) => {
+    const on = q.tier === "high" || dist < 600;
+    if (on !== castersOn) { castersOn = on; casters.forEach((ob) => (ob.castShadow = on)); }
+  };
+
+  // Does the view fill the screen? Rays through the four corners must all land on opaque ground
+  // or lagoon (inside the feathered radius and the land/water extent), with nothing dissolving.
+  const ray = new Vector3();
+  function coversScreen() {
+    if (fade.fade.value < 0.999 || !world.visible) return false;
+    const R = estate.opaqueRadius();
+    camera.updateMatrixWorld();
+    for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      ray.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+      if (ray.y > -0.02) return false;
+      const t = -camera.position.y / ray.y, px = camera.position.x + ray.x * t, pz = camera.position.z + ray.z * t;
+      if (Math.hypot(px, pz) > R || px < -1550 || px > 1750 || pz < -1150 || pz > 2650) return false;
+    }
+    return true;
+  }
+
+  // ---------- Product labels: catalogue names pinned to what they built (live view only) ----------
+  const A = estate.anchors;
+  const TAGS: { text: string; at: Vector3; win: Win }[] = [
+    { text: "Concrete hollow blocks · 9 inch", at: new Vector3(14, 13, FRONT), win: [0.205, 0.3] },
+    { text: "Stone-dust hollow blocks", at: new Vector3(-28, 4, FZ), win: [0.41, 0.455] },
+    { text: "Square pavers", at: new Vector3(24, 0.8, 18), win: [0.41, 0.455] },
+    { text: "I-shape pavers", at: new Vector3(-20, 0.8, S1.z0 + 20), win: [0.565, 0.62] },
+    { text: "Interlock blocks · kerbs", at: new Vector3(30, 1.4, S1.z0 - 0.6), win: [0.575, 0.62] },
+    { text: "Concrete hollow blocks", at: new Vector3(200, 14, 339.6), win: [0.615, 0.66] },
+    { text: "I-shape paver walkways", at: A.walkway, win: [0.67, 0.71] },
+    { text: "Hollow blocks on delivery", at: estate.truck, win: [0.665, 0.76] },
+    { text: "Lebanese hollow blocks · walls", at: A.infill, win: [0.735, 0.785] },
+    { text: "I-shape pavers · forecourt", at: A.forecourt, win: [0.78, 0.815] },
+    { text: "I-shape pavers · car park", at: A.carPark, win: [0.78, 0.815] },
+  ];
+  const capture = document.documentElement.hasAttribute("data-capture");
+  const tagLayer = capture ? null : document.createElement("div");
+  const tagEls: HTMLElement[] = [];
+  if (tagLayer) {
+    tagLayer.className = "story-tags";
+    tagLayer.setAttribute("aria-hidden", "true");
+    for (const t of TAGS) { const el = document.createElement("div"); el.className = "story-tag"; el.innerHTML = `<i></i><span></span>`; el.querySelector("span")!.textContent = t.text; tagLayer.append(el); tagEls.push(el); }
+    o.section.querySelector(".story-stage")?.prepend(tagLayer);
+  }
+  const proj = new Vector3();
+  function placeTags(p: number) {
+    if (!tagLayer) return;
+    camera.updateMatrixWorld();
+    let count = 0;
+    TAGS.forEach((t, i) => {
+      const el = tagEls[i], k = span(p, t.win), a = smooth(k / 0.2) * (1 - smooth((k - 0.8) / 0.2));
+      let show = a > 0.01 && reveal > 0.5 && (aspect >= 1 || count === 0); // phones: one label at a time
+      if (show) {
+        proj.copy(t.at).project(camera);
+        const x = (proj.x * 0.5 + 0.5) * w, y = (0.5 - proj.y * 0.5) * h;
+        show = proj.z < 1 && x > 24 && x < w - 24 && y > 60 && y < h * (aspect < 1 ? 0.55 : 0.8);
+        if (show) { el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`; count++; }
+      }
+      el.style.opacity = show ? String(a) : "0";
+    });
+  }
 
   // ---------- Camera ----------
+  const KEY0 = new Color(LOOK.key.color), KEY_DUSK = new Color(0xffa45c), RIM0 = new Color(LOOK.rim.color), RIM_DUSK = new Color(0x7d96ff);
+  const SKY0 = new Color(LOOK.hemi.sky), SKY_DUSK = new Color(0x7c86b8);
+  const dusk = (p: number) => smooth(span(p, STORY.dusk)) * (1 - smooth(span(p, STORY.undusk)));
   let w = 1, h = 1, aspect = 1;
   const target = new Vector3(), camPos = new Vector3(), lookAt = new Vector3(), tmpPos = new Vector3();
   let camReady = false;
@@ -350,11 +390,29 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     if (aspect > 1.1) ox = -w * (0.13 + 0.07 * meetShift); else oy = h * (0.12 - 0.3 * meetShift);
     ox += (f.offset[0] - ox) * endBlend; oy += (f.offset[1] - oy) * endBlend;
     camera.setViewOffset(w, h, ox, oy - slide, w, h);
+    shadowsFor(dist);
+    bus.covered = coversScreen();
     // Key light's shadow box follows what the camera looks at.
-    const sp = p > 0.99 ? 9 : Math.min(240, Math.max(9, dist * 0.55)); // Standards uses 9
+    const sp = p > 0.99 ? 9 : Math.min(260, Math.max(9, dist * 0.55)); // Standards uses 9
     rig.aim(target.x, Math.min(target.y, p > 0.9 ? target.y : 0), target.z, sp);
+    // Dusk (story only): a warm, low key with longer shadows, a cooler sky; eases back to the
+    // approved look for the hand-off, so the block matches Standards exactly.
+    const d = dusk(p);
+    if (d > 0) {
+      const [kx, ky, kz] = LOOK.key.dir, dd = sp * 3;
+      tmpPos.set(kx + (0.86 - kx) * d, ky + (0.24 - ky) * d, kz + (0.42 - kz) * d).normalize().multiplyScalar(dd * Math.hypot(kx, ky, kz));
+      rig.key.position.copy(rig.key.target.position).add(tmpPos);
+    }
+    rig.key.color.copy(KEY0).lerp(KEY_DUSK, d);
+    rig.key.intensity = LOOK.key.intensity * (1 - 0.3 * d);
+    rig.rim.color.copy(RIM0).lerp(RIM_DUSK, d);
+    rig.rim.intensity = LOOK.rim.intensity * (1 - 0.25 * d);
+    rig.hemi.color.copy(SKY0).lerp(SKY_DUSK, d);
+    rig.hemi.intensity = LOOK.hemi.intensity * (1 + 0.3 * d);
+    scene.environmentIntensity = LOOK.env * (1 - 0.4 * d);
+    estate.dusk(d, fade.fade.value);
     // Distance fade follows the camera so the far street always meets the page.
-    fade.range.value.set(Math.max(260, dist * 1.25), Math.max(620, dist * 3.1));
+    fade.range.value.set(Math.max(560, dist * 1.6), Math.max(1150, dist * 3.4));
   }
 
   // ---------- Hanging blocks: turn in the air, fall, bounce, then give way to the walls ----------
@@ -406,6 +464,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     hSpin.rotation.y = pose.turn + tumble * 1.3;
     const end = smooth((p - 0.95) / 0.05);
     (handFloor.material as ShadowMaterial).opacity = 0.26 * end;
+    handFloor.visible = end > 0.004;
     (handContact.material as MeshBasicMaterial).opacity = (baked() ? 0.55 : 0.32) * end * (1 - Math.abs(pose.y - HOVER) / 4.5);
     handMesh.traverse((m) => { if ((m as Mesh).isMesh) (m as Mesh).castShadow = end > 0.01 || !baked(); });
   }
@@ -415,16 +474,23 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   function render(p: number, time: number, dt: number) {
     placeBlocks(p, time);
     batches.forEach((b) => b.update(Math.max(0, p)));
+    estate.update(Math.max(0, p));
+    // Once rendered and roofed, the first house's block walls are hidden: skip drawing them.
+    const covered = p > STORY.roof[1] + 0.005;
+    for (const b of [houseWalls]) b.meshes.forEach((m) => (m.visible = !covered && m.count > 0));
     placeHandoff(p, time);
     // The street dissolves into the page as the camera settles on the one block.
     fade.fade.value = 1 - smooth(span(p, STORY.dissolve));
     world.visible = haze.visible = fade.fade.value > 0.002;
-    (floor.material as ShadowMaterial).opacity = 0.3 * fade.fade.value * smooth((p - STORY.fall[0]) / 0.06);
+    // The open shadow floor gives way to the estate's own ground (no dusk shadows on the page).
+    (floor.material as ShadowMaterial).opacity = 0.3 * fade.fade.value * smooth((p - STORY.fall[0]) / 0.06) * (1 - smooth(span(p, [STORY.ground[0], STORY.homes[0]])));
+    floor.visible = (floor.material as ShadowMaterial).opacity > 0.001; // full-screen: not drawn when empty
     (haze.material as PointsMaterial).opacity = 0.5 * fade.fade.value;
     const wk = span(p, STORY.walls);
     (houseShadow.material as MeshBasicMaterial).opacity = (baked() ? 0.5 : 0.28) * smooth(wk * 2) * fade.fade.value;
     footprints.forEach(({ m, win }) => ((m.material as MeshBasicMaterial).opacity = (baked() ? 0.5 : 0.28) * smooth(span(p, win) * 2) * fade.fade.value));
     placeCamera(p, dt);
+    placeTags(p);
   }
 
   const view: StageView = {
@@ -435,7 +501,9 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
       // Done once the track has scrolled past and the eased progress has caught up; Standards
       // (presence 2) then takes the screen with its first block where this view left it.
       stage.flags.storyDone = (r.bottom < innerHeight - 0.5 && cur >= 0.999) || r.bottom <= 0;
-      return near && r.bottom > 0 ? 1 : 0;
+      const on = near && r.bottom > 0;
+      if (!on) bus.covered = false; // off screen: the layers behind are visible again
+      return on ? 1 : 0;
     },
     frame(dt, time) {
       const r = o.track.getBoundingClientRect();
@@ -479,6 +547,17 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     for (const t of [mat?.map, mat?.bumpMap, mat?.roughnessMap]) if (t) stage.renderer.initTexture(t);
   });
   await stage.compile(scene, camera);
+  // Upload every buffer too: one draw to the canvas through an empty scissor (the same shader
+  // variants as live frames, nothing written). The city's large buffers would otherwise upload
+  // on their first frame on screen, mid-scroll. (Drawing into a render target instead would
+  // need other shader variants and compiled them all at once: a multi-second freeze.)
+  await new Promise((r) => requestAnimationFrame(r));
+  {
+    const r = stage.renderer, prev = r.getRenderTarget();
+    r.setRenderTarget(null); r.setScissor(0, 0, 0, 0); r.setScissorTest(true);
+    r.render(scene, camera);
+    r.setScissorTest(false); r.setRenderTarget(prev); r.shadowMap.needsUpdate = true;
+  }
   hidden.forEach((ob) => (ob.visible = false));
   counts.forEach(([im, c]) => (im.count = c));
   raw = cur = clamp01(o.progress ?? 0);
@@ -486,19 +565,31 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   render(cur, 0, 0);
   lastP = cur;
   stage.add(view);
+  /** Dev aid: one full render at progress p (time, draw calls, triangles). */
+  function profile(p: number) { const t = performance.now(); render(p, time0, 0); stage.renderer.render(scene, camera); stage.renderer.getContext().finish(); return { ms: performance.now() - t, calls: stage.renderer.info.render.calls, tris: stage.renderer.info.render.triangles }; }
   // Checks only (?debug, capture mode): the view's progress, and the scene alone read back.
   if (/[?&]debug(&|$)/.test(location.search) || document.documentElement.hasAttribute("data-capture")) {
     (window as unknown as { __story: unknown }).__story = {
       state: () => ({ raw, cur, reveal, shown }),
+      renderer: stage.renderer,
       snapshot: () => stage.snapshot(),
       /** Still capture: the scene alone at progress p, fully revealed, camera settled. */
       still(p: number) { raw = cur = clamp01(p); camReady = false; reveal = 1; lastP = -2; render(cur, time0, 0); return stage.snapshot(); },
+      profile,
+      /** Triangles per drawn object at progress p (largest first). */
+      breakdown(p: number) {
+        render(p, time0, 0);
+        const rows: [string, number][] = [];
+        scene.traverse((ob: Object3D) => {
+          const m = ob as Mesh;
+          if (!m.isMesh || !m.visible || !m.geometry) return;
+          for (let a = ob.parent; a; a = a.parent) if (!a.visible) return;
+          const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3, c = (m as unknown as InstancedMesh).isInstancedMesh ? (m as unknown as InstancedMesh).count : 1;
+          rows.push([`${ob.type}:${g.attributes.position.count}v:${(m.material as Material).type}:${m.castShadow ? "cast" : ""}`, Math.round(n * c)]);
+        });
+        return rows.sort((x, y) => y[1] - x[1]).slice(0, 18);
+      },
     };
   }
-  return {
-    view,
-    setProgress(p: number) { raw = clamp01(p); },
-    progress: () => Math.max(0, cur),
-    profile(p: number) { const t = performance.now(); render(p, time0, 0); stage.renderer.render(scene, camera); stage.renderer.getContext().finish(); return { ms: performance.now() - t, calls: stage.renderer.info.render.calls, tris: stage.renderer.info.render.triangles }; },
-  };
+  return { view, setProgress(p: number) { raw = clamp01(p); }, progress: () => Math.max(0, cur), profile };
 }

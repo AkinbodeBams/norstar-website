@@ -1,7 +1,7 @@
 // Range studio: its own small renderer (interactive, boxed), with the page's shared look
 // (catalogue/look.ts) and a shadow floor. Also exports the shader warm-up helpers the stage uses.
 import {
-  BackSide, BoxGeometry, DirectionalLight, DoubleSide, FrontSide, Mesh, MeshBasicMaterial,
+  BackSide, BoxGeometry, DirectionalLight, DoubleSide, FrontSide, InstancedMesh, Mesh, MeshBasicMaterial,
   MeshDepthMaterial, NoToneMapping, OrthographicCamera, PerspectiveCamera,
   PMREMGenerator, PlaneGeometry, Scene, ShadowMaterial, WebGLRenderer, WebGLRenderTarget, type Camera, type Material,
   type MeshStandardMaterial,
@@ -69,10 +69,14 @@ export async function compileWithShadows(renderer: WebGLRenderer, scene: Scene, 
     if (!mesh.isMesh || !mesh.castShadow || Array.isArray(mesh.material)) return;
     const m = mesh.material as MeshStandardMaterial;
     const side = m.shadowSide ?? SHADOW_SIDE[m.side];
-    const key = `${mesh.geometry.uuid}:${!!m.map}:${side}:${m.alphaTest > 0}`;
+    // The program the shadow pass will really use: the mesh's own depth material if it has one,
+    // and the instanced variant for instanced meshes.
+    const inst = (mesh as InstancedMesh).isInstancedMesh, custom = mesh.customDepthMaterial;
+    const key = `${mesh.geometry.uuid}:${!!m.map}:${side}:${m.alphaTest > 0}:${inst}:${custom?.uuid ?? ""}`;
     if (seen.has(key)) return;
     seen.add(key);
-    casters.add(new Mesh(mesh.geometry, new MeshDepthMaterial({ map: m.map, alphaMap: m.alphaMap, alphaTest: m.alphaTest, side })));
+    const mat = custom ?? new MeshDepthMaterial({ map: m.map, alphaMap: m.alphaMap, alphaTest: m.alphaTest, side });
+    casters.add(inst ? new InstancedMesh(mesh.geometry, mat, 1) : new Mesh(mesh.geometry, mat));
   });
   const ready = [renderer.compileAsync(scene, camera)];
   if (renderer.shadowMap.enabled && casters.children.length) {
