@@ -17,7 +17,7 @@ import {
 import { STORY } from "../../content/story";
 import { Batch } from "./build-scene";
 import { H, L, SIZES, modelFor, type ProductMaterials } from "./geometry";
-import { AV, Builder, canvas, growPatch, RW, spreadPatch, tex, WALL, type Grow, type Win } from "./estate";
+import { AV, Builder, canvas, growPatch, pause, RW, spreadPatch, tex, WALL, type Grow, type Win } from "./estate";
 import type { Quality } from "../stage/quality";
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -117,7 +117,7 @@ function asphalt() {
   return tex(c, true);
 }
 
-export function buildCity(k: CityKit) {
+export async function buildCity(k: CityKit) {
   const { EXP, CW, MED, EXP_S, SHORE, SITE, CRANE, BRIDGE_X, GATE_X, TERMINAL, HOSPITAL, ROUTE } = plan();
   const { q, own, world, uP, rnd, tierScale, b } = k;
   const { ground } = b;
@@ -137,6 +137,7 @@ export function buildCity(k: CityKit) {
   water.box(100, -2.2, SHORE + 900, 3600, 0.4, 1800);
   const waterMat = spreadPatch(own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.05 })), k.uR);
 
+  await pause();
   // ---------- Expressway: two asphalt carriageways, a median, I-shape paver walkways ----------
   const asp = new Builder(1, true);
   const aspMat = own(new MeshStandardMaterial({ map: asphalt(), roughness: 0.82 }));
@@ -177,6 +178,7 @@ export function buildCity(k: CityKit) {
   for (let x = EXP.x0 + 60; x < EXP.x1; x += 120 / tierScale) if (x < gap[0] - 10 || x > gap[1] + 10) k.batches.palms.add(new Vector3(x, 1.8, EXP.n0 + CW + MED / 2), rotY(rnd() * 6), new Vector3(1, 0.8 + rnd() * 0.3, 1), at(0.2, 0.45), rnd(), 0, true, 0.3);
   for (let x = EXP.x0 + 40; x < EXP.x1; x += tiers(90, 130, 180)) { k.lamp(x, EXP.n0 - 4.5, -Math.PI / 2, (x - EXP.x0) / 3000, at(0.15, 0.4)); }
 
+  await pause();
   // ---------- Cable-stayed bridge over the lagoon ----------
   {
     const deckY = 26, half = 30, rampEnd = SHORE + 120, far = SHORE + 1900, W0: Win = at(0.05, 0.4);
@@ -211,6 +213,7 @@ export function buildCity(k: CityKit) {
     for (let z = rampEnd + 40; z < far; z += tiers(120, 170, 240)) for (const sx of [-1, 1]) k.lamp(BRIDGE_X + sx * (half - 2), z, sx > 0 ? Math.PI : 0, (z - SHORE) / 2000, at(0.3, 0.5), deckY);
   }
 
+  await pause();
   // ---------- Transport terminal: a vaulted hall, bus canopies, a paved forecourt ----------
   {
     const { x, z } = TERMINAL, Wt: Win = at(0.1, 0.55), len = 320;
@@ -244,6 +247,7 @@ export function buildCity(k: CityKit) {
     }
   }
 
+  await pause();
   // ---------- Hospital: ward block and wing, window bands, an H sign, a paved car park ----------
   {
     const { x, z } = HOSPITAL, Wh: Win = at(0.2, 0.7), floors = 4, fh = 30, w = 260, d = 70;
@@ -279,6 +283,7 @@ export function buildCity(k: CityKit) {
     }
   }
 
+  await pause();
   // ---------- Towers to the north: curtain walls on podiums ----------
   const curtainTex = curtain();
   const glass = new Builder(240);
@@ -298,6 +303,7 @@ export function buildCity(k: CityKit) {
   });
   strip(roads, "x", -800, 900, -230, -200, at(0.15, 0.4), 2.45 * 8, RW);
 
+  await pause();
   // ---------- Mid-rise blocks and link roads fill the city between the landmarks ----------
   const MID: [number, number, number, number, number][] = [
     [-560, -60, 90, 70, 6], [850, -100, 90, 90, 9], [-380, 60, 60, 90, 5], [850, 150, 80, 120, 6], [-900, 380, 90, 80, 7],
@@ -318,6 +324,7 @@ export function buildCity(k: CityKit) {
   });
   for (const [x0, x1] of [[-345, -321], [334, 358]] as const) strip(asp, "z", -215, EXP.n0, x0, x1, at(0.1, 0.35), 40, 24);
 
+  await pause();
   // ---------- Works site: a tower's concrete frame, Lebanese hollow-block infill walls, a tower crane ----------
   const infill = new Batch([new BoxGeometry(1, 1, 1)], [k.wallBlockMat], true);
   {
@@ -380,6 +387,7 @@ export function buildCity(k: CityKit) {
       infill.add(new Vector3(hookX + (i - 1) * L, hookY + lvl * H + H / 2, cz + (j - 0.5) * BW), new Quaternion(), new Vector3(L * 0.985, H * 0.975, BW), at(0.3, 0.36), lvl / 3, 30, false, 0.6);
   }
 
+  await pause();
   // ---------- The Norstar truck ----------
   const truck = new Group();
   const navyPaint = own(new MeshStandardMaterial({ color: 0x12264d, roughness: 0.55, metalness: 0.1 }));
@@ -434,6 +442,7 @@ export function buildCity(k: CityKit) {
   };
   const truckPos = new Vector3();
 
+  await pause();
   // ---------- Mount ----------
   // Cast shadows on the high tier only (the whole city would otherwise go through every shadow pass).
   const cast = q.tier === "high", M = k.mats;

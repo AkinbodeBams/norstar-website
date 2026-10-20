@@ -6,7 +6,7 @@
 // The same composition exists as a static CSS gradient (.atmosphere in global.css), which is
 // what shows first, on the low/static tiers, without WebGPU, or if Shaders fails.
 // Medium tier: the shader renders only while scroll moves the light, then holds the frame.
-import { engaged, getQuality, onQualityChange, type Quality } from "./quality";
+import { engaged, getQuality, onQualityChange, quiet, type Quality } from "./quality";
 import { bus } from "./bus";
 
 // Colours and the light's path. Keep in step with the CSS fallback in global.css.
@@ -28,7 +28,10 @@ export async function startAtmosphere() {
   // is engaging with the page (first scroll, pointer move or key), never during first load. The
   // CSS twin underneath already shows the same composition, so nothing changes visibly at load.
   await engaged();
+  await quiet(400, 15000); // its runtime is large to parse and its setup is heavy: not mid-scroll (the CSS twin covers)
+  performance.mark("atmosphere:import");
   const { createShader, getWebGPUSupport } = await import("shaders/js");
+  performance.mark("atmosphere:imported");
   if (!(await getWebGPUSupport()).supported) return; // no adapter: the CSS gradient stays
 
   const canvas = document.createElement("canvas");
@@ -39,6 +42,7 @@ export async function startAtmosphere() {
   const at = (t: number) => ({ x: ATMOSPHERE.from.x + (ATMOSPHERE.to.x - ATMOSPHERE.from.x) * t, y: ATMOSPHERE.from.y + (ATMOSPHERE.to.y - ATMOSPHERE.from.y) * t });
   const animated = () => q.atmosphere === "animated";
   let failed = false;
+  await quiet(400, 15000);
   const shader = await createShader(canvas, {
     components: [{
       type: "FilmGrain", id: "grain", props: { strength: 0.035, bias: 1.2, animated: false },
@@ -53,6 +57,7 @@ export async function startAtmosphere() {
     colorSpace: "srgb",
     onError: (reason) => { failed = true; console.warn("Atmosphere: CSS gradient only.", reason); canvas.remove(); },
   });
+  performance.mark("atmosphere:created");
   if (failed || shader.getFailureReason()) return;
   document.addEventListener("visibilitychange", () => { if (document.hidden) shader.pause(); else if (animated()) shader.resume(); });
   requestAnimationFrame(() => canvas.classList.add("is-in"));

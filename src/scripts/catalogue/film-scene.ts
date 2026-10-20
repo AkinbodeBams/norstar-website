@@ -19,11 +19,12 @@ import { STORY } from "../../content/story";
 import { Batch, trim } from "./build-scene";
 import { buildMesh, H, IB, L, loadTextures, materialsFor, modelFor, QS, SIZES } from "./geometry";
 import { contactTexture, createFade, createRig, footprintTexture, LOOK, makeFadeable } from "./look";
-import { buildEstate, S1 } from "./estate";
+import { buildEstate, pause, S1 } from "./estate";
 import { blockPose, ELEV, FOV, framing, HOVER, scaleFor, tiltFor } from "./handoff";
 import type { ModelType } from "../../data/products";
 import type { Stage, StageView } from "../stage/stage";
 import { bus } from "../stage/bus";
+import { quiet } from "../stage/quality";
 import type { Quality } from "../stage/quality";
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -115,7 +116,10 @@ function catmull(p0: number, p1: number, p2: number, p3: number, t: number) {
 }
 
 export async function createStoryView(stage: Stage, o: { section: HTMLElement; track: HTMLElement; heroMode: boolean; hero?: HTMLElement | null; progress?: number }) {
+  performance.mark("story:start");
   await loadTextures();
+  performance.mark("story:textures");
+  await quiet();
   let q: Quality = stage.quality;
   const coarse = stage.coarse;
   const scene = new Scene();
@@ -241,7 +245,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   // ---------- The estate around it ----------
   const footprints: { m: Mesh; win: Win }[] = [];
   const tBuild = performance.now();
-  const estate = buildEstate({
+  const estate = await buildEstate({
     world, q, coarse, own,
     walls,
     mats: { wall: wallMats, lebanese: lebaneseMats, kerb: kerbMats, road: roadMats, roadDark: roadEdge, beam: beamMat },
@@ -279,6 +283,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   scene.add(handContact);
   const roofStart = new Vector3(4, estate.ridge + 2.5, HC + 2);
 
+  performance.mark("story:built");
   if (/[?&]debug(&|$)/.test(location.search)) console.info(`Story: estate and city built in ${Math.round(performance.now() - tBuild)} ms`);
   // Far shots below the high tier: the key light's shadow box covers only a patch around the
   // target, yet every caster would still go through the shadow pass. Switch casting off there.
@@ -546,24 +551,40 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     const mat = (ob as Mesh).material as MeshStandardMaterial | undefined;
     for (const t of [mat?.map, mat?.bumpMap, mat?.roughnessMap]) if (t) stage.renderer.initTexture(t);
   });
-  await stage.compile(scene, camera);
-  // Upload every buffer too: one draw to the canvas through an empty scissor (the same shader
-  // variants as live frames, nothing written). The city's large buffers would otherwise upload
-  // on their first frame on screen, mid-scroll. (Drawing into a render target instead would
-  // need other shader variants and compiled them all at once: a multi-second freeze.)
-  await new Promise((r) => requestAnimationFrame(r));
+  performance.mark("story:compile");
+  // In slices, a few objects at a time, handing the main thread back between them (this runs
+  // while the visitor scrolls). Each slice: compile its programs, then upload its buffers with
+  // one draw to the canvas through an empty scissor (the same shader variants as live frames,
+  // nothing written; a render-target draw would need other variants and compile them all at
+  // once). The city's large buffers would otherwise upload on their first frame on screen.
   {
-    const r = stage.renderer, prev = r.getRenderTarget();
-    r.setRenderTarget(null); r.setScissor(0, 0, 0, 0); r.setScissorTest(true);
-    r.render(scene, camera);
-    r.setScissorTest(false); r.setRenderTarget(prev); r.shadowMap.needsUpdate = true;
+    const r = stage.renderer, parts = world.children.slice(), SLICE = 6;
+    const upload = () => {
+      const prev = r.getRenderTarget();
+      r.setRenderTarget(null); r.setScissor(0, 0, 0, 0); r.setScissorTest(true);
+      r.render(scene, camera);
+      r.setScissorTest(false); r.setRenderTarget(prev);
+    };
+    world.visible = false; // the rest of the scene (hand-off block, lights, dust) first
+    await stage.compile(scene, camera); upload(); await pause();
+    world.visible = true;
+    for (let i = 0; i < parts.length; i += SLICE) {
+      parts.forEach((ob, j) => (ob.visible = j >= i && j < i + SLICE));
+      await stage.compile(scene, camera);
+      upload();
+      await pause();
+    }
+    parts.forEach((ob) => (ob.visible = true));
+    r.shadowMap.needsUpdate = true;
   }
+  performance.mark("story:compiled");
   hidden.forEach((ob) => (ob.visible = false));
   counts.forEach(([im, c]) => (im.count = c));
   raw = cur = clamp01(o.progress ?? 0);
   camReady = false;
   render(cur, 0, 0);
   lastP = cur;
+  performance.mark("story:added");
   stage.add(view);
   /** Dev aid: one full render at progress p (time, draw calls, triangles). */
   function profile(p: number) { const t = performance.now(); render(p, time0, 0); stage.renderer.render(scene, camera); stage.renderer.getContext().finish(); return { ms: performance.now() - t, calls: stage.renderer.info.render.calls, tris: stage.renderer.info.render.triangles }; }

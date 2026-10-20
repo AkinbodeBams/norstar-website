@@ -23,7 +23,7 @@ import { STORY } from "../../content/story";
 import { buildCity } from "./city";
 import { Batch } from "./build-scene";
 import { H, IB, L, SIZES, modelFor, type ProductMaterials } from "./geometry";
-import type { Quality } from "../stage/quality";
+import { quiet, type Quality } from "../stage/quality";
 
 export type Win = readonly [number, number];
 export type Grow = [number, number, number, number];
@@ -106,6 +106,13 @@ export function spreadPatch<M extends Material>(m: M, r: { value: number }): M {
   m.customProgramCacheKey = () => key() + "|spread";
   return m;
 }
+
+/** Hands the main thread back between slices of the build, so scrolling never stalls on it
+ *  (the build runs after the first scroll, with smooth scrolling on the same thread). */
+export const pause = () => new Promise<void>((r) => {
+  const s = (globalThis as unknown as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (s?.yield) void s.yield().then(r); else setTimeout(r, 0);
+});
 
 // ---------- Geometry builder: boxes and triangles into one non-indexed buffer ----------
 const _p = new Vector3(), _n = new Vector3(), _a = new Vector3(), _b = new Vector3(), _c = new Vector3();
@@ -256,7 +263,7 @@ export interface EstateCtx {
   footprint: (x: number, z: number, sx: number, sz: number, win: Win, rot?: number) => void;
 }
 
-export function buildEstate(ctx: EstateCtx) {
+export async function buildEstate(ctx: EstateCtx) {
   const { world, q, own } = ctx;
   const tierScale = q.tier === "high" ? 1 : q.tier === "medium" ? 0.62 : 0.36;
   const maxPlots = q.tier === "high" ? 18 : q.tier === "medium" ? 8 : 6;
@@ -287,6 +294,7 @@ export function buildEstate(ctx: EstateCtx) {
   const reset = () => kit.forEach((b) => b.reset());
   const setGrow = (g: Grow) => kit.forEach((b) => (b.grow = g));
 
+  await pause();
   // ---------- Instanced parts ----------
   const box = new BoxGeometry(1, 1, 1);
   const metal = own(new MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.5, metalness: 0.6 }));
@@ -333,11 +341,13 @@ export function buildEstate(ctx: EstateCtx) {
   const boardMat = own(new MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.9 }));
   const boards = new Batch([box], [boardMat], true);
 
+  await pause();
   // ---------- Ground: grass and earth inside the boundary wall, spreading from the first house ----------
   ground.col = LAWN.clone().multiplyScalar(0.92);
   // Just under the story's shadow floor (y 0); it takes over the shadows once the estate starts.
   ground.box((WALL.x0 + WALL.x1) / 2, -0.25, (WALL.z0 + WALL.z1) / 2, WALL.x1 - WALL.x0, 0.4, WALL.z1 - WALL.z0);
 
+  await pause();
   // ---------- Roads: textured strips (and the real paver patch), laid outward from the first house ----------
   type Strip = { a: number; b: number; c0: number; c1: number; axis: "x" | "z"; win: Win; origin: number; y?: number };
   /** A road strip from `a` to `b` along its axis (laid in that direction), across c0–c1. */
@@ -404,6 +414,7 @@ export function buildEstate(ctx: EstateCtx) {
   edgeLine("x", AV.x0, S2.x0, S2.z0, -1, kw(0.55, 1)); edgeLine("x", AV.x0, S2.x0, S2.z1, 1, kw(0.55, 1));
   edgeLine("z", S1.z0, S1.z1, S1.x0, -1, kw(0.5, 0.6)); edgeLine("z", S2.z0, S2.z1, S2.x0, -1, kw(0.9, 1));
 
+  await pause();
   // ---------- Houses ----------
   // Local frame: centred on the house, front toward +z, ground at y 0.
   function windowAt(along: number, y: number, w: number, h: number, frame: Color, isLit: boolean, mullion = true) {
@@ -573,6 +584,7 @@ export function buildEstate(ctx: EstateCtx) {
     plaster.box(0, 0.1, 0, PLOT.hx * 2, 0.2, PLOT.hz * 2);
   }
 
+  await pause();
   // ---------- The first house: trusses, render, windows, door and a long-span sheet roof ----------
   {
     const f = ctx.first, oX = f.HX / 2, oZ = f.HZ / 2, th = 0.4, top = f.top + 0.3;
@@ -626,6 +638,7 @@ export function buildEstate(ctx: EstateCtx) {
     firstRidge = roofOver(f.HX + 0.8, f.HZ + 0.8, top, 9, "hip", new Color("#7a3527"), WHITE, wallCol);
   }
 
+  await pause();
   // ---------- Plots: four rows on two streets, filled near to far up to the tier's budget ----------
   type Spot = { x: number; z: number; facing: 1 | -1; kind: "bungalow" | "duplex" | "terrace" | "site" };
   const spots: Spot[] = [];
@@ -637,12 +650,13 @@ export function buildEstate(ctx: EstateCtx) {
   spots.sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z));
   const built = spots.filter((s, i) => i < maxPlots || s.kind === "site");
   const Hm = STORY.homes, hspan = Hm[1] - Hm[0];
-  built.forEach((s, i) => {
+  for (const [i, s] of built.entries()) {
     const s0 = Hm[0] + (i / Math.max(1, built.length - 1)) * hspan * 0.62;
     const t = { s: s0, e: s0 + hspan * 0.38 };
     if (s.kind === "site") buildingSite(s.x, s.z, s.facing, t);
     else plot(s.x, s.z, s.facing, s.kind, t);
-  });
+    if (i % 3 === 2) await pause();
+  }
   // Empty plots on lower tiers: lawn, waiting.
   for (const s of spots.filter((s) => !built.includes(s))) { plaster.place(s.x, s.z, 0); plaster.grow = [Hm[0], Hm[0] + 0.01, 0, 0]; plaster.col = LAWN.clone().multiplyScalar(1.1); plaster.box(0, 0.2, 0, PLOT.hx * 2 - 6, 0.3, PLOT.hz * 2 - 6); }
   // A small park by the gate (row D, east end): lawn and shade trees.
@@ -650,6 +664,7 @@ export function buildEstate(ctx: EstateCtx) {
   plaster.box(0, 0.25, 0, PLOT.hx * 2, 0.4, PLOT.hz * 2);
   for (let i = 0; i < Math.round(6 * tierScale) + 1; i++) trees.add(new Vector3(200 + (rnd() - 0.5) * 60, 0, ROW_D + (rnd() - 0.5) * 44), rotY(rnd() * 6), new Vector3().setScalar(0.9 + rnd() * 0.4), STORY.green, rnd(), 0, true, 0.3);
 
+  await pause();
   // ---------- Boundary wall (exposed hollow blocks, coping, piers), gatehouse and gate ----------
   const Wl = STORY.wall, courses = 9, wallH = courses * H;
   const runs: [number, number, number, number][] = [ // x0, z0, x1, z1, laid from the gate round
@@ -696,6 +711,7 @@ export function buildEstate(ctx: EstateCtx) {
     for (let i = 0; i < 6; i++) { trim.col = i % 2 ? new Color("#b3261e") : WHITE; trim.box(AV.x1 - 3.5 - i * 3, 9, z - 30, 3, 0.8, 0.8); }
   }
 
+  await pause();
   // ---------- Street lights and avenue palms ----------
   const lampEvery = q.tier === "high" ? 52 : q.tier === "medium" ? 78 : 104;
   const lamp = (x: number, z: number, angle: number, order: number, win: Win = STORY.green, y = 0) => {
@@ -713,6 +729,7 @@ export function buildEstate(ctx: EstateCtx) {
     cars.add(new Vector3(x, 0, z), rotY(a), ONE(), STORY.green, rnd(), 0, true, 0.3).c = pick(CARS);
   }
 
+  await quiet(); // turning the buffers into GPU geometry is the heaviest slice
   // ---------- Mount ----------
   const meshes: Mesh[] = [];
   const mesh = (b: Builder, m: Material, cast = true, receive = true) => {
@@ -725,7 +742,7 @@ export function buildEstate(ctx: EstateCtx) {
     return me;
   };
   // The city beyond the gate shares these buffers and batches.
-  const city = buildCity({
+  const city = await buildCity({
     q, own, world, uP, uR, rnd, tierScale, lamp, blockMat, wallBlockMat: ctx.mats.lebanese.main, carColours: CARS, mount: mesh, wallMats: ctx.mats.wall,
     b: { ground },
     mats: { plaster: plasterMat, roof: roofMat, trim: trimMat, lit: glassLit, dark: glassDark, road: roadMat },
