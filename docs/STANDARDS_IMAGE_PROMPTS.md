@@ -25,7 +25,7 @@ Realistic photo at the block factory yard shown in the reference photos (sandy g
 ## 4. Vibrated and compacted (references B, A)
 Realistic close-up photo of the exact grey and yellow block-making machine in the reference photos, in operation: the steel tamper head has just pressed down into the mould, and a row of fresh, damp, dark grey hollow concrete blocks sits on a wooden production pallet sliding out from under the mould, a light haze of cement dust in the air. Yellow hydraulic frame and grey steel exactly as in the references. No people, no hands, no logos or readable brand lettering (leave the machine panels plain). Daylight, ordinary documentary phone photo, true colours, not stylised.
 
-## 5. Matured, not rushed (reference C)
+## 5. Given time to cure (was "Matured, not rushed") (reference C)
 Realistic photo in the sandy factory yard from the reference photo (palm trees and blue sky behind): long neat rows of freshly made grey hollow concrete blocks curing under a dark green shade net held up on wooden poles, the blocks darkened and wet, a garden hose lying on the sand with a fine spray of water still falling over the nearest blocks, droplets catching the morning sunlight. No people, no hands, no logos, no readable text. Ordinary documentary phone photo, true colours, not stylised.
 
 ## 6. Checked before it leaves (reference A)
