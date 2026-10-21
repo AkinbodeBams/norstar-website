@@ -1,7 +1,8 @@
 ---
 // Strength and standards, after the range: one point at a time, each a floating picture with its
-// copy, driven by scroll on a pinned track (scripts/standards-float.ts). Without JS or with reduced
-// motion it is a plain list. Its process/conformance statements remain draft pending owner confirmation.
+// copy, driven by scroll on a pinned track (scripts/standards-float.ts); a clip plays only while its
+// point is on screen. Without JS or with reduced motion it is a plain list (a clip shows its poster).
+// Its process/conformance statements remain draft pending owner confirmation.
 import { PROOFS } from '../content/standards';
 ---
 <section id="standards" class="quality-section" aria-labelledby="standards-title" data-standards>
@@ -15,12 +16,22 @@ import { PROOFS } from '../content/standards';
         {PROOFS.map((b, i) => (
           <li class="quality-item" data-point={i} data-side={i % 2 ? 'left' : 'right'} data-active={i === 0 ? 'true' : 'false'}>
             <figure class="quality-figure">
+              {b.video ? (
+                <video
+                  muted loop playsinline preload="none" disablepictureinpicture
+                  poster={`/media/standards/standard-${b.image}-900.webp`}
+                  data-src-small={`/media/standards/standard-${b.image}-720.mp4`}
+                  data-src-large={`/media/standards/standard-${b.image}-1280.mp4`}
+                  aria-label={b.alt} width="1280" height="960"
+                ></video>
+              ) : (
               <img
                 src={`/media/standards/standard-${b.image}-900.webp`}
                 srcset={`/media/standards/standard-${b.image}-900.webp 900w, /media/standards/standard-${b.image}-1600.webp 1600w`}
                 sizes="(max-width: 899px) 100vw, 56vw"
                 alt={b.alt} width="1600" height="1200" loading="lazy" decoding="async"
               />
+              )}
             </figure>
             <div class="quality-copy">
               <h3>{b.title}</h3>

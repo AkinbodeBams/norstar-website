@@ -20,6 +20,17 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-standards]")
   section.dataset.enhanced = "true";
   // Every picture is on the track from the start: load them all lazily-but-early.
   section.querySelectorAll("img").forEach((img) => (img.loading = "eager"));
+  // Clips: fetched as their point approaches, played only while it is on screen (Save-Data: poster).
+  const clips = figs.map((fig) => fig.querySelector<HTMLVideoElement>("video"));
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  function clip(i: number, d: number, vis: number) {
+    const v = clips[i];
+    if (!v || saveData) return;
+    if (!v.src && d > -1.4) v.src = (innerWidth < 900 ? v.dataset.srcSmall : v.dataset.srcLarge) ?? "";
+    const play = onScreen && !document.hidden && vis > 0.3;
+    if (play && v.paused) void v.play().catch(() => {});
+    else if (!play && !v.paused) v.pause();
+  }
 
   ScrollTrigger.create({ trigger: track, start: "top top", end: "bottom bottom", onUpdate: (st) => { target = st.progress * span; run(); }, onRefresh: (st) => { target = shown = st.progress * span; run(); } });
 
@@ -28,6 +39,7 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-standards]")
     figs.forEach((fig, i) => {
       const d = p - i; // < 0: still to come (below), 0: centre, > 0: gone (above)
       const vis = 1 - smooth((Math.abs(d) - 0.18) / 0.5);
+      clip(i, d, vis);
       if (vis <= 0) { fig.style.visibility = "hidden"; return; }
       const side = items[i].dataset.side === "left" ? -1 : 1;
       const y = -d * (phone ? 34 : 46);                  // vh: rises through the frame
@@ -55,5 +67,6 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-standards]")
   function run() { if (!raf && onScreen) raf = requestAnimationFrame(tick); }
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) run(); else { shown = target; draw(shown); } }).observe(track);
   addEventListener("resize", () => draw(shown));
+  document.addEventListener("visibilitychange", () => draw(shown));
   draw(0);
 }

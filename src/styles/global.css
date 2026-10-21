@@ -267,7 +267,7 @@ html[data-hero-mode="3d"][data-tier="static"] .hero-media { display: block; }
 .quality-item[data-side="left"] .quality-figure { order: 2; }
 .quality-figure { margin: 0; }
 /* No frame: the picture's edges dissolve into the page navy, like the films. */
-.quality-figure img {
+.quality-figure :is(img, video) {
   --feather: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
   display: block; width: 100%; height: auto;
   -webkit-mask-image: var(--feather); -webkit-mask-composite: source-in;
@@ -291,8 +291,8 @@ html[data-hero-mode="3d"][data-tier="static"] .hero-media { display: block; }
 .quality-section[data-enhanced="true"] .quality-item { position: absolute; inset: 0; display: block; }
 .quality-section[data-enhanced="true"] .quality-figure { position: absolute; top: calc(50% - min(21vw, 315px) + var(--header-h) / 3); right: 0; width: min(56vw, 840px); visibility: hidden; will-change: transform, opacity; }
 .quality-section[data-enhanced="true"] .quality-item[data-side="left"] .quality-figure { right: auto; left: 0; }
-.quality-section[data-enhanced="true"] .quality-figure img { animation: quality-float 7s ease-in-out infinite alternate; }
-.quality-section[data-enhanced="true"] .quality-item:nth-child(2n) .quality-figure img { animation-delay: -3.5s; }
+.quality-section[data-enhanced="true"] .quality-figure :is(img, video) { animation: quality-float 7s ease-in-out infinite alternate; }
+.quality-section[data-enhanced="true"] .quality-item:nth-child(2n) .quality-figure :is(img, video) { animation-delay: -3.5s; }
 @keyframes quality-float { from { translate: 0 -7px; } to { translate: 0 7px; } }
 .quality-section[data-enhanced="true"] .quality-copy { position: absolute; top: 50%; left: 0; width: min(30em, 36%); translate: 0 -40%; transition: opacity 0.6s var(--ease), transform 0.9s var(--ease), visibility 0.6s; }
 .quality-section[data-enhanced="true"] .quality-item[data-side="left"] .quality-copy { left: auto; right: 0; }
