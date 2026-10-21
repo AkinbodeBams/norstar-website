@@ -2,11 +2,13 @@
 // About us: same scroll-told layout as Our solutions (styles/solutions.css, scripts/solutions.ts),
 // with its own 3D scene (scripts/about-scene.ts): one wall that grows a course for each value,
 // the products delivered on a route, then the drawing of the finished building. Each [data-step]
-// is one beat; the copy sits on its `data-side` and the scene takes the other side. Without JS,
+// is one beat (purpose, values, products, EPC, then the health and safety points, each with its own
+// three.js icon); the copy sits on its `data-side` and the scene takes the other side. Without JS,
 // with reduced motion or on the static tier the page is plain text in the same order.
 import PurposeFooter from './PurposeFooter.astro';
 import Header from './Header.astro';
 import { PURPOSE, VALUES_EYEBROW, VALUES, PRODUCTS, EPC } from '../content/about';
+import { PILLARS, RULES, PILLARS_EYEBROW, RULES_EYEBROW } from '../content/hse';
 import '../styles/solutions.css';
 const home = '/';
 ---
@@ -51,6 +53,16 @@ const home = '/';
       <a class="link-arrow" href="/our-solutions/">See how we work</a>
     </div>
   </section>
+
+  {[...PILLARS.map((it) => ({ ...it, eyebrow: PILLARS_EYEBROW })), ...RULES.map((it) => ({ ...it, eyebrow: RULES_EYEBROW }))].map((it, i) => (
+    <section id={i === 0 ? 'health-safety' : `hse-${it.icon}`} class="sol-step section-width" data-step={i + 8} data-side={i % 2 ? 'right' : 'left'} aria-labelledby={`hse-${it.icon}-title`}>
+      <div class="sol-copy">
+        <p class="eyebrow">{it.eyebrow}</p>
+        <h2 id={`hse-${it.icon}-title`}>{it.name}</h2>
+        <p>{it.body}</p>
+      </div>
+    </section>
+  ))}
 
   <section class="sol-contact section-width" aria-labelledby="about-contact-title">
     <p class="eyebrow">Start a conversation</p>

@@ -6,7 +6,10 @@
 //  6  Products: a route is drawn and pallets of hollow blocks, hexagon pavers and I-shape pavers
 //     slide in beside the site, while the drawing of the rest of the building appears;
 //  7  EPC: the back and left walls rise into the drawing as the pallets empty; past 7 the scene
-//     dissolves into the page.
+//     dissolves;
+//  8–20 health and safety: the scene turns to a stage far from the site and shows one matt gold
+//     icon per point (hse-scene.ts), built piece by piece as its step arrives and taken apart as it
+//     leaves; past 20 the scene dissolves into the page.
 // Real catalogue geometry and materials (catalogue/geometry.ts) under the page's one look
 // (studio.ts → look.ts). Its own renderer and canvas, on this page only. Same construction as
 // solutions-scene.ts, with its own plan and timing.
@@ -16,6 +19,7 @@ import {
   PerspectiveCamera, Quaternion, Vector3, type Material,
 } from "three";
 import { createStudio } from "./catalogue/studio";
+import { buildIcon, ICONS, poseIcon } from "./hse-scene";
 import { buildMesh, H, L, loadTextures, materialsFor, modelFor, SIZES } from "./catalogue/geometry";
 
 const GOLD = 0xf4cd75;
@@ -224,6 +228,12 @@ export async function createAboutScene(host: HTMLElement, o: { sides: number[]; 
   const paving = instanced(hexModel.geos[0], hexMats.main, apron.length);
   scene.add(paving);
 
+  // ---- Health and safety icons, on a stage of their own ----
+  const STAGE = new Vector3(300, 0, 0), HSE0 = 8;
+  const icons = ICONS.map((n, i) => buildIcon(n, i + 1));
+  for (const ic of icons) { ic.group.position.copy(STAGE); ic.group.visible = false; scene.add(ic.group); }
+  const lastStep = HSE0 + icons.length - 1;
+
   // ---- Frame ----
   const F = new Vector3(KEYS[0].t[0], KEYS[0].t[1], KEYS[0].t[2]);
   let spin = 0.6, time = 0;
@@ -283,32 +293,48 @@ export async function createAboutScene(host: HTMLElement, o: { sides: number[]; 
     });
     paving.instanceMatrix.needsUpdate = true;
 
+    // Health and safety: each icon builds as its step arrives and comes apart as it leaves.
+    const hse = p >= 7.75;
+    for (let i = 0; i < icons.length; i++) {
+      const c = HSE0 + i, t = Math.min(ease(p, c - 0.75, c - 0.15), 1 - ease(p, c + 0.15, c + 0.75));
+      icons[i].group.visible = hse && t > 0;
+      if (icons[i].group.visible) { poseIcon(icons[i], t, time); icons[i].group.position.set(STAGE.x, STAGE.y, STAGE.z); }
+    }
+
     // Camera: between the two nearest keys, eased; the subject sits opposite the copy.
     const pc = clamp(p, 0, KEYS.length - 1), i0 = Math.min(Math.floor(pc), KEYS.length - 2), f = smooth(pc - i0);
     const k0k = KEYS[i0], k1k = KEYS[i0 + 1];
     T.set(lerp(k0k.t[0], k1k.t[0], f), lerp(k0k.t[1], k1k.t[1], f), lerp(k0k.t[2], k1k.t[2], f));
     const az = lerp(k0k.az, k1k.az, f), el = lerp(k0k.el, k1k.el, f), aspect = w / h;
     const d = lerp(k0k.d, k1k.d, f) * (aspect < 1 ? 1 + (1 - aspect) * 1.8 : 1);
-    camera.position.set(T.x + d * Math.sin(az) * Math.cos(el), T.y + d * Math.sin(el), T.z + d * Math.cos(az) * Math.cos(el));
-    camera.lookAt(T);
-    const si = Math.min(Math.floor(pc), o.sides.length - 2);
-    const side = lerp(o.sides[si] ?? 1, o.sides[si + 1] ?? 1, smooth(pc - si));
+    if (hse) { // the icon stage: a close, level view
+      const di = 7.4 * (aspect < 1 ? 1 + (1 - aspect) * 1.2 : 1);
+      camera.position.set(STAGE.x, 0.2, STAGE.z + di);
+      camera.lookAt(STAGE);
+    } else {
+      camera.position.set(T.x + d * Math.sin(az) * Math.cos(el), T.y + d * Math.sin(el), T.z + d * Math.cos(az) * Math.cos(el));
+      camera.lookAt(T);
+    }
+    const ps = clamp(p, 0, o.sides.length - 1), si = Math.min(Math.floor(ps), o.sides.length - 2);
+    const side = lerp(o.sides[si] ?? 1, o.sides[si + 1] ?? 1, smooth(ps - si));
     if (w < 900) camera.setViewOffset(w, h, 0, h * 0.17, w, h);
     else camera.setViewOffset(w, h, -side * w * 0.2, 0, w, h);
     camera.updateProjectionMatrix();
 
-    host.style.opacity = String(1 - ease(p, 7.3, 7.8));
+    // The site dissolves into the icon stage (the camera cuts while the canvas is clear).
+    host.style.opacity = String(p < 7.75 ? 1 - ease(p, 7.25, 7.75) : Math.min(ease(p, 7.75, 8.2), 1 - ease(p, lastStep + 0.4, lastStep + 0.9)));
   }
 
   update(o.progress);
   pallets.visible = true; // compile every program now, so nothing links mid-scroll
+  for (const ic of icons) ic.group.visible = true;
   await studio.compile(camera);
   update(o.progress);
 
   return {
     /** Draws the frame for progress p. Returns true while the scene animates by itself. */
     frame(p: number, dt: number) {
-      const idle = p < 0.2; // the block turns in the air until it starts down
+      const idle = p < 0.2 || (p >= 7.75 && p < lastStep + 0.9); // the block turns; the icons sway
       if (idle) { spin += dt * 0.35; time += dt; }
       if (p === last && !idle) return false;
       last = p;

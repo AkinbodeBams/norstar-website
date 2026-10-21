@@ -19,7 +19,7 @@ const KEYS = [
 ];
 /** The About us page's own keys (eight steps) and where the light fades out. */
 export const ABOUT_LIGHT = {
-  end: 7.3,
+  end: 20.9,
   keys: [
     [0.22, 0.55, 0.1],
     [0.1, 0.45, 0.05],
@@ -29,6 +29,7 @@ export const ABOUT_LIGHT = {
     [0.12, 0.55, 0.06],
     [0.2, 0.45, 0.12],
     [0.1, 0.85, 0],
+    ...Array.from({ length: 13 }, () => [0.12, 0.7, 0.05]),
   ],
 };
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
