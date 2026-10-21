@@ -1,46 +1,63 @@
 ---
-import Header from './Header.astro';
+// About us: same scroll-told layout as Our solutions (styles/solutions.css, scripts/solutions.ts),
+// with its own 3D scene (scripts/about-scene.ts): one wall that grows a course for each value,
+// the products delivered on a route, then the drawing of the finished building. Each [data-step]
+// is one beat; the copy sits on its `data-side` and the scene takes the other side. Without JS,
+// with reduced motion or on the static tier the page is plain text in the same order.
 import PurposeFooter from './PurposeFooter.astro';
+import Header from './Header.astro';
+import { PURPOSE, VALUES_EYEBROW, VALUES, PRODUCTS, EPC } from '../content/about';
+import '../styles/solutions.css';
+const home = '/';
 ---
+<Header home={home} />
+<main id="main" class="sol-page about-page" data-solutions data-scene="about">
+  <div class="sol-light" aria-hidden="true"></div>
+  <div class="sol-stage" aria-hidden="true"></div>
 
-<Header home="/" />
-<main id="main" class="about-page">
-  <section class="about-hero section-width" aria-labelledby="about-title">
-    <div class="about-hero-copy">
-      <p class="eyebrow">About Norstar</p>
-      <h1 id="about-title" class="display">The work behind what gets built.</h1>
-      <p class="lede">Norstar makes concrete blocks and paving through BlockForge. We also work across engineering, procurement and construction, with particular attention to how work passes from one stage to the next.</p>
-      <a class="link-arrow" href="/our-solutions/">See our solutions</a>
-    </div>
-    <figure class="about-hero-image">
-      <img src="/media/hero/poster-1820.webp" alt="Concrete block-making machine" width="1820" height="1136" loading="eager" />
-      <figcaption>Norstar BlockForge</figcaption>
-    </figure>
-  </section>
-
-  <section class="about-work section-width" aria-labelledby="about-work-title">
-    <div class="about-work-intro">
-      <p class="eyebrow">What we do</p>
-      <h2 id="about-work-title">Materials and the work around them.</h2>
-      <p>A decision in the drawings affects what gets ordered and what arrives on site. We look at those handoffs alongside the materials themselves.</p>
-    </div>
-    <div class="about-work-list">
-      <article>
-        <span class="about-index">01 / BlockForge</span>
-        <div><h3>Blocks and paving for the build.</h3><p>Browse the concrete blocks and paving products we make, then tell us what your site needs and where it is.</p><a class="link-arrow" href="/#product-range">View the range</a></div>
-      </article>
-      <article>
-        <span class="about-index">02 / EPC</span>
-        <div><h3>A connected route from plan to site.</h3><p>Our solutions page sets out how engineering, procurement and construction hand work from one stage to the next.</p><a class="link-arrow" href="/our-solutions/">Explore our solutions</a></div>
-      </article>
+  <section class="sol-step sol-intro section-width" data-step="0" data-side="left" aria-labelledby="about-title">
+    <div class="sol-copy">
+      <p class="eyebrow">{PURPOSE.eyebrow}</p>
+      <h1 id="about-title" class="display">“{PURPOSE.quote}”</h1>
+      {PURPOSE.body.map((p, i) => <p class={i === 0 ? 'sol-lede' : undefined}>{p}</p>)}
+      <a class="link-arrow" href="#values">Our values</a>
     </div>
   </section>
 
-  <section class="about-contact section-width" aria-labelledby="about-contact-title">
-    <p class="eyebrow">Talk to us</p>
-    <h2 id="about-contact-title">Tell us what you are working on.</h2>
+  {VALUES.map((v, i) => (
+    <section id={i === 0 ? 'values' : v.id} class="sol-step section-width" data-step={i + 1} data-side={i % 2 ? 'left' : 'right'} aria-labelledby={`${v.id}-title`}>
+      <div class="sol-copy">
+        <p class="eyebrow">{VALUES_EYEBROW}</p>
+        <h2 id={`${v.id}-title`}>{v.name}</h2>
+        <p>{v.body}</p>
+      </div>
+    </section>
+  ))}
+
+  <section id="products" class="sol-step section-width" data-step="6" data-side="left" aria-labelledby="about-products-title">
+    <div class="sol-copy">
+      <p class="eyebrow">{PRODUCTS.eyebrow}</p>
+      <h2 id="about-products-title">{PRODUCTS.title}</h2>
+      {PRODUCTS.body.map((p) => <p>{p}</p>)}
+      <a class="link-arrow" href={`${home}#product-range`}>Explore the range</a>
+    </div>
+  </section>
+
+  <section id="epc" class="sol-step section-width" data-step="7" data-side="right" aria-labelledby="about-epc-title">
+    <div class="sol-copy">
+      <p class="eyebrow">{EPC.eyebrow}</p>
+      <h2 id="about-epc-title">{EPC.title}</h2>
+      {EPC.body.map((p) => <p>{p}</p>)}
+      <a class="link-arrow" href="/our-solutions/">See how we work</a>
+    </div>
+  </section>
+
+  <section class="sol-contact section-width" aria-labelledby="about-contact-title">
+    <p class="eyebrow">Start a conversation</p>
+    <h2 id="about-contact-title">Tell us what you are building.</h2>
     <p>Share what you know so far. We can start with the materials, the site or a question about our work.</p>
-    <a class="button button-primary" href="/#enquiry">Make an enquiry <span aria-hidden="true">↗</span></a>
+    <a class="button button-primary" href={`${home}#enquiry`}>Talk to Norstar <span aria-hidden="true">↗</span></a>
   </section>
 </main>
 <PurposeFooter />
+<script>import '../scripts/solutions';</script>

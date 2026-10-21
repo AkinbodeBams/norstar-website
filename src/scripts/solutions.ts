@@ -30,15 +30,17 @@ async function start(root: HTMLElement) {
   const sides = steps.map((s) => (s.dataset.side === "left" ? 1 : -1)); // scene opposite the copy
 
   measure();
-  const { createSolutionsScene } = await import("./solutions-scene");
-  const scene = await createSolutionsScene(host, { sides, progress: progress() });
+  // The About us page shares this driver with its own scene (data-scene="about").
+  const about = root.dataset.scene === "about";
+  const create = about ? (await import("./about-scene")).createAboutScene : (await import("./solutions-scene")).createSolutionsScene;
+  const scene = await create(host, { sides, progress: progress() });
   host.classList.add("is-in");
 
   let target = progress(), shown = target, raf = 0, last = 0;
   // The Shaders backlight joins once it is ready (high/medium with WebGPU only).
   let light: { set(p: number): void } | null = null;
   import("./solutions-light")
-    .then((m) => m.createSolutionsLight(root.querySelector<HTMLElement>(".sol-light")!, sides))
+    .then((m) => m.createSolutionsLight(root.querySelector<HTMLElement>(".sol-light")!, sides, about ? m.ABOUT_LIGHT : undefined))
     .then((l) => { light = l; light?.set(shown); })
     .catch((e) => console.warn("Solutions light unavailable.", e));
   const tick = (now: number) => {

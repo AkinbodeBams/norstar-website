@@ -17,11 +17,26 @@ const KEYS = [
   [0.24, 0.4, 0.14],
   [0.2, 0.5, 0.1],
 ];
+/** The About us page's own keys (eight steps) and where the light fades out. */
+export const ABOUT_LIGHT = {
+  end: 7.3,
+  keys: [
+    [0.22, 0.55, 0.1],
+    [0.1, 0.45, 0.05],
+    [0.12, 0.5, 0.06],
+    [0.14, 0.5, 0.08],
+    [0.2, 0.45, 0.14],
+    [0.12, 0.55, 0.06],
+    [0.2, 0.45, 0.12],
+    [0.1, 0.85, 0],
+  ],
+};
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export async function createSolutionsLight(host: HTMLElement, sides: number[]) {
+export async function createSolutionsLight(host: HTMLElement, sides: number[], opts: { keys: number[][]; end: number } = { keys: KEYS, end: 5.2 }) {
+  const keys = opts.keys;
   const q = await getQuality();
   if (q.atmosphere === "css") return null;
   await engaged();
@@ -53,12 +68,12 @@ export async function createSolutionsLight(host: HTMLElement, sides: number[]) {
     set(p: number) {
       if (p === last) return;
       last = p;
-      const n = KEYS.length, pc = clamp(p, 0, n - 1), i = Math.min(Math.floor(pc), n - 2), f = smooth(pc - i);
-      const [rays, cool, warm] = KEYS[i].map((v, k) => lerp(v, KEYS[i + 1][k], f));
+      const n = keys.length, pc = clamp(p, 0, n - 1), i = Math.min(Math.floor(pc), n - 2), f = smooth(pc - i);
+      const [rays, cool, warm] = keys[i].map((v, k) => lerp(v, keys[i + 1][k], f));
       const side = lerp(sides[i] ?? 1, sides[i + 1] ?? 1, f);
       const phone = innerWidth < 900;
       const x = phone ? 0.5 : 0.5 + side * 0.2, y = phone ? 0.3 : 0.5;
-      const fade = 1 - smooth((p - 5.2) / 0.5);
+      const fade = 1 - smooth((p - opts.end) / 0.5);
       shader.update("cool", { center: { x, y }, opacity: cool * fade });
       shader.update("warm", { center: { x, y: y + (phone ? 0.12 : 0.18) }, opacity: warm * fade });
       shader.update("rays", { center: { x: x + 0.06, y: -0.12 }, opacity: rays * fade });
