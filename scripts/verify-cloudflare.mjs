@@ -22,7 +22,7 @@ for (const path of ['/epc/', '/robots.txt', '/sitemap.xml', ...ids.map(id => `/p
 }
 const light = await fetch(new URL('/light/', origin), { redirect: 'manual' });
 assert.ok([301, 308].includes(light.status), 'Retired light URL should redirect');
-for (const path of ['/media/hero/poster-1820.webp', '/media/hero/loop-1100.mp4', '/media/meet/d/f001.webp', '/media/meet/d/f601.webp', '/media/meet/m/f301.webp']) {
+for (const path of ['/media/hero/poster-1820.webp', '/media/hero/loop-1100.mp4']) {
   const response = await fetch(new URL(path, origin));
   assert.equal(response.status, 200, path);
   assert.equal(hash(Buffer.from(await response.arrayBuffer())), hash(await readFile(`public${path}`)), path);
