@@ -1,30 +1,65 @@
 ---
+// Our solutions: how Norstar supports a project through each phase. One 3D scene, fixed behind
+// the copy (scripts/solutions.ts → solutions-scene.ts), follows the page: a single hollow block
+// becomes the first course on the set-out lines, the plan is drawn, pallets of blocks and pavers
+// are made up and delivered, and the walls and paving go in. Each [data-step] is one beat; the
+// copy sits on its `data-side` and the scene takes the other side. Without JS, with reduced
+// motion or on the static tier the page is plain text in the same order. This page's script and
+// styles load only here: nothing on the home page changes.
 import PurposeFooter from './PurposeFooter.astro';
 import Header from './Header.astro';
+import { INTRO, FOUNDATION, PHASES } from '../content/solutions';
+import '../styles/solutions.css';
 const home = '/';
-const stages = [
-  { letter: 'E', id: 'engineering', name: 'Engineering', subtitle: 'Design and planning', body: 'Start with what the project needs, and look at the drawings, the material requirements and the site together.', points: ['Understand the design and specification.', 'Consider what can be sourced and built.', 'Give procurement a clear material brief.'], handoff: 'Drawings become orders' },
-  { letter: 'P', id: 'procurement', name: 'Procurement', subtitle: 'Materials and suppliers', body: 'Turn the material brief into sourcing decisions, and keep quantities, suppliers and delivery needs where everyone can see them as the project develops.', points: ['Turn requirements into material orders.', 'Coordinate quantities, lead times and site dates.', 'Explore BlockForge for concrete blocks and paving.'], handoff: 'Orders become site deliveries' },
-  { letter: 'C', id: 'construction', name: 'Construction', subtitle: 'Delivery on site', body: 'Get the plan to where the work happens, and keep the team, the materials and the information in step as work moves onto site.', points: ['Time deliveries to the order of work.', 'Pass on site requirements and changes.', 'Carry feedback into the next project.'], handoff: 'Site experience informs the next plan' },
-];
 ---
 <Header home={home} />
-<main id="main" class="epc-page">
-  <section class="section-width epc-intro" aria-labelledby="epc-title">
-    <a class="text-link epc-back" href="/about/"><span aria-hidden="true">←</span> Norstar / About us</a>
-    <div class="epc-intro-grid"><div><p class="eyebrow">ENGINEERING · PROCUREMENT · CONSTRUCTION</p><h1 id="epc-title">Better connections.<br /><span>From plan to project.</span></h1></div><div class="epc-intro-copy"><p>EPC treats engineering, procurement and construction as one project.</p><p>Norstar pays most attention to the handoffs, where people, materials and information pass from one stage to the next.</p><a class="text-link" href="#epc-journey">Explore the journey <span aria-hidden="true">↓</span></a></div></div>
-  </section>
-  <section class="epc-journey section-width" id="epc-journey" aria-labelledby="journey-title">
-    <div class="epc-section-heading"><p class="eyebrow">The connected project</p><h2 id="journey-title">Most delays happen<br class="desktop-only" /> between the stages.</h2><p>Clear handoffs connect a design decision to a material order, and a material order to work on site.</p></div>
-    <div class="epc-map" aria-label="The EPC journey">
-      {stages.map((stage, i) => <a href={`#${stage.id}`} class="epc-map-stage"><strong aria-hidden="true">{stage.letter}</strong><span class="epc-map-name">{stage.name}</span><span class="epc-map-subtitle">{stage.subtitle}</span><span class="epc-map-link">Explore stage <span aria-hidden="true">↗</span></span></a>)}
-      <div class="epc-thread"><span>NORSTAR</span><p>People, materials and information</p><span aria-hidden="true">→</span></div>
+<main id="main" class="sol-page" data-solutions>
+  <div class="sol-light" aria-hidden="true"></div>
+  <div class="sol-stage" aria-hidden="true"></div>
+
+  <section class="sol-step sol-intro section-width" data-step="0" data-side="left" aria-labelledby="sol-title">
+    <div class="sol-copy">
+      <p class="eyebrow">{INTRO.eyebrow}</p>
+      <h1 id="sol-title" class="display">{INTRO.title}</h1>
+      <p class="sol-lede">{INTRO.lede}</p>
+      <a class="link-arrow" href="#foundation">See how we work</a>
     </div>
   </section>
-  <section class="section-width epc-detail" aria-label="Engineering, procurement and construction explained">
-    {stages.map((stage, i) => <article id={stage.id} class="epc-stage-detail" aria-labelledby={`${stage.id}-title`}><div class="epc-stage-index"><span class="eyebrow">{stage.subtitle}</span><h2 id={`${stage.id}-title`}>{stage.name}<span aria-hidden="true">.</span></h2></div><div class="epc-stage-body"><p>{stage.body}</p><ul>{stage.points.map(point => <li>{point}</li>)}</ul><p class="epc-handoff"><span class="eyebrow">THE HANDOFF</span>{stage.handoff}<span aria-hidden="true">→</span></p></div></article>)}
+
+  <section id="foundation" class="sol-step section-width" data-step="1" data-side="right" aria-labelledby="foundation-title">
+    <div class="sol-copy">
+      <p class="eyebrow">{FOUNDATION.eyebrow}</p>
+      <h2 id="foundation-title">{FOUNDATION.title}</h2>
+      {FOUNDATION.body.map((p) => <p>{p}</p>)}
+    </div>
   </section>
-  <section class="epc-blockforge" aria-labelledby="epc-blockforge-title"><div class="section-width epc-blockforge-grid"><div><p class="eyebrow">Part of the wider picture</p><h2 id="epc-blockforge-title">A supply chain starts<br class="desktop-only" /> with real materials.</h2><p>Norstar BlockForge is the part of Norstar that makes concrete blocks and paving. Browse the range, then talk to us about the products, quantities and delivery area for your project.</p><a class="text-link" href={`${home}#product-range`}>Explore Norstar BlockForge <span aria-hidden="true">↗</span></a></div><figure><img src="/media/hero/poster-1820.webp" alt="Block-making machine with the BlockForge range of blocks and pavers" width="1820" height="1136" loading="lazy" /><figcaption>Norstar BlockForge / Concrete blocks and paving products</figcaption></figure></div></section>
-  <section class="section-width epc-contact" aria-labelledby="epc-contact-title"><p class="eyebrow">Start a conversation</p><h2 id="epc-contact-title">Where is your project heading?</h2><p>Tell us what you are planning and the materials you need.</p><a class="primary-button" href={`${home}#enquiry`}>Talk to Norstar <span aria-hidden="true">↗</span></a></section>
+
+  {PHASES.map((phase, i) => (
+    <section id={phase.id} class="sol-step section-width" data-step={i + 2} data-side={i % 2 ? 'right' : 'left'} aria-labelledby={`${phase.id}-title`}>
+      <div class="sol-copy">
+        <p class="eyebrow">{phase.name} · {phase.subtitle}</p>
+        <h2 id={`${phase.id}-title`}>{phase.title}</h2>
+        {phase.body.map((p) => <p>{p}</p>)}
+        <p class="sol-handoff"><span aria-hidden="true">→</span> {phase.handoff}</p>
+      </div>
+    </section>
+  ))}
+
+  <section class="sol-step section-width" data-step="5" data-side="left" aria-labelledby="sol-blockforge-title">
+    <div class="sol-copy">
+      <p class="eyebrow">Norstar BlockForge</p>
+      <h2 id="sol-blockforge-title">Materials from the people who planned them.</h2>
+      <p>Norstar BlockForge is the part of Norstar that makes concrete blocks and paving. Browse the range, then talk to us about the products, quantities and delivery area for your project.</p>
+      <a class="link-arrow" href={`${home}#product-range`}>Explore the range</a>
+    </div>
+  </section>
+
+  <section class="sol-contact section-width" aria-labelledby="sol-contact-title">
+    <p class="eyebrow">Start a conversation</p>
+    <h2 id="sol-contact-title">Where is your project heading?</h2>
+    <p>Tell us what you are planning and the materials you need.</p>
+    <a class="button button-primary" href={`${home}#enquiry`}>Talk to Norstar <span aria-hidden="true">↗</span></a>
+  </section>
 </main>
 <PurposeFooter />
+<script>import '../scripts/solutions';</script>
