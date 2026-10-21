@@ -1,22 +1,38 @@
 ---
-// The original standards copy now follows the range, on the shared page background.
-// Its process/conformance statements remain draft pending owner confirmation.
+// Strength and standards, after the range: one point at a time, each a floating picture with its
+// copy, driven by scroll on a pinned track (scripts/standards-float.ts). Without JS or with reduced
+// motion it is a plain list. Its process/conformance statements remain draft pending owner confirmation.
 import { PROOFS } from '../content/standards';
 ---
-<section id="standards" class="quality-section section-width" aria-labelledby="standards-title">
-  <div class="quality-heading">
+<section id="standards" class="quality-section" aria-labelledby="standards-title" data-standards>
+  <div class="quality-heading section-width">
     <h2 id="standards-title" class="display">Strength and standards.</h2>
     <p class="muted">From the first mix to the final checks.</p>
   </div>
-  <div class="quality-grid">
-    {PROOFS.map((b) => (
-      <article class="quality-item">
-        <h3>{b.title}</h3>
-        <p>{b.body}</p>
-      </article>
-    ))}
+  <div class="quality-track">
+    <div class="quality-stage">
+      <ol class="quality-list section-width">
+        {PROOFS.map((b, i) => (
+          <li class="quality-item" data-point={i} data-side={i % 2 ? 'left' : 'right'} data-active={i === 0 ? 'true' : 'false'}>
+            <figure class="quality-figure">
+              <img
+                src={`/media/standards/standard-${b.image}-900.webp`}
+                srcset={`/media/standards/standard-${b.image}-900.webp 900w, /media/standards/standard-${b.image}-1600.webp 1600w`}
+                sizes="(max-width: 899px) 100vw, 56vw"
+                alt={b.alt} width="1600" height="1200" loading="lazy" decoding="async"
+              />
+            </figure>
+            <div class="quality-copy">
+              <h3>{b.title}</h3>
+              <p>{b.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   </div>
-  <div class="quality-contact">
+  <div class="quality-contact section-width">
     <a class="link-arrow" href="#enquiry">Talk to us about your specification</a>
   </div>
 </section>
+<script>import '../scripts/standards-float';</script>

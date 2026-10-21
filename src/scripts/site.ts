@@ -75,7 +75,7 @@ if (header) {
 // Section reveals: headings wipe up out of a mask, the copy and panels around them follow in
 // a short stagger as each block enters the screen. Elements already on screen show at once.
 if (!reduced) {
-  const groups = [".range-head", ".studio", ".quality-heading", ".quality-grid", ".quality-contact", ".purpose-layout", ".enquiry-tabs", ".enquiry-intro", ".findus-intro", ".footer-grid"];
+  const groups = [".range-head", ".studio", ".quality-heading", ".quality-contact", ".purpose-layout", ".enquiry-tabs", ".enquiry-intro", ".findus-intro", ".footer-grid"];
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
   }, { rootMargin: "0px 0px -12% 0px" });

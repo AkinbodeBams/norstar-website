@@ -261,13 +261,50 @@ html[data-hero-mode="3d"][data-tier="static"] .hero-media { display: block; }
 .quality-heading { display: grid; gap: 24px; margin-bottom: clamp(48px, 7vw, 96px); }
 .quality-heading .display { max-width: 12ch; }
 .quality-heading .muted { font-size: clamp(17px, 1.3vw, 20px); }
-.quality-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 6vw, 88px) clamp(40px, 8vw, 120px); }
-.quality-item { display: grid; align-content: start; gap: 20px; min-width: 0; }
-.quality-item h3 { max-width: 20ch; font-family: Manrope, sans-serif; font-size: clamp(28px, 2.7vw, 42px); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
-.quality-item p { max-width: 40em; color: var(--muted); font-size: clamp(17px, 1.3vw, 20px); line-height: 1.55; text-wrap: pretty; }
+/* Plain list (no JS, reduced motion): each picture with its copy. */
+.quality-list { list-style: none; margin-block: 0; padding: 0; display: grid; gap: clamp(56px, 8vw, 112px); }
+.quality-item { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 80px); min-width: 0; }
+.quality-item[data-side="left"] .quality-figure { order: 2; }
+.quality-figure { margin: 0; }
+/* No frame: the picture's edges dissolve into the page navy, like the films. */
+.quality-figure img {
+  --feather: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  display: block; width: 100%; height: auto;
+  -webkit-mask-image: var(--feather); -webkit-mask-composite: source-in;
+  mask-image: var(--feather); mask-composite: intersect;
+}
+.quality-copy { display: grid; gap: 20px; justify-items: start; }
+.quality-item h3 { max-width: 16ch; font-family: Manrope, sans-serif; font-size: clamp(30px, 3.4vw, 54px); font-weight: 700; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
+.quality-item p { max-width: 32em; color: var(--muted); font-size: clamp(17px, 1.3vw, 20px); line-height: 1.55; text-wrap: pretty; }
 .quality-contact { margin-top: clamp(40px, 6vw, 72px); }
-@media (max-width: 760px) {
-  .quality-grid { grid-template-columns: 1fr; }
+@media (max-width: 899px) {
+  .quality-item { grid-template-columns: 1fr; gap: 20px; }
+  .quality-item[data-side="left"] .quality-figure { order: 0; }
+}
+
+/* Floating (JS, motion allowed): a pinned stage, one point at a time. */
+.quality-section[data-enhanced="true"] { padding-bottom: clamp(40px, 6vw, 80px); }
+.quality-section[data-enhanced="true"] .quality-heading { margin-bottom: 0; }
+.quality-section[data-enhanced="true"] .quality-track { height: 620vh; }
+.quality-section[data-enhanced="true"] .quality-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.quality-section[data-enhanced="true"] .quality-list { position: relative; height: 100%; display: block; }
+.quality-section[data-enhanced="true"] .quality-item { position: absolute; inset: 0; display: block; }
+.quality-section[data-enhanced="true"] .quality-figure { position: absolute; top: calc(50% - min(21vw, 315px) + var(--header-h) / 3); right: 0; width: min(56vw, 840px); visibility: hidden; will-change: transform, opacity; }
+.quality-section[data-enhanced="true"] .quality-item[data-side="left"] .quality-figure { right: auto; left: 0; }
+.quality-section[data-enhanced="true"] .quality-figure img { animation: quality-float 7s ease-in-out infinite alternate; }
+.quality-section[data-enhanced="true"] .quality-item:nth-child(2n) .quality-figure img { animation-delay: -3.5s; }
+@keyframes quality-float { from { translate: 0 -7px; } to { translate: 0 7px; } }
+.quality-section[data-enhanced="true"] .quality-copy { position: absolute; top: 50%; left: 0; width: min(30em, 36%); translate: 0 -40%; transition: opacity 0.6s var(--ease), transform 0.9s var(--ease), visibility 0.6s; }
+.quality-section[data-enhanced="true"] .quality-item[data-side="left"] .quality-copy { left: auto; right: 0; }
+.quality-section[data-enhanced="true"] .quality-item[data-active="false"] .quality-copy { opacity: 0; visibility: hidden; transform: translateY(28px); }
+@media (max-width: 899px) {
+  .quality-section[data-enhanced="true"] .quality-track { height: 560vh; }
+  .quality-section[data-enhanced="true"] .quality-figure,
+  .quality-section[data-enhanced="true"] .quality-item[data-side="left"] .quality-figure { top: calc(var(--header-h) + 9svh); left: -16px; right: -16px; width: auto; }
+  .quality-section[data-enhanced="true"] .quality-copy,
+  .quality-section[data-enhanced="true"] .quality-item[data-side="left"] .quality-copy { top: auto; bottom: clamp(36px, 7vh, 72px); left: 0; right: 0; width: auto; translate: none; gap: 12px; }
+  .quality-item h3 { font-size: clamp(28px, 8vw, 40px); }
+  .quality-item p { font-size: 16px; }
 }
 
 /* ---------- Press band ---------- */

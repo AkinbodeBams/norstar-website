@@ -5,37 +5,51 @@
 // line before launch; no test figures are given until the owner supplies real results.
 import type { ProductId } from "../data/products";
 
-export interface Proof { product: ProductId; title: string; body: string }
+/** `image` N: public/media/standards/standard-N-{1600,900}.webp (scripts/prepare-standards-images.mjs).
+ *  `alt` describes the picture now in place: update it when a picture is replaced. */
+export interface Proof { product: ProductId; title: string; body: string; image: number; alt: string }
 
 export const PROOFS: Proof[] = [
   {
     product: "hollow-9inch",
     title: "Made to the standard.",
     body: "Our blocks are made to the Nigerian Industrial Standard (NIS) for concrete blocks, the benchmark the Standards Organisation of Nigeria (SON) inspects and tests against.",
+    image: 1,
+    alt: "A 9-inch concrete hollow block.",
   },
   {
     product: "stone-dust-9inch",
     title: "Strength you can test.",
     body: "Compressive strength is the figure the standard sets a minimum for. Batches are tested at accredited laboratories, and we aim above the minimum, not at it.",
+    image: 2,
+    alt: "A 9-inch stone-dust hollow block.",
   },
   {
     product: "lebanese-9inch",
     title: "Every batch starts with measured materials.",
     body: "Ordinary Portland cement, sharp sand free of clay, silt and organic matter, and clean water, proportioned on scales for every batch.",
+    image: 3,
+    alt: "A 9-inch Lebanese hollow block.",
   },
   {
     product: "interlock-block",
     title: "Vibrated and compacted.",
     body: "Each block is pressed and vibrated in the mould, so the mix fills every corner and every block leaves the machine the same.",
+    image: 4,
+    alt: "An interlock block.",
   },
   {
     product: "hexagon-paver",
     title: "Matured, not rushed.",
     body: "Fresh blocks rest shaded and moist for 7 to 14 days, watered at least twice a day, so the cement hydrates fully and the strength develops.",
+    image: 5,
+    alt: "A hexagon interlocking paver.",
   },
   {
     product: "square-paver",
     title: "Checked before it leaves.",
     body: "Every load is inspected for cracks, uneven faces and true dimensions, to nominal widths of 225 mm for 9‑inch and 150 mm for 6‑inch blocks.",
+    image: 6,
+    alt: "A split-face square paver.",
   },
 ];

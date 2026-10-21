@@ -9,6 +9,7 @@ dist/
 !.env.example
 !.env.example
 artifacts/bakes/
+artifacts/build-block-uses/
 .codex-qa/
 .playwright-mcp/
 *.log
