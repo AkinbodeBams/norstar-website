@@ -31,7 +31,7 @@ export function validateEnquiry(form: FormData): {
       .getAll("products")
       .filter(
         (v): v is string =>
-          typeof v === "string" && families.some((f) => f.id === v),
+          typeof v === "string" && (v === "other" || families.some((f) => f.id === v)),
       ),
   };
   if (!data.name) errors.name = "Please enter your name.";

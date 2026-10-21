@@ -1,0 +1,46 @@
+---
+import Header from './Header.astro';
+import PurposeFooter from './PurposeFooter.astro';
+---
+
+<Header home="/" />
+<main id="main" class="about-page">
+  <section class="about-hero section-width" aria-labelledby="about-title">
+    <div class="about-hero-copy">
+      <p class="eyebrow">About Norstar</p>
+      <h1 id="about-title" class="display">The work behind what gets built.</h1>
+      <p class="lede">Norstar makes concrete blocks and paving through BlockForge. We also work across engineering, procurement and construction, with particular attention to how work passes from one stage to the next.</p>
+      <a class="link-arrow" href="/our-solutions/">See our solutions</a>
+    </div>
+    <figure class="about-hero-image">
+      <img src="/media/hero/poster-1820.webp" alt="Concrete block-making machine" width="1820" height="1136" loading="eager" />
+      <figcaption>Norstar BlockForge</figcaption>
+    </figure>
+  </section>
+
+  <section class="about-work section-width" aria-labelledby="about-work-title">
+    <div class="about-work-intro">
+      <p class="eyebrow">What we do</p>
+      <h2 id="about-work-title">Materials and the work around them.</h2>
+      <p>A decision in the drawings affects what gets ordered and what arrives on site. We look at those handoffs alongside the materials themselves.</p>
+    </div>
+    <div class="about-work-list">
+      <article>
+        <span class="about-index">01 / BlockForge</span>
+        <div><h3>Blocks and paving for the build.</h3><p>Browse the concrete blocks and paving products we make, then tell us what your site needs and where it is.</p><a class="link-arrow" href="/#product-range">View the range</a></div>
+      </article>
+      <article>
+        <span class="about-index">02 / EPC</span>
+        <div><h3>A connected route from plan to site.</h3><p>Our solutions page sets out how engineering, procurement and construction hand work from one stage to the next.</p><a class="link-arrow" href="/our-solutions/">Explore our solutions</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="about-contact section-width" aria-labelledby="about-contact-title">
+    <p class="eyebrow">Talk to us</p>
+    <h2 id="about-contact-title">Tell us what you are working on.</h2>
+    <p>Share what you know so far. We can start with the materials, the site or a question about our work.</p>
+    <a class="button button-primary" href="/#enquiry">Make an enquiry <span aria-hidden="true">↗</span></a>
+  </section>
+</main>
+<PurposeFooter />

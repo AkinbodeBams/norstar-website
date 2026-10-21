@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 // ponytail: rebuild for each origin mode before checking generated output.
 import { execFileSync } from 'node:child_process';
@@ -16,12 +18,14 @@ for (const value of ['https://example.test', 'https://example.test/', '', 'http:
   assert.equal(accepted, valid, `SITE_URL validation: ${value}`);
 }
 
-const root = new URL('../dist/client/', import.meta.url);
+const root = process.env.SEO_BUILD_DIR
+  ? pathToFileURL(resolve(process.env.SEO_BUILD_DIR, 'client') + sep)
+  : new URL('../dist/client/', import.meta.url);
 const origin = process.argv[2] ? new URL(process.argv[2]).origin : '';
 const read = (path) => readFile(new URL(path, root), 'utf8');
 const ids = (await readdir(new URL('products/', root), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
 assert.equal(ids.length, 14);
-const routes = ['', 'epc/', ...ids.map((id) => `products/${id}/`)];
+const routes = ['', 'our-solutions/', 'about/', ...ids.map((id) => `products/${id}/`)];
 const robots = await read('robots.txt');
 const sitemap = await read('sitemap.xml');
 
@@ -57,8 +61,11 @@ for (const route of routes) {
 const product = await read('products/hollow-6inch/index.html');
 assert.match(product, /<title>6-inch concrete hollow block — Norstar BlockForge<\/title>/);
 assert.match(product, /Nominal width 150 mm\./);
-const epc = await read('epc/index.html');
-assert.match(epc, /Engineering, Procurement (?:&amp;|&#38;) Construction/);
+const epc = await read('our-solutions/index.html');
+assert.match(epc, /id="epc-title"/);
+assert.match(epc, /id="engineering"/);
+const about = await read('about/index.html');
+assert.match(about, /The work behind what gets built\./);
 assert.match(sitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
 const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
 assert.deepEqual(locations.sort(), origin ? routes.map((route) => `${origin}/${route}`).sort() : []);
@@ -71,4 +78,4 @@ if (origin) {
 }
 // Retired light theme: no light pages are built (the server 301-redirects old /light/ links).
 assert.equal(await readdir(new URL('light/', root)).then(() => true, () => false), false);
-console.log(`SEO checks passed: 16 pages, no light pages, theme canonicals, product metadata, JSON-LD, robots, sitemap (${origin || 'no production origin'}).`);
+console.log(`SEO checks passed: ${routes.length} pages, no light pages, theme canonicals, product metadata, JSON-LD, robots, sitemap (${origin || 'no production origin'}).`);

@@ -2,9 +2,8 @@
 interface Props { home?: string }
 const home = Astro.props.home ?? '';
 const links = [
-  [`${home}#meet-blockforge`, 'BlockForge'],
-  [`${home}#product-range`, 'Range'],
-  [`${home}#norstar`, 'About Norstar'],
+  ['/our-solutions/', 'Our solutions'],
+  ['/about/', 'About us'],
 ];
 ---
 <header class="site-header" data-site-header>

@@ -19,17 +19,17 @@ export async function deliverEnquiry(
     };
   const selected =
     data.products
-      .map((id) => families.find((f) => f.id === id)!.label)
+      .map((id) => id === "other" ? "Other enquiry" : families.find((f) => f.id === id)!.label)
       .join(", ") || "Not specified";
   const text = [
     `Name: ${data.name}`,
     `Contact: ${data.contact}`,
     `Company: ${data.company || "Not supplied"}`,
     `Delivery area: ${data.area}`,
-    `Products: ${selected}`,
+    `Enquiry about: ${selected}`,
     `Quantity: ${data.quantity || "Not supplied"}`,
     "",
-    data.details || "No additional project details.",
+    data.details || "No additional details.",
   ].join("\n");
   try {
     const response = await transport("https://api.resend.com/emails", {
@@ -41,7 +41,7 @@ export async function deliverEnquiry(
       body: JSON.stringify({
         from: config.from,
         to: [ENQUIRY_TO],
-        subject: `BlockForge project enquiry — ${data.name.replace(/[\r\n]/g, " ")}`,
+        subject: `Norstar enquiry — ${data.name.replace(/[\r\n]/g, " ")}`,
         text,
         ...(data.contact.includes("@") ? { reply_to: data.contact } : {}),
       }),

@@ -13,7 +13,6 @@ import { project } from '../scripts/map/project';
 const view = { x: -14, y: -9, w: 30, h: 19 };
 const toPath = (rings: number[][][]) => rings.map((r) => 'M' + r.map(([lon, lat]) => { const [x, y] = project(lon, lat); return `${x.toFixed(3)},${(-y).toFixed(3)}`; }).join('L') + 'Z').join('');
 const countries = shapes.countries.map((c) => ({ nigeria: c.name === 'Nigeria', d: c.polygons.map((p) => toPath(p)).join('') }));
-const coords = `${location.lat.toFixed(4)}° N, ${location.lon.toFixed(4)}° E`;
 
 // ---------- Street map (SVG) around the yard, in metres east/north of the pin ----------
 const M = { x: 111320 * Math.cos((location.lat * Math.PI) / 180), y: 110570 };
@@ -91,7 +90,6 @@ const water = (osm.water as number[][][]).filter(inView);
       <div class="findus-card" id="findus-card" data-map-card role="region" aria-label="Our location">
         <p class="eyebrow">Norstar BlockForge</p>
         <p class="findus-card-place">{address.lines.join(', ')}</p>
-        <p class="findus-card-coords">{coords}</p>
         <div class="findus-card-actions">
           <a class="button button-primary" href={location.maps} target="_blank" rel="noopener noreferrer">Get directions</a>
         </div>

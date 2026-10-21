@@ -34,7 +34,6 @@ if (hero) {
     // Leaving the hero: the image settles back and dims; the copy lifts away.
     gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } })
       .to("[data-hero-media]", { yPercent: 22, ease: "none", force3D: true }, 0)
-      .to("[data-hero-copy]", { yPercent: -18, opacity: 0, ease: "none" }, 0)
-      .to(".hero-rail", { opacity: 0, ease: "none" }, 0);
+      .to("[data-hero-copy]", { yPercent: -18, opacity: 0, ease: "none" }, 0);
   }
 }

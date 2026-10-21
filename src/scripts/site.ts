@@ -54,7 +54,29 @@ if (enquiry) addEventListener("click", (e) => {
 
 const header = document.querySelector<HTMLElement>("[data-site-header]");
 if (header) {
-  const update = () => header.classList.toggle("is-solid", scrollY > Math.min(120, innerHeight * 0.15));
+  let lastY = scrollY;
+  let travel = 0;
+  const update = () => {
+    const y = scrollY;
+    const beyondHero = y > Math.min(120, innerHeight * 0.15);
+    header.classList.toggle("is-solid", beyondHero);
+    if (!beyondHero || header.classList.contains("menu-open")) {
+      header.classList.remove("is-hidden");
+      travel = 0;
+    } else {
+      const delta = y - lastY;
+      if (Math.sign(delta) !== Math.sign(travel)) travel = 0;
+      travel += delta;
+      if (travel > 20) {
+        header.classList.add("is-hidden");
+        travel = 0;
+      } else if (travel < -20) {
+        header.classList.remove("is-hidden");
+        travel = 0;
+      }
+    }
+    lastY = y;
+  };
   addEventListener("scroll", update, { passive: true });
   update();
 
@@ -66,6 +88,7 @@ if (header) {
     e.preventDefault();
     const open = !header.classList.contains("menu-open");
     header.classList.toggle("menu-open", open);
+    if (open) header.classList.remove("is-hidden");
     toggle.setAttribute("aria-expanded", String(open));
   });
   header.querySelectorAll("[data-menu] a").forEach((a) => a.addEventListener("click", close));

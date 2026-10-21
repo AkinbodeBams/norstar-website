@@ -1,12 +1,32 @@
 ---
-const epcPath = '/epc/';
+const epcPath = '/our-solutions/';
 ---
 <section id="norstar" class="purpose" aria-labelledby="purpose-title">
   <div class="section-width purpose-layout">
-    <h2 id="purpose-title" class="display">Building a responsible supply chain.</h2>
     <div class="purpose-copy">
+      <h2 id="purpose-title" class="display">Building a responsible supply chain.</h2>
       <p class="lede">Norstar also works in engineering, procurement and construction. Read how we approach it.</p>
-      <a class="link-arrow" href={epcPath}>More about Norstar</a>
+      <a class="link-arrow" href={epcPath}>Explore our solutions</a>
+    </div>
+    <div class="hero-map" role="img" aria-label="Conceptual network linking Norstar with developers, engineers, contractors, procurement, artisans and corporate stakeholders" data-purpose-map>
+      <div class="hero-map-canvas" aria-hidden="true"></div>
+      <span class="orbit" aria-hidden="true"></span>
+      <span class="orbit" aria-hidden="true"></span>
+      <span class="orbit" aria-hidden="true"></span>
+      <span class="core"><img src="/images/norstar-logo-dark.svg" alt="" width="111" height="90" loading="lazy" /></span>
+      <span class="connector c1" aria-hidden="true"></span>
+      <span class="connector c2" aria-hidden="true"></span>
+      <span class="connector c3" aria-hidden="true"></span>
+      <span class="connector c4" aria-hidden="true"></span>
+      <span class="connector c5" aria-hidden="true"></span>
+      <span class="connector c6" aria-hidden="true"></span>
+      <span class="map-node n1">Developers</span>
+      <span class="map-node n2">Engineers</span>
+      <span class="map-node n3">Contractors</span>
+      <span class="map-node n4">Procurement</span>
+      <span class="map-node n5">Artisans</span>
+      <span class="map-node n6">Corporate stakeholders</span>
     </div>
   </div>
 </section>
+<script>import '../scripts/purpose-map';</script>

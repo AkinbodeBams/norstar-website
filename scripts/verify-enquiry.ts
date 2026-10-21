@@ -7,10 +7,11 @@ form.set("name", "Test project");
 form.set("contact", "+234 801 234 5678");
 form.set("area", "Lagos");
 form.append("products", "lebanese");
+form.append("products", "other");
 form.append("products", "unsupported");
 const { data, errors } = validateEnquiry(form);
 assert.deepEqual(errors, {});
-assert.deepEqual(data.products, ["lebanese"]);
+assert.deepEqual(data.products, ["lebanese", "other"]);
 form.set("contact", "invalid");
 assert.ok(validateEnquiry(form).errors.contact);
 form.set("contact", "test@example.com");
@@ -39,6 +40,7 @@ assert.deepEqual(payload.to, [ENQUIRY_TO]);
 assert.equal(ENQUIRY_TO, "info@norstang.com");
 assert.match(String(payload.text), /Lagos/);
 assert.match(String(payload.text), /Lebanese blocks/);
+assert.match(String(payload.text), /Enquiry about: Lebanese blocks, Other enquiry/);
 assert.equal(
   (
     await deliverEnquiry(
