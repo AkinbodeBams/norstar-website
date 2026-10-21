@@ -90,6 +90,13 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
       const first = products.find((p) => p.category === a.dataset.cat)!;
       choose(first.id);
     } else choose(a.dataset.productLink as ProductId);
+    // Bring the chosen product's view on screen if the tile sat above or below it.
+    const stage = $("[data-stage]").getBoundingClientRect();
+    const top = 96, bottom = innerHeight - 24;
+    if (stage.top < top || stage.bottom > bottom) {
+      const fit = stage.height <= bottom - top;
+      scrollBy({ top: fit ? (stage.top - top) - ((bottom - top) - stage.height) / 2 : stage.top - top, behavior: reduced.matches ? "auto" : "smooth" });
+    }
   });
   $$("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode as Mode)));
   $("[data-knock]").addEventListener("click", () => void studio?.knock());
@@ -104,7 +111,7 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
   $<HTMLInputElement>("[data-colour-custom]").addEventListener("input", (e) => applyColour((e.target as HTMLInputElement).value));
 
   // Enquiry: tick the family and seed the details without erasing typed text.
-  $("[data-product-enquiry]").addEventListener("click", () => {
+  const seedEnquiry = () => {
     const p = find(selected);
     const box = document.querySelector<HTMLInputElement>(`[name=products][value="${p.family}"]`);
     if (box) box.checked = true;
@@ -112,7 +119,8 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     const c = colour(p);
     const line = `I'm interested in the ${labelOf(p).toLowerCase()}${c ? ` (colour: ${colourName(c).toLowerCase()})` : ""}.`;
     if (details && !details.value.includes(line)) details.value = details.value ? `${details.value}\n${line}` : line;
-  });
+  };
+  $("[data-range-enquiry]").addEventListener("click", seedEnquiry);
 
   // 3D studio: loads near the viewport; reduced motion and failures keep the still.
   async function start() {
@@ -140,6 +148,12 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     }
   }
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { void start(); io.disconnect(); } }, { rootMargin: "500px" });
+
+  const stickyEnquire = $("[data-range-enquiry]");
+  let sectionVisible = false;
+  const syncSticky = () => { stickyEnquire.hidden = !sectionVisible; };
+  new IntersectionObserver(([e]) => { sectionVisible = e.isIntersecting; syncSticky(); }, { rootMargin: "-35% 0px -35% 0px" }).observe($(".studio"));
+
   // Warm the studio up early, in idle time after the hero film has played, so its one-off
   // setup (lighting environment, shaders) never lands mid-scroll.
   const warm = () => ("requestIdleCallback" in window ? requestIdleCallback(() => void start(), { timeout: 3000 }) : setTimeout(() => void start(), 500));

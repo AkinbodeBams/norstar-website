@@ -16,7 +16,6 @@ const spec = w && 'size' in current ? `${current.size.replace(' inch', '-inch')}
 <section id="product-range" class="range" aria-labelledby="range-title" data-range data-product={selected}>
   <div class="section-width range-head">
     <h2 id="range-title" class="display">Range</h2>
-    <p class="muted">Pick a product and turn it round to see it from every side. You can switch sizes and preview colours too.</p>
   </div>
 
   <div class="studio section-width">
@@ -47,6 +46,14 @@ const spec = w && 'size' in current ? `${current.size.replace(' inch', '-inch')}
         <div class="segmented" role="group" aria-label="View">
           <button type="button" data-mode="single" aria-pressed="true">Single</button>
           <button type="button" data-mode="stack" aria-pressed="false">Stack</button>
+        </div>
+        <div class="info-sizes info-sizes-stage" data-sizes hidden={sizeSiblings.length < 2}>
+          <div class="segmented" role="group" aria-label="Width">
+            {['9 inch', '6 inch'].map(s => {
+              const sib = sizeSiblings.find(p => 'size' in p && p.size === s) ?? current;
+              return <a href={href(sib.id)} data-size={s} data-product-link={sib.id} aria-current={'size' in current && current.size === s ? 'true' : undefined}>{s.replace(' inch', '″')}</a>;
+            })}
+          </div>
         </div>
         <button type="button" class="button button-primary button-small" data-knock hidden>Knock it over</button>
         <button type="button" class="button button-quiet button-small" data-rebuild hidden>Stack again</button>
@@ -86,9 +93,9 @@ const spec = w && 'size' in current ? `${current.size.replace(' inch', '-inch')}
         <div><dt>Nominal width</dt><dd data-spec-width>{spec}</dd></div>
       </dl>
 
-      <a class="button button-primary" href="#enquiry" data-product-enquiry>Enquire about this product</a>
       <p class="sr-only" role="status" aria-live="polite" data-product-status></p>
     </div>
   </div>
+  <a class="button button-primary range-enquire-sticky" href="#enquiry" data-range-enquiry hidden>Enquire about this product</a>
 </section>
 <script>import '../scripts/range';</script>

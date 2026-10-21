@@ -80,7 +80,6 @@ const water = (osm.water as number[][][]).filter(inView);
 
       <div class="findus-copy section-width">
         <div class="findus-intro">
-          <p class="eyebrow">Find us</p>
           <h2 id="findus-title" class="display">Visit us in Lekki.</h2>
           <address class="findus-address">{address.lines.map((line) => <span>{line}</span>)}</address>
           <a class="link-arrow" href={location.maps} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
