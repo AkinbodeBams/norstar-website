@@ -1,0 +1,58 @@
+---
+import Header from './Header.astro';
+import PurposeFooter from './PurposeFooter.astro';
+import Enquiry from './Enquiry.astro';
+import ContactMap from './ContactMap.astro';
+import { phone, email, address, location } from '../content/contact';
+import '../styles/contact.css';
+---
+
+<Header home="/" enquiry="#enquiry" />
+<main id="main" class="contact-page">
+  <section class="contact-hero" aria-labelledby="contact-title" data-contact-hero>
+    <div class="contact-hero-inner section-width">
+      <div class="contact-hero-copy">
+        <div class="contact-beat" data-contact-beat="0">
+          <p class="eyebrow">Contact Norstar</p>
+          <h1 id="contact-title" class="display">Give us<br />a ring<span class="contact-stop">.</span></h1>
+          <p class="contact-hero-lede">Have a question about blocks, paving or delivery? Tell us what you know so far. Rough numbers are fine.</p>
+          <div class="contact-hero-actions">
+            <a class="button button-primary" href={phone.href}>Call {phone.label}</a>
+            <a class="link-arrow" href="#enquiry">Write to us</a>
+          </div>
+          <p class="contact-hero-note">On site and need to check a size? Call us.</p>
+        </div>
+        <div class="contact-beat" data-contact-beat="1">
+          <p class="eyebrow">Prefer to write?</p>
+          <h2 class="display">Send it<br />in writing<span class="contact-stop">.</span></h2>
+          <p class="contact-hero-lede">Tell us what you are building and what you need. Quantities, sizes and a site address help, but none of it is required.</p>
+          <div class="contact-hero-actions">
+            <a class="button button-primary" href="#enquiry">Write to us</a>
+            <a class="link-arrow" href={`mailto:${email}`}>{email}</a>
+          </div>
+        </div>
+        <div class="contact-beat" data-contact-beat="2">
+          <p class="eyebrow">Or come and see us</p>
+          <h2 class="display">Find us<br />in Lekki<span class="contact-stop">.</span></h2>
+          <address class="contact-hero-lede">{address.lines.map((l) => <span>{l}</span>)}</address>
+          <div class="contact-hero-actions">
+            <a class="button button-primary" href={location.maps} target="_blank" rel="noopener noreferrer">Get directions</a>
+            <a class="link-arrow" href="#enquiry">Write to us</a>
+          </div>
+        </div>
+      </div>
+      <div class="contact-phone-wrap" aria-hidden="true">
+        <div class="contact-phone-glow"></div>
+        <ContactMap />
+        <div class="contact-phone-stage" data-contact-phone></div>
+        <div class="contact-phone-rings"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="contact-form-wrap">
+    <Enquiry />
+  </div>
+</main>
+<PurposeFooter />
+<script>import '../scripts/contact-phone';</script>

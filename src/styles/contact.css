@@ -1,0 +1,74 @@
+.contact-page { position: relative; }
+.contact-hero { position: relative; min-height: min(850px, 100svh); overflow: hidden; }
+.contact-hero[data-scroll-scene="true"] { height: 360svh; min-height: 0; overflow: clip; }
+.contact-hero-inner { position: relative; min-height: inherit; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; padding-block: calc(var(--header-h) + 8px) 56px; }
+.contact-hero[data-scroll-scene="true"] .contact-hero-inner { position: sticky; top: 0; height: 100svh; min-height: 0; }
+.contact-hero-copy { position: relative; z-index: 2; max-width: 600px; }
+.contact-hero .eyebrow { margin-bottom: clamp(14px, 2.4svh, 24px); }
+.contact-hero h1 { font-size: clamp(56px, min(7.8vw, 14svh), 124px); line-height: .93; letter-spacing: -.055em; }
+.contact-stop { color: var(--action); }
+.contact-hero-lede { max-width: 27em; margin-top: clamp(18px, 3svh, 40px); color: #c6d3e2; font-size: clamp(18px, 1.55vw, 22px); line-height: 1.55; }
+.contact-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: clamp(22px, 3.6svh, 36px); }
+.contact-hero-note { margin-top: clamp(18px, 3svh, 36px); color: var(--muted); font-size: 13px; letter-spacing: .03em; }
+.contact-beat + .contact-beat { margin-top: 90px; }
+.contact-beat h2 { font-size: clamp(56px, min(7.8vw, 14svh), 124px); line-height: .93; letter-spacing: -.055em; }
+address.contact-hero-lede { display: grid; gap: 2px; font-style: normal; color: var(--fg); }
+/* Enhanced: the three beats share one slot and the scroll cross-fades them (contact-phone.ts). */
+.contact-hero[data-scroll-scene="true"] .contact-hero-copy { display: grid; }
+.contact-hero[data-scroll-scene="true"] .contact-beat { grid-area: 1 / 1; margin-top: 0; opacity: var(--o, 0); transform: translateY(var(--y, 0)); will-change: opacity, transform; }
+.contact-hero[data-scroll-scene="true"] .contact-beat[inert] { pointer-events: none; }
+.contact-phone-wrap { position: relative; align-self: stretch; min-height: 500px; margin-right: -5vw; }
+.contact-phone-stage { position: absolute; inset: 0; z-index: 1; opacity: var(--phone-visible, 1); }
+.contact-phone-stage canvas { width: 100%; height: 100%; }
+.contact-phone-glow { position: absolute; inset: 9% 2% 3% 2%; border-radius: 50%; background: radial-gradient(ellipse, rgba(244, 205, 117, .065), rgba(3, 23, 58, 0) 68%); filter: blur(24px); }
+.contact-phone-rings { position: absolute; z-index: 0; left: 48%; top: 47%; width: min(40vw, 560px); aspect-ratio: 1; opacity: var(--phone-ring, 0); transform: translate(-50%, -50%) scale(var(--phone-ring-scale, 1)); pointer-events: none; }
+.contact-phone-rings i { position: absolute; inset: 0; border: 1px solid rgba(244, 205, 117, .13); border-radius: 50%; }
+.contact-phone-rings i:nth-child(2) { inset: 12%; }
+.contact-phone-rings i:nth-child(3) { inset: 24%; }
+.contact-map { position: absolute; inset: 0; z-index: 1; opacity: var(--map, 0); transform: scale(calc(1 + var(--map-zoom, .2))); visibility: hidden; pointer-events: none; }
+.contact-hero[data-scroll-scene="true"] .contact-map { visibility: visible; }
+.contact-map .findus-street { position: absolute; inset: 0; left: 0; width: 100%; height: 100%; }
+.contact-map .findus-credit { position: absolute; right: 4%; bottom: 3%; margin: 0; font-size: 11px; color: var(--muted); }
+.contact-map .findus-credit a { pointer-events: auto; }
+.contact-form-wrap { position: relative; }
+.contact-form-wrap .enquiry { padding-top: clamp(40px, 5vw, 80px); }
+@media (max-width: 900px) {
+  .contact-hero { min-height: 0; }
+  .contact-hero[data-scroll-scene="true"] { height: 330svh; }
+  .contact-hero-inner { min-height: 0; grid-template-columns: 1fr; padding-top: calc(var(--header-h) + 28px); padding-bottom: 92px; }
+  .contact-hero[data-scroll-scene="true"] .contact-hero-inner { padding-top: calc(var(--header-h) + 12px); padding-bottom: 28px; }
+  .contact-phone-wrap { grid-row: 1; min-height: clamp(320px, 47vw, 530px); margin: 0 -5vw -18px; }
+  .contact-hero[data-scroll-scene="true"] .contact-phone-wrap { min-height: clamp(230px, 34svh, 320px); }
+  .contact-hero-copy { grid-row: 2; }
+  .contact-hero-note { margin-top: 40px; }
+  .contact-beat + .contact-beat { margin-top: 64px; }
+  .contact-phone-rings { width: min(70vw, 520px); }
+}
+@media (max-width: 600px) {
+  .contact-hero-inner { padding-top: calc(var(--header-h) + 10px); padding-bottom: 72px; }
+  .contact-hero[data-scroll-scene="true"] .contact-hero-inner { padding-top: calc(var(--header-h) + 4px); padding-bottom: 20px; }
+  .contact-phone-wrap { min-height: 340px; margin: 0 -18px -8px; }
+  .contact-hero[data-scroll-scene="true"] .contact-phone-wrap { min-height: clamp(215px, 30svh, 270px); }
+  .contact-phone-rings { width: 74vw; }
+  .contact-hero h1, .contact-beat h2 { font-size: clamp(56px, 16vw, 88px); }
+  .contact-hero .eyebrow { margin-bottom: 16px; }
+  .contact-hero-lede { margin-top: 22px; }
+  .contact-hero-actions { align-items: flex-start; gap: 10px 24px; margin-top: 28px; }
+  .contact-hero-actions .button { width: 100%; }
+  .contact-hero-note { margin-top: 28px; }
+  .contact-hero[data-scroll-scene="true"] .contact-hero-note { margin-top: 16px; }
+}
+@media (max-width: 600px) and (max-height: 740px) {
+  .contact-hero[data-scroll-scene="true"] .contact-phone-wrap { min-height: 180px; }
+  .contact-hero[data-scroll-scene="true"] .contact-hero-note { display: none; }
+  .contact-hero[data-scroll-scene="true"] .contact-hero-lede { margin-top: 16px; }
+  .contact-hero[data-scroll-scene="true"] .contact-hero-actions { margin-top: 20px; }
+}
+@media (max-width: 360px) and (max-height: 620px) {
+  .contact-hero[data-scroll-scene="true"] .contact-hero-inner { padding-top: var(--header-h); padding-bottom: 8px; }
+  .contact-hero[data-scroll-scene="true"] .contact-phone-wrap { min-height: 118px; }
+  .contact-hero[data-scroll-scene="true"] h1, .contact-hero[data-scroll-scene="true"] .contact-beat h2 { font-size: 52px; }
+  .contact-hero[data-scroll-scene="true"] .contact-hero-lede { font-size: 15px; line-height: 1.42; margin-top: 12px; }
+  .contact-hero[data-scroll-scene="true"] .contact-hero-actions { margin-top: 12px; }
+  .contact-hero[data-scroll-scene="true"] .contact-hero-actions .button { min-height: 46px; }
+}

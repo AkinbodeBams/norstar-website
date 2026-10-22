@@ -1,9 +1,11 @@
 ---
-interface Props { home?: string }
+interface Props { home?: string; enquiry?: string }
 const home = Astro.props.home ?? '';
+const enquiry = Astro.props.enquiry ?? `${home}#enquiry`;
 const links = [
   ['/our-solutions/', 'Our solutions'],
   ['/about/', 'About us'],
+  ['/contact/', 'Contact us'],
 ];
 ---
 <header class="site-header" data-site-header>
@@ -13,10 +15,10 @@ const links = [
     </a>
     <nav class="site-nav" id="site-menu" aria-label="Main navigation" data-menu>
       {links.map(([href, label]) => <a href={href}>{label}</a>)}
-      <a class="nav-enquiry" href={`${home}#enquiry`}>Make an enquiry</a>
+      <a class="nav-enquiry" href={enquiry}>Make an enquiry</a>
     </nav>
     <div class="header-actions">
-      <a class="header-enquiry" href={`${home}#enquiry`}>Make an enquiry</a>
+      <a class="header-enquiry" href={enquiry}>Make an enquiry</a>
       <a class="menu-toggle" href="#site-menu" aria-controls="site-menu" aria-expanded="false" data-menu-toggle><span>Menu</span><i aria-hidden="true"></i></a>
     </div>
   </div>

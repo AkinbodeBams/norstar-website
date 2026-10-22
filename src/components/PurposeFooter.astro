@@ -18,24 +18,22 @@ const icons: Record<string, string> = {
           : <span class="is-soon" role="img" aria-label={`${s.label}, coming soon`} title={`${s.label}, coming soon`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[s.id]} /></span>}</li>)}
       </ul>
     </div>
-    <nav id="site-navigation" class="footer-col" aria-labelledby="footer-explore">
+    <nav id="site-navigation" class="footer-col footer-explore" aria-labelledby="footer-explore">
       <h2 id="footer-explore">Explore</h2>
       <a href={`${home}#meet-blockforge`}>BlockForge</a>
       <a href={`${home}#product-range`}>Product range</a>
       <a href="/our-solutions/">Our solutions</a>
       <a href="/about/">About us</a>
-      <a href="/about/#health-safety">Health and safety</a>
-      <a href={`${home}#enquiry`}>Make an enquiry</a>
-      <a href={`${home}#tab-review`}>Leave a review</a>
     </nav>
-    <div class="footer-col">
+    <div class="footer-col footer-visit">
       <h2>Visit</h2>
-      <address><a class="footer-address" href={address.maps} target="_blank" rel="noopener noreferrer">{address.lines.map(line => <span>{line}</span>)}<span class="footer-maps">Open in Google Maps</span></a></address>
+      <address><a class="footer-address" href={address.maps} target="_blank" rel="noopener noreferrer">{address.lines.map(line => <span>{line}</span>)}<span class="footer-maps">Open in Google <span class="footer-maps-tail">Maps <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 5.5 10.5M11 9.5V13H3V5h3.5" /></svg></span></span></a></address>
     </div>
     <div class="footer-col footer-talk">
       <h2>Talk to us</h2>
       <a class="footer-big" href={phone.href}>{phone.label}</a>
       <a class="footer-big" href={`mailto:${email}`}>{email}</a>
+      <a href="/contact/">Contact us</a>
     </div>
   </div>
   <div class="section-width footer-base">
