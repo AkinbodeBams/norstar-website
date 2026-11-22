@@ -1,9 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "norstar-continuous-3d",
-  "account_id": "a74f65be30c4977205ab033bac28d59f",
+  "name": "norstar-web",
+  "account_id": "199857b51e41c2b41129f61913590b40",
   "compatibility_date": "2026-10-19",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "kv_namespaces": [{ "binding": "SESSION", "id": "ec438a7baa704999836f5f86ca25acd7" }]
+   "observability": {
+    "enabled": true
+  },
+ 
 }

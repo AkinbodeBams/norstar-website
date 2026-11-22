@@ -55,7 +55,7 @@ if (root) {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!form.reportValidity()) return;
-    status.textContent = "Reviews are not open on the website yet, so nothing was sent. You can email your review to info@norstang.com.";
+    status.textContent = "Reviews are not open on the website yet, so nothing was sent. You can email your review to info@norstabf.com.";
     status.focus();
   });
 }

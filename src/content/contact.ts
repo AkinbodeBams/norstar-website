@@ -1,6 +1,6 @@
 // Norstar contact details shown in the footer. Supplied by the owner, 19 Oct 2026.
 // A social link with an empty href renders as a dimmed "coming soon" icon, not a link.
-export const email = 'info@norstang.com';
+export const email = 'info@norstabf.com';
 
 export const phone = { label: '+234 903 701 1471', href: 'tel:+2349037011471' };
 

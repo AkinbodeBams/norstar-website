@@ -46,7 +46,7 @@ Reduced motion disposes the 3D viewer and stops the particle transitions. Family
 
 ## Implemented: Enquiry handling; live delivery pending configuration
 
-The form uses labelled fields, native required validation, a shared contact validator, accessible field errors, sending state and a server endpoint. Failed submissions keep the visitor's details. The user-confirmed recipient is info@norstang.com. The server requires a Resend key and verified sender; it returns a clear 503 when unconfigured and never simulates successful delivery. Mock transport checks cover provider acceptance, missing receipts, rejection and network failure. No real emails were sent during verification.
+The form uses labelled fields, native required validation, a shared contact validator, accessible field errors, sending state and a server endpoint. Failed submissions keep the visitor's details. The user-confirmed recipient is info@norstabf.com. The server requires a Resend key and verified sender; it returns a clear 503 when unconfigured and never simulates successful delivery. Mock transport checks cover provider acceptance, missing receipts, rejection and network failure. No real emails were sent during verification.
 
 ## Delivery notes
 

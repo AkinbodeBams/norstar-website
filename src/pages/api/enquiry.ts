@@ -31,7 +31,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       escape,
     );
     return new Response(
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Norstar — Enquiry</title><style>body{margin:0;padding:48px 24px;background:#041e3b;color:white;font:18px/1.6 Arial,sans-serif}main{max-width:640px;margin:10vh auto}h1{font-size:36px}a{color:#f4cd75;display:inline-block;margin:16px 24px 0 0}a:focus{outline:3px solid #e3952a;outline-offset:5px}</style></head><body><main><h1>${body.ok ? "Enquiry sent." : "Enquiry not sent."}</h1>${messages.map((message) => `<p>${message}</p>`).join("")}<a href="/#enquiry">Return to the enquiry form</a><a href="mailto:info@norstang.com">Email info@norstang.com</a></main></body></html>`,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Norstar — Enquiry</title><style>body{margin:0;padding:48px 24px;background:#041e3b;color:white;font:18px/1.6 Arial,sans-serif}main{max-width:640px;margin:10vh auto}h1{font-size:36px}a{color:#f4cd75;display:inline-block;margin:16px 24px 0 0}a:focus{outline:3px solid #e3952a;outline-offset:5px}</style></head><body><main><h1>${body.ok ? "Enquiry sent." : "Enquiry not sent."}</h1>${messages.map((message) => `<p>${message}</p>`).join("")}<a href="/#enquiry">Return to the enquiry form</a><a href="mailto:info@norstabf.com">Email info@norstabf.com</a></main></body></html>`,
       { status, headers },
     );
   };
@@ -95,7 +95,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return respond(429, {
       ok: false,
       message:
-        "Please wait a few minutes before sending another enquiry, or email info@norstang.com.",
+        "Please wait a few minutes before sending another enquiry, or email info@norstabf.com.",
     });
   const config = {
     apiKey: process.env.RESEND_API_KEY || import.meta.env.RESEND_API_KEY,

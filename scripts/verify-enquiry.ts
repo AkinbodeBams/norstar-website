@@ -37,7 +37,7 @@ assert.equal((await deliverEnquiry(data, {}, mock)).status, 503);
 assert.equal(calls, 0);
 assert.equal((await deliverEnquiry(data, config, mock)).ok, true);
 assert.deepEqual(payload.to, [ENQUIRY_TO]);
-assert.equal(ENQUIRY_TO, "info@norstang.com");
+assert.equal(ENQUIRY_TO, "info@norstabf.com");
 assert.match(String(payload.text), /Lagos/);
 assert.match(String(payload.text), /Lebanese blocks/);
 assert.match(String(payload.text), /Enquiry about: Lebanese blocks, Other enquiry/);

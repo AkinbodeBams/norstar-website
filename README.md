@@ -63,7 +63,7 @@ Without SITE_URL, all pages emit `noindex, nofollow`, robots disallows crawling,
 
 ## Enquiry connection still pending
 
-The recipient is the user-supplied **info@norstang.com**. Set server-only `RESEND_API_KEY` and `ENQUIRY_FROM` using a verified sender in your Resend account. `.env.example` provides the names. Astro development reads `.env`; for production, inject these environment variables in the host (or run Node with `--env-file=.env`). No provider account was created and no real email was sent during verification.
+The recipient is the user-supplied **info@norstabf.com**. Set server-only `RESEND_API_KEY` and `ENQUIRY_FROM` using a verified sender in your Resend account. `.env.example` provides the names. Astro development reads `.env`; for production, inject these environment variables in the host (or run Node with `--env-file=.env`). No provider account was created and no real email was sent during verification.
 
 Until those values exist, a valid submission returns HTTP 503 with a clear “not sent” message and retains the visitor's input. A successful UI confirmation requires an accepted provider response containing a receipt ID. The transport is isolated in `src/lib/enquiry-delivery.ts` if another mail service is preferred.
 

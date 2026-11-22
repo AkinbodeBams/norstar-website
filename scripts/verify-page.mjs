@@ -104,7 +104,7 @@ for (const width of [390, 768, 1440])
     );
     // Keep future runs safe even after real provider credentials are configured.
     // Server-side delivery boundaries are covered by verify:enquiry with a mock transport.
-    await page.route("**/api/enquiry", route => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false, message: "Online enquiries are temporarily unavailable. Please email info@norstang.com; your form has not been sent." }) }));
+    await page.route("**/api/enquiry", route => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false, message: "Online enquiries are temporarily unavailable. Please email info@norstabf.com; your form has not been sent." }) }));
     await page.locator("[name=name]").fill("Browser verification");
     await page.locator("[name=contact]").fill("invalid contact");
     await page.locator("[name=area]").fill("Lagos");
