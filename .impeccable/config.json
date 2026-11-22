@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "c:/Users/bbamz/Documents/projects/norstar/website/src/styles/global.css"
+        ],
+        "createdAt": "2026-11-22T21:58:51.828Z",
+        "reason": "Owner-approved design system: Manrope headings, Inter body, IBM Plex Mono mono — documented in AGENTS.md and IMPLEMENTATION_HANDOFF.md"
+      }
+    ]
+  }
+}

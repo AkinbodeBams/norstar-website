@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import WelcomeOverlay from '../components/WelcomeOverlay.astro';
 interface Props { title?: string; description?: string }
 const { title = 'Norstar — Building the future. Shaping tomorrow.', description = 'Concrete blocks and paving products from Norstar BlockForge, a Norstar company.' } = Astro.props;
 const path = Astro.url.pathname || '/';
@@ -44,14 +45,15 @@ const organization = Astro.site ? JSON.stringify({
     <link rel="icon" type="image/svg+xml" href="/images/norstar-logo-light.svg" />
     <link rel="preload" href="/fonts/manrope-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
-    <script is:inline>
-      document.documentElement.classList.add('js');
-      // Hero comparison (continuous edition): ?hero=3d replaces the hero film with the live 3D blocks.
-      if (/[?&]hero=3d(&|$)/.test(location.search)) document.documentElement.dataset.heroMode = '3d';
-    </script>
+   <script is:inline>
+  document.documentElement.classList.add('js', 'is-welcome');
+  if (/[?&]hero=3d(&|$)/.test(location.search)) document.documentElement.dataset.heroMode = '3d';
+</script>
+    
   </head>
   <body>
     <div class="atmosphere" aria-hidden="true"></div>
+    <WelcomeOverlay />
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
     <script>

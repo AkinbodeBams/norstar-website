@@ -59,7 +59,81 @@ p { line-height: 1.6; }
 .skip-link { position: fixed; z-index: 100; left: 16px; top: -60px; padding: 12px 18px; background: var(--action); color: var(--action-ink); font-weight: 600; }
 .skip-link:focus { top: 16px; }
 .desktop-only { display: inline; }
+/* ---------- Welcome overlay (classic glass) ---------- */
+/* Visible from first paint when JS is on; hidden entirely without JS. The page is scroll-locked
+   until welcome-overlay.ts removes .is-welcome. */
+html.is-welcome, html.is-welcome body { overflow: hidden; }
+html:not(.js) .welcome-overlay { display: none; }
 
+.welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 70% 25%, #072251 0%, transparent 100%),
+    radial-gradient(50% 45% at 25% 80%, #041a44 0%, transparent 100%),
+    #01112d;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  color: var(--fg);
+  /* Failsafe: if the script never runs, the overlay still gets out of the way. */
+  animation: welcome-failsafe 0.6s ease 8s forwards;
+}
+@keyframes welcome-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+/* Soft light behind the glass so the blur has something to catch */
+.welcome-orb { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; }
+.welcome-orb-a { width: 38vmax; height: 38vmax; left: 12%; top: 8%; background: rgba(74, 128, 196, 0.35); animation: welcome-drift 9s ease-in-out infinite alternate; }
+.welcome-orb-b { width: 26vmax; height: 26vmax; right: 10%; bottom: 6%; background: rgba(244, 205, 117, 0.16); animation: welcome-drift 11s ease-in-out infinite alternate-reverse; }
+@keyframes welcome-drift { from { transform: translate3d(-3%, -2%, 0); } to { transform: translate3d(4%, 3%, 0); } }
+
+.welcome-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: min(440px, calc(100% - 40px));
+  padding: 52px 40px 36px;
+  border-radius: 6px;
+  border: 1px solid rgba(244, 205, 117, 0.3);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03) 60%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 30px 80px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+/* A faint inner frame for the classic, engraved feel */
+.welcome-card::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(244, 205, 117, 0.12); border-radius: 3px; pointer-events: none; }
+
+.welcome-logo { width: 104px; height: auto; }
+
+.welcome-rule { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 240px; }
+.welcome-rule i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(244, 205, 117, 0.7)); }
+.welcome-rule i:last-child { background: linear-gradient(270deg, transparent, rgba(244, 205, 117, 0.7)); }
+.welcome-rule b { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); }
+
+.welcome-tagline { font: 600 15px/1.2 Manrope, Inter, sans-serif; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); margin-right: -0.26em; }
+.welcome-sub { font: 400 14px/1.4 Inter, system-ui, sans-serif; color: var(--muted); letter-spacing: 0.02em; }
+
+.welcome-progress { width: 100%; max-width: 200px; height: 1px; margin-top: 10px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.welcome-progress-bar { display: block; height: 100%; width: 0%; background: var(--gold); }
+
+/* Hidden until the script reveals them, but only when JS is on */
+.js .welcome-card, .js .welcome-logo, .js .welcome-rule i, .js .welcome-rule b,
+.js .welcome-tagline, .js .welcome-sub { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-orb { animation: none; }
+}
+@media (max-width: 480px) {
+  .welcome-card { padding: 40px 24px 28px; }
+  .welcome-tagline { font-size: 13px; }
+}
 /* ---------- Type ---------- */
 .display { font-size: clamp(40px, 5.4vw, 84px); line-height: 1; letter-spacing: -0.035em; font-weight: 680; text-wrap: balance; }
 .lede { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.5; color: var(--fg); max-width: 34em; }

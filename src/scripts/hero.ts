@@ -3,10 +3,19 @@
 // on its first frame) and loops while the hero is on screen.
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { afterWelcome } from "./welcome";
+
+
 
 gsap.registerPlugin(ScrollTrigger);
 const hero = document.querySelector<HTMLElement>("[data-hero]");
+
 if (hero) {
+  // before
+requestAnimationFrame(() => hero.classList.add("is-in"));
+
+// after
+afterWelcome(() => requestAnimationFrame(() => hero.classList.add("is-in")));
   const video = hero.querySelector<HTMLVideoElement>("[data-hero-video]")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;

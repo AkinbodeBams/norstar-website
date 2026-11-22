@@ -2,7 +2,7 @@
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
+import { afterWelcome } from "./welcome";
 gsap.registerPlugin(ScrollTrigger);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -16,24 +16,44 @@ if (!reduced && !document.documentElement.hasAttribute("data-capture")) {
   document.documentElement.classList.add("has-lenis");
 }
 
+// Hold scrolling (and anything that should wait for the reveal) until the welcome overlay is gone.
+// welcome-overlay.ts removes `is-welcome` synchronously when there is no overlay, so check the
+// class as well as listening for the event.
+// const afterWelcome = (fn: () => void) => {
+//   if (!document.documentElement.classList.contains("is-welcome")) fn();
+//   else addEventListener("welcome:done", fn, { once: true });
+// };
+
+if (document.documentElement.classList.contains("is-welcome")) {
+  lenis?.stop(); // Lenis drives window.scrollTo, so overflow: hidden alone does not stop it
+  afterWelcome(() => {
+    lenis?.start();
+    ScrollTrigger.refresh(); // the pinned tracks have their full height by now
+  });
+}
+
 // Arriving from another page at /#section: the browser jumps while the HTML is parsed, before
 // the scripts give the pinned tracks their full height, so it lands short. Once the page has
-// loaded, land again on the target, exactly as an in-page link would (unless the visitor has
-// already scrolled, or this is a reload / back-forward, which restore their own position).
+// loaded (and the welcome has cleared), land again on the target, exactly as an in-page link
+// would (unless the visitor has already scrolled, or this is a reload / back-forward, which
+// restore their own position).
 const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
 const hashTarget = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
 if (hashTarget && (!nav || nav.type === "navigate")) {
   let moved = false;
   const stop = () => (moved = true);
-  for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, stop, { once: true, passive: true });
+  // Only input after the welcome counts as the visitor taking over.
+  afterWelcome(() => {
+    for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, stop, { once: true, passive: true });
+  });
   const land = () => {
     if (moved) return;
     ScrollTrigger.refresh();
     if (lenis) lenis.scrollTo(hashTarget, { offset: -72, immediate: true, force: true });
     else hashTarget.scrollIntoView({ behavior: "instant", block: "start" });
   };
-  if (document.readyState === "complete") requestAnimationFrame(land);
-  else addEventListener("load", () => requestAnimationFrame(land), { once: true });
+  if (document.readyState === "complete") afterWelcome(() => requestAnimationFrame(land));
+  else addEventListener("load", () => afterWelcome(() => requestAnimationFrame(land)), { once: true });
 }
 
 // Links to the enquiry form and the range jump straight there. The pinned scroll tracks above
@@ -104,21 +124,24 @@ if (header) {
 }
 
 // Section reveals: headings wipe up out of a mask, the copy and panels around them follow in
-// a short stagger as each block enters the screen. Elements already on screen show at once.
+// a short stagger as each block enters the screen. Elements already on screen show at once
+// (once the welcome overlay has cleared, so the reveal is seen rather than played behind it).
 if (!reduced) {
   const groups = [".range-head", ".studio", ".quality-heading", ".quality-contact", ".purpose-layout", ".enquiry-tabs", ".enquiry-intro", ".findus-intro", ".footer-grid"];
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
   }, { rootMargin: "0px 0px -12% 0px" });
+  const items: HTMLElement[] = [];
   for (const group of document.querySelectorAll<HTMLElement>(groups.join(","))) {
     [...group.children].forEach((el, i) => {
       const item = el as HTMLElement;
-      item.classList.add("reveal");
+      item.classList.add("reveal"); // hidden straight away, so nothing flashes
       item.style.setProperty("--i", String(Math.min(i, 6)));
-      io.observe(item);
+      items.push(item);
     });
   }
   document.documentElement.classList.add("has-reveal");
+  afterWelcome(() => items.forEach((item) => io.observe(item)));
 }
 
 // The particle field and the atmosphere load once the page is idle, so they never delay the hero.
