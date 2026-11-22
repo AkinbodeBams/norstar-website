@@ -39,6 +39,6 @@
     "tsx": "^4.23.15",
     "typescript": "latest",
     "world-atlas": "^2.0.2",
-    "wrangler": "^4.151.2"
+    "wrangler": "^4.166.0"
   }
 }
