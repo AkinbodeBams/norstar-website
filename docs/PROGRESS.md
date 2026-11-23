@@ -79,7 +79,7 @@ Restored the no-domain build and reran SEO assertions successfully. Stopped this
 
 **Phase 5 — Enquiry live delivery**
 - Configure `RESEND_API_KEY` and `ENQUIRY_FROM` (verified sender) in hosting environment; add to `.env` for local testing
-- Test a real submission reaches `info@norstabf.com` with all fields (plain text + HTML)
+- Test a real submission reaches `info@norstarbf.com` with all fields (plain text + HTML)
 - Verify success message replaces form with "Send another enquiry" preserving no data; failure preserves input
 - Ensure honeypot and rate-limit still function; no API key in client bundle
 
@@ -127,7 +127,7 @@ Verification passed before later-section implementation began: 390, 768 and 1440
 
 1. The Forge: historically, static film placeholder replaced the rejected particle prototype. Phase 3 scroll-controlled film was implemented on 18 October 2026; see current entry above. Hero remains independent.
 2. Product range: five families, ten size variants, drag and keyboard rotation, 1.3-second real-mesh dissolve/reform selection. Native links resolve to twenty prerendered theme/product pages without JavaScript.
-3. Enquiry: labelled form, client/server validation, field errors, sending state and real provider response handling. User-confirmed destination: info@norstabf.com. Live delivery is still pending `RESEND_API_KEY` and a verified `ENQUIRY_FROM`; unconfigured submissions explicitly say they were not sent. Input is retained on failure. No real email was sent during verification.
+3. Enquiry: labelled form, client/server validation, field errors, sending state and real provider response handling. User-confirmed destination: info@norstarbf.com. Live delivery is still pending `RESEND_API_KEY` and a verified `ENQUIRY_FROM`; unconfigured submissions explicitly say they were not sent. Input is retained on failure. No real email was sent during verification.
 
 The wider Norstar purpose section and footer are present. “Building a responsible supply chain” belongs there.
 

@@ -14,7 +14,7 @@ export type CategoryId = (typeof categories)[number]["id"];
 export const families = [
   { id: "hollow", label: "Hollow blocks" },
   { id: "stone-dust", label: "Stone-dust blocks" },
-  { id: "lebanese", label: "Lebanese blocks" },
+  { id: "Porous", label: "Porous blocks" },
   { id: "interlock", label: "Interlocking blocks and pavers" },
   { id: "paver", label: "Square pavers" },
 ] as const;
@@ -40,8 +40,8 @@ export const products = [
   { id: "hollow-6inch", type: "concrete", category: "hollow", family: "hollow", name: "Concrete hollow block", size: "6 inch", form: "Light speckled concrete. Two cores, with two rounded grooves on each end." },
   { id: "stone-dust-9inch", type: "stone", category: "hollow", family: "stone-dust", name: "Stone-dust hollow block", size: "9 inch", form: "Darker, fine-grained stone-dust concrete. Two cores and plain ends." },
   { id: "stone-dust-6inch", type: "stone", category: "hollow", family: "stone-dust", name: "Stone-dust hollow block", size: "6 inch", form: "Darker, fine-grained stone-dust concrete. Two cores and plain ends." },
-  { id: "lebanese-9inch", type: "lebanese", category: "hollow", family: "lebanese", name: "Lebanese hollow block", size: "9 inch", form: "Thirteen leaf-shaped cores in three staggered rows, with a centre notch on each end." },
-  { id: "lebanese-6inch", type: "lebanese", category: "hollow", family: "lebanese", name: "Lebanese hollow block", size: "6 inch", form: "Nine leaf-shaped cores in two staggered rows, with a centre notch on each end." },
+  { id: "lebanese-9inch", type: "lebanese", category: "hollow", family: "Porous", name: "Porous block", size: "9 inch", form: "Thirteen leaf-shaped cores in three staggered rows, with a centre notch on each end." },
+  { id: "lebanese-6inch", type: "lebanese", category: "hollow", family: "Porous", name: "Porous block", size: "6 inch", form: "Nine leaf-shaped cores in two staggered rows, with a centre notch on each end." },
   { id: "interlock-block", type: "iblock", category: "interlocking", family: "interlock", name: "Interlock block", form: "Solid block with two grooves on each end and a channel along the top.", colour: "#555a5f" },
   { id: "ishape-paver", type: "ishape", category: "interlocking", family: "interlock", name: "I-shape paver", form: "Interlocking paver with an I-shaped outline and rounded edges.", colour: "#a3a3a3" },
   { id: "zigzag-paver", type: "zigzag", category: "interlocking", family: "interlock", name: "Zigzag paver", form: "Interlocking paver with a stepped zigzag outline.", colour: "#a3a3a3" },

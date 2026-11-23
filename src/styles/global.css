@@ -155,7 +155,7 @@ html:not(.js) .welcome-overlay { display: none; }
 html[data-hero-mode="3d"] .hero-media { display: none; }
 html[data-hero-mode="3d"][data-tier="static"] .hero-media { display: block; }
 .hero-body { position: absolute; left: 0; right: 0; bottom: clamp(84px, 13vh, 140px); }
-.hero-title { font-size: clamp(50px, 8vw, 132px); line-height: 0.94; letter-spacing: -0.045em; font-weight: 720; max-width: 11.5em; }
+.hero-title { font-size: clamp(40px, 8vw, 90px); line-height: 0.94; letter-spacing: -0.045em; font-weight: 720; max-width: 11.5em; }
 .hero-title .line { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
 .hero-title .line > span { display: block; transition: transform 1.25s var(--ease); }
 .js .hero:not(.is-in) .hero-title .line > span { transform: translateY(108%); }

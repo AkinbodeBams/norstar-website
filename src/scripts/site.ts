@@ -6,24 +6,19 @@ import { afterWelcome } from "./welcome";
 gsap.registerPlugin(ScrollTrigger);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Smooth wheel scrolling (touch keeps native momentum). Anchor links glide too.
+// Smooth wheel scrolling (touch keeps native momentum). No `anchors` option: Lenis would
+// intercept links like /#product-range on other pages and just append the hash to the current URL.
+// Same-page anchor links are handled below instead.
 let lenis: Lenis | undefined;
 if (!reduced && !document.documentElement.hasAttribute("data-capture")) {
-  lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: { offset: -72 } });
+  lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95 });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
   document.documentElement.classList.add("has-lenis");
 }
 
-// Hold scrolling (and anything that should wait for the reveal) until the welcome overlay is gone.
-// welcome-overlay.ts removes `is-welcome` synchronously when there is no overlay, so check the
-// class as well as listening for the event.
-// const afterWelcome = (fn: () => void) => {
-//   if (!document.documentElement.classList.contains("is-welcome")) fn();
-//   else addEventListener("welcome:done", fn, { once: true });
-// };
-
+// Hold scrolling until the welcome overlay is gone.
 if (document.documentElement.classList.contains("is-welcome")) {
   lenis?.stop(); // Lenis drives window.scrollTo, so overflow: hidden alone does not stop it
   afterWelcome(() => {
@@ -79,6 +74,20 @@ addEventListener("click", (e) => {
   requestAnimationFrame(jump); // pins settle after the first refresh; land once more
   history.pushState(null, "", url.hash);
 }, { capture: true });
+
+// Glide to other in-page anchors. Links to a different page are left to the browser.
+addEventListener("click", (e) => {
+  if (!lenis) return;
+  const a = (e.target as Element | null)?.closest?.("a");
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || url.pathname !== location.pathname || url.hash.length < 2) return;
+  const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+  if (!target) return;
+  e.preventDefault();
+  lenis.scrollTo(target, { offset: -72 });
+  history.pushState(null, "", url.hash);
+});
 
 const header = document.querySelector<HTMLElement>("[data-site-header]");
 if (header) {

@@ -75,7 +75,7 @@ const water = (osm.water as number[][][]).filter(inView);
       <div class="findus-canvas" data-map-canvas data-state="static" aria-hidden="true"></div>
       <div class="findus-labels" aria-hidden="true" data-map-labels></div>
       <span class="findus-pin" data-anchor="pin" aria-hidden="true">
-        <span class="findus-pin-chip">Norstar BlockForge <span>Lekki Scheme II, Ajah</span></span>
+        <span class="findus-pin-chip">Norstar BlockForge <span>Lekki</span></span>
       </span>
 
       <div class="findus-copy section-width">
@@ -88,7 +88,7 @@ const water = (osm.water as number[][][]).filter(inView);
 
       <div class="findus-card" id="findus-card" data-map-card role="region" aria-label="Our location">
         <p class="eyebrow">Norstar BlockForge</p>
-        <p class="findus-card-place">{address.lines.join(', ')}</p>
+        <!-- <p class="findus-card-place">{address.lines.join(', ')}</p> -->
         <div class="findus-card-actions">
           <a class="button button-primary" href={location.maps} target="_blank" rel="noopener noreferrer">Get directions</a>
         </div>

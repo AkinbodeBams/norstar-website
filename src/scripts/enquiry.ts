@@ -54,7 +54,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>(
       }
     } catch {
       status.textContent =
-        "We could not confirm delivery. Your details are still here. Please try again or email info@norstabf.com.";
+        "We could not confirm delivery. Your details are still here. Please try again or email info@norstarbf.com.";
       status.dataset.result = "error";
       status.focus();
     } finally {

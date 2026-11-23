@@ -1,11 +1,11 @@
 // Norstar contact details shown in the footer. Supplied by the owner, 19 Oct 2026.
 // A social link with an empty href renders as a dimmed "coming soon" icon, not a link.
-export const email = 'info@norstabf.com';
+export const email = 'info@norstarbf.com';
 
 export const phone = { label: '+234 903 701 1471', href: 'tel:+2349037011471' };
 
 export const address = {
-  lines: ['Afolabi Bolaji Drive', 'Lekki Scheme II, Ajah', 'Lekki, Lagos State'],
+  lines: ['Afolabi Bolaji Dr, Lekki', 'Eti-Osa', 'Lagos State'],
   maps: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Afolabi Bolaji Drive, Lekki Scheme II, Ajah, Lekki, Lagos State, Nigeria'),
 };
 

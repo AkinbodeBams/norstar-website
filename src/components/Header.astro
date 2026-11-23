@@ -3,9 +3,10 @@ interface Props { home?: string; enquiry?: string }
 const home = Astro.props.home ?? '';
 const enquiry = Astro.props.enquiry ?? `${home}#enquiry`;
 const links = [
-  ['/our-solutions/', 'Our solutions'],
-  ['/about/', 'About us'],
-  ['/contact/', 'Contact us'],
+  ['/#product-range', 'Products'],
+  ['/#standards', 'Quality testing'],
+  ['/#', 'Delivery'],
+ 
 ];
 ---
 <header class="site-header" data-site-header>
@@ -15,11 +16,25 @@ const links = [
     </a>
     <nav class="site-nav" id="site-menu" aria-label="Main navigation" data-menu>
       {links.map(([href, label]) => <a href={href}>{label}</a>)}
-      <a class="nav-enquiry" href={enquiry}>Make an enquiry</a>
+      <a class="nav-enquiry" href={enquiry}>Request a Quote</a>
     </nav>
     <div class="header-actions">
-      <a class="header-enquiry" href={enquiry}>Make an enquiry</a>
+      <a class="header-enquiry" href={enquiry}>Request a Quote</a>
       <a class="menu-toggle" href="#site-menu" aria-controls="site-menu" aria-expanded="false" data-menu-toggle><span>Menu</span><i aria-hidden="true"></i></a>
     </div>
   </div>
 </header>
+<script is:inline>
+  // Links to another page are the browser's job: stop every other script from treating
+  // "/#section" as an in-page anchor, then navigate.
+  addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var u = new URL(a.href, location.href);
+    if (u.origin === location.origin && u.pathname !== location.pathname) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      location.assign(u.href);
+    }
+  }, true);
+</script>

@@ -15,5 +15,10 @@ const { selected } = Astro.props;
 ---
 <Header />
 <Hero />
-<main id="main"><BuildStory /><BlockUses /><ProductRange selected={selected} /><Standards /><Purpose /><FindUs /><Enquiry /><slot /></main>
+<main id="main">
+    <ProductRange selected={selected} />
+    <Standards />
+    <BuildStory />
+    <BlockUses />
+    <Purpose /><FindUs /><Enquiry /><slot /></main>
 <PurposeFooter />

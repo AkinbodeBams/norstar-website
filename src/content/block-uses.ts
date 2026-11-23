@@ -17,7 +17,7 @@ export const USE_CASES: { product: ProductId; title: string; body: string }[] = 
   {
     product: "lebanese-9inch",
     title: "Rooms within a bigger frame.",
-    body: "Lebanese hollow blocks are walling blocks for partitions and for filling the spaces between concrete columns. They can be laid as single- or double-leaf walls, whichever the building’s design calls for.",
+    body: "Porous blocks are walling blocks for partitions and for filling the spaces between concrete columns. They can be laid as single- or double-leaf walls, whichever the building’s design calls for.",
   },
   {
     product: "hexagon-paver",

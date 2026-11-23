@@ -45,6 +45,6 @@ export function validateEnquiry(form: FormData): {
     errors.contact = "Please enter a valid email address or phone number.";
   if (text("website", 200))
     errors.form =
-      "Unable to accept this enquiry. Please email info@norstabf.com.";
+      "Unable to accept this enquiry. Please email info@norstarbf.com.";
   return { data, errors };
 }

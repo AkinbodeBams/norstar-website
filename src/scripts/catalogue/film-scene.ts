@@ -347,7 +347,7 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
     { text: "Concrete hollow blocks", at: new Vector3(200, 14, 339.6), win: [0.615, 0.66] },
     { text: "I-shape paver walkways", at: A.walkway, win: [0.67, 0.71] },
     { text: "Hollow blocks on delivery", at: truckAt, win: [0.665, 0.76] },
-    { text: "Lebanese hollow blocks · walls", at: A.infill, win: [0.735, 0.785] },
+    { text: "Porous blocks · walls", at: A.infill, win: [0.735, 0.785] },
     { text: "I-shape pavers · forecourt", at: A.forecourt, win: [0.78, 0.815] },
     { text: "I-shape pavers · car park", at: A.carPark, win: [0.78, 0.815] },
   ];

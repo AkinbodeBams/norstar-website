@@ -1,6 +1,6 @@
 import type { EnquiryData } from "./enquiry-schema";
 import { families } from "../data/products";
-export const ENQUIRY_TO = "info@norstabf.com";
+export const ENQUIRY_TO = "info@norstarbf.com";
 export interface DeliveryConfig {
   apiKey?: string;
   from?: string;
@@ -15,7 +15,7 @@ export async function deliverEnquiry(
       ok: false,
       status: 503,
       message:
-        "Online enquiries are temporarily unavailable. Please email info@norstabf.com; your form has not been sent.",
+        "Online enquiries are temporarily unavailable. Please email info@norstarbf.com; your form has not been sent.",
     };
   const selected =
     data.products
@@ -52,7 +52,7 @@ export async function deliverEnquiry(
         ok: false,
         status: 502,
         message:
-          "We could not send your enquiry. Please try again or email info@norstabf.com. Your details remain in the form.",
+          "We could not send your enquiry. Please try again or email info@norstarbf.com. Your details remain in the form.",
       };
     const result = (await response.json()) as { id?: string };
     if (!result.id) throw new Error("Missing delivery receipt");
@@ -66,7 +66,7 @@ export async function deliverEnquiry(
       ok: false,
       status: 502,
       message:
-        "We could not confirm delivery. Please try again or email info@norstabf.com.",
+        "We could not confirm delivery. Please try again or email info@norstarbf.com.",
     };
   }
 }

@@ -2,7 +2,7 @@
 import Header from './Header.astro';
 import PurposeFooter from './PurposeFooter.astro';
 import Enquiry from './Enquiry.astro';
-import ContactMap from './ContactMap.astro';
+import FindUs from './FindUs.astro';
 import { phone, email, address, location } from '../content/contact';
 import '../styles/contact.css';
 ---
@@ -31,24 +31,17 @@ import '../styles/contact.css';
             <a class="link-arrow" href={`mailto:${email}`}>{email}</a>
           </div>
         </div>
-        <div class="contact-beat" data-contact-beat="2">
-          <p class="eyebrow">Or come and see us</p>
-          <h2 class="display">Find us<br />in Lekki<span class="contact-stop">.</span></h2>
-          <address class="contact-hero-lede">{address.lines.map((l) => <span>{l}</span>)}</address>
-          <div class="contact-hero-actions">
-            <a class="button button-primary" href={location.maps} target="_blank" rel="noopener noreferrer">Get directions</a>
-            <a class="link-arrow" href="#enquiry">Write to us</a>
-          </div>
-        </div>
+      
       </div>
       <div class="contact-phone-wrap" aria-hidden="true">
         <div class="contact-phone-glow"></div>
-        <ContactMap />
         <div class="contact-phone-stage" data-contact-phone></div>
         <div class="contact-phone-rings"><i></i><i></i><i></i></div>
       </div>
     </div>
   </section>
+  <FindUs />
+
 
   <div class="contact-form-wrap">
     <Enquiry />

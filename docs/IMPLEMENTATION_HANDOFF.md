@@ -318,7 +318,7 @@ Drag rotates the viewer parent; buttons rotate left/right by 22.5° or reset it.
 
 ## 10. Enquiry: implemented form; live delivery pending
 
-Recipient is exactly **info@norstabf.com** (user supplied; do not silently change its spelling).
+Recipient is exactly **info@norstarbf.com** (user supplied; do not silently change its spelling).
 
 Fields: required name, email-or-phone contact and delivery area; optional company, product checkboxes, quantity and project details. Visible labels, required validation, contact-format checks, server validation, field errors, sending state and failure preservation are implemented. Native POST works without JavaScript. The form includes a honeypot and bounded input lengths; the Node endpoint rejects cross-origin requests and has a small per-process rate limit.
 
