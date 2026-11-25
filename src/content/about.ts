@@ -8,8 +8,8 @@ export const PURPOSE = {
   eyebrow: 'Our Purpose',
   quote: 'We serve and advance the people who build a growing Nation.',
   body: [
-    'We exist as a trusted partner and enabler, providing builders, project managers and stakeholders with the solutions they need to do their work effectively.',
-    'Our Purpose guides how we make decisions, act responsibly and contribute to sustainable progress for our customers, our people and society.',
+    'We make hollow blocks, Stone-Dust blocks and interlocking pavers for builders, contractors and developers across Lekki and nearby.',
+    'Our Purpose guides how we build and contribute to sustainable progress for our customers .',
   ],
 };
 
@@ -18,7 +18,7 @@ export const VALUES_EYEBROW = 'Our Values';
 export const VALUES: Value[] = [
   { id: 'customers', name: 'Built Around Customers', body: 'We serve our customers by anticipating their needs and exceeding their expectations.' },
   { id: 'beyond', name: 'We Go Beyond', body: 'We continuously advance excellence and deliver quality in everything we do.' },
-  { id: 'simple', name: 'Make It Simple', body: 'We transform complexity into clarity and make it real.' },
+  // { id: 'simple', name: 'Make It Simple', body: 'We transform complexity into clarity and make it real.' },
   { id: 'as-one', name: 'Win As One', body: 'We partner across and beyond Norstar to reach our goals.' },
   { id: 'matter', name: 'You Matter', body: 'We recognize and value each person and invest in our shared growth.' },
 ];
@@ -31,10 +31,10 @@ export const PRODUCTS = {
   ],
 };
 
-export const EPC = {
-  eyebrow: 'Engineering · Procurement · Construction',
-  title: 'One route from the drawings to the site.',
-  body: [
-    'Our EPC approach follows a project from the first drawings, through the material brief and the orders, to deliveries timed to the build. What we learn on site goes into the next plan.',
-  ],
-};
+// export const EPC = {
+//   eyebrow: 'Engineering · Procurement · Construction',
+//   title: 'One route from the drawings to the site.',
+//   body: [
+//     'Our EPC approach follows a project from the first drawings, through the material brief and the orders, to deliveries timed to the build. What we learn on site goes into the next plan.',
+//   ],
+// };

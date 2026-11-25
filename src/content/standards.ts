@@ -43,7 +43,7 @@ export const PROOFS: Proof[] = [
   {
     product: "hexagon-paver",
     title: "Given time to cure.",
-    body: "Fresh blocks rest in the shade for 7 to 14 days and are watered at least twice a day. Kept moist, the cement hydrates fully, and that is where the strength comes from.",
+    body: "Fresh blocks rest in the shade for for a reasonable amount of time and are watered at least twice a day. Kept moist, the cement hydrates fully, and that is where the strength comes from.",
     image: 5,
     alt: "Rows of fresh hollow blocks in the yard being watered by an overhead sprinkler, the block machine behind.",
   },

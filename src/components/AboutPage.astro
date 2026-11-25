@@ -7,7 +7,7 @@
 // with reduced motion or on the static tier the page is plain text in the same order.
 import PurposeFooter from './PurposeFooter.astro';
 import Header from './Header.astro';
-import { PURPOSE, VALUES_EYEBROW, VALUES, PRODUCTS, EPC } from '../content/about';
+import { PURPOSE, VALUES_EYEBROW, VALUES, PRODUCTS } from '../content/about';
 import { PILLARS, RULES, PILLARS_EYEBROW, RULES_EYEBROW } from '../content/hse';
 import '../styles/solutions.css';
 const home = '/';
@@ -45,14 +45,14 @@ const home = '/';
     </div>
   </section>
 
-  <section id="epc" class="sol-step section-width" data-step="7" data-side="right" aria-labelledby="about-epc-title">
+  <!-- <section id="epc" class="sol-step section-width" data-step="7" data-side="right" aria-labelledby="about-epc-title">
     <div class="sol-copy">
       <p class="eyebrow">{EPC.eyebrow}</p>
       <h2 id="about-epc-title">{EPC.title}</h2>
       {EPC.body.map((p) => <p>{p}</p>)}
       <a class="link-arrow" href="/our-solutions/">See how we work</a>
     </div>
-  </section>
+  </section> -->
 
   {[...PILLARS.map((it) => ({ ...it, eyebrow: PILLARS_EYEBROW })), ...RULES.map((it) => ({ ...it, eyebrow: RULES_EYEBROW }))].map((it, i) => (
     <section id={i === 0 ? 'health-safety' : `hse-${it.icon}`} class="sol-step section-width" data-step={i + 8} data-side={i % 2 ? 'right' : 'left'} aria-labelledby={`hse-${it.icon}-title`}>

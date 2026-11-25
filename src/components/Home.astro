@@ -10,6 +10,7 @@ import FindUs from './FindUs.astro';
 import type { ProductId } from '../data/products';
 import Purpose from './Purpose.astro';
 import PurposeFooter from './PurposeFooter.astro';
+import ServiceAreas from './ServiceAreas.astro';
 interface Props { selected?: ProductId }
 const { selected } = Astro.props;
 ---
@@ -17,8 +18,10 @@ const { selected } = Astro.props;
 <Hero />
 <main id="main">
     <ProductRange selected={selected} />
+    <ServiceAreas />
     <Standards />
     <BuildStory />
     <BlockUses />
-    <Purpose /><FindUs /><Enquiry /><slot /></main>
+    <!-- <Purpose /> -->
+    <FindUs /><Enquiry /><slot /></main>
 <PurposeFooter />

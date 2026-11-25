@@ -19,8 +19,9 @@ import {
   PerspectiveCamera, Quaternion, Vector3, type Material,
 } from "three";
 import { createStudio } from "./catalogue/studio";
-import { buildIcon, ICONS, poseIcon } from "./hse-scene";
+import { buildIcon, type Icon, poseIcon } from "./hse-scene";
 import { buildMesh, H, L, loadTextures, materialsFor, modelFor, SIZES } from "./catalogue/geometry";
+import { PILLARS, RULES } from "../content/hse";
 
 const GOLD = 0xf4cd75;
 const W = SIZES[9], J = 0.06, CH = H + J;
@@ -230,9 +231,9 @@ export async function createAboutScene(host: HTMLElement, o: { sides: number[]; 
 
   // ---- Health and safety icons, on a stage of their own ----
   const STAGE = new Vector3(300, 0, 0), HSE0 = 8;
-  const icons = ICONS.map((n, i) => buildIcon(n, i + 1));
-  for (const ic of icons) { ic.group.position.copy(STAGE); ic.group.visible = false; scene.add(ic.group); }
+  const icons: Icon[] = [...PILLARS.map((it) => ({ name: it.icon, label: it.name })), ...RULES.map((it) => ({ name: it.icon, label: it.name }))].map(({ name }, i) => buildIcon(name, i + 1));
   const lastStep = HSE0 + icons.length - 1;
+  for (const ic of icons) { ic.group.position.copy(STAGE); ic.group.visible = false; scene.add(ic.group); }
 
   // ---- Frame ----
   const F = new Vector3(KEYS[0].t[0], KEYS[0].t[1], KEYS[0].t[2]);

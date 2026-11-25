@@ -1,0 +1,32 @@
+---
+const areas = [
+  { id: 'lekki', name: 'Lekki' },
+  { id: 'ikota', name: 'Ikota' },
+  { id: 'ilaje', name: 'Ilaje' },
+  { id: 'ajah', name: 'Ajah' },
+  { id: 'ogombo', name: 'Ogombo' },
+  { id: 'sangotedo', name: 'Sangotedo' },
+  { id: 'ibeju', name: 'Ibeju' },
+];
+---
+<section class="areas" id="service-areas" aria-labelledby="areas-title" data-areas>
+  <div class="areas-inner section-width">
+    <div class="areas-copy">
+      <p class="eyebrow">Service areas</p>
+      <h2 id="areas-title" class="display">Delivery across Lekki.</h2>
+      <p class="muted">We deliver our blocks and pavers to lekki and its Environs with a 24-hour lead time. Tell us your site location, If it falls within our delivery areas we will confirm Your Order.</p>
+      <ul class="areas-list" role="list">
+        {areas.map((a, i) => (
+          <li><button type="button" data-area={a.id} aria-pressed={i === 0 ? 'true' : 'false'}>{a.name}</button></li>
+        ))}
+      </ul>
+      <a class="button button-primary" href="/#enquiry">Request a quote</a>
+    </div>
+    <div class="areas-visual">
+      <div class="areas-stage" data-areas-stage aria-hidden="true">
+        <div class="areas-tags" data-areas-tags></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>import '../scripts/service-areas';</script>

@@ -30,6 +30,9 @@ const links = [
   addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || a.target === '_blank' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    // The range studio updates its type/size/category in place (range.ts); let those links
+    // bubble to it instead of navigating to a product page.
+    if (a.hasAttribute('data-product-link') || a.hasAttribute('data-cat')) return;
     var u = new URL(a.href, location.href);
     if (u.origin === location.origin && u.pathname !== location.pathname) {
       e.stopImmediatePropagation();

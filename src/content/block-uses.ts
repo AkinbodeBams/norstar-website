@@ -7,7 +7,7 @@ export const USE_CASES: { product: ProductId; title: string; body: string }[] = 
   {
     product: "hollow-9inch",
     title: "Walls for your next build.",
-    body: "Concrete hollow blocks go into homes, shops and other buildings, for the outside walls and the rooms inside. Use the width your building plans specify.",
+    body: "Sand hollow blocks go into homes, shops and other buildings, for the outside walls and the rooms inside. Use the width your building plans specify.",
   },
   {
     product: "stone-dust-9inch",

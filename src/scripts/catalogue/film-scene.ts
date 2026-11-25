@@ -339,14 +339,14 @@ export async function createStoryView(stage: Stage, o: { section: HTMLElement; t
   // ---------- Product labels: catalogue names pinned to what they built (live view only) ----------
   const A = anchors;
   const TAGS: { text: string; at: Vector3; win: Win }[] = [
-    { text: "Concrete hollow blocks · 9 inch", at: new Vector3(14, 13, FRONT), win: [0.205, 0.3] },
+    { text: "Sand hollow blocks · 9 inch", at: new Vector3(14, 13, FRONT), win: [0.205, 0.3] },
     { text: "Stone-dust hollow blocks", at: new Vector3(-28, 4, FZ), win: [0.41, 0.455] },
     { text: "Square pavers", at: new Vector3(24, 0.8, 18), win: [0.41, 0.455] },
     { text: "I-shape pavers", at: new Vector3(-20, 0.8, S1.z0 + 20), win: [0.565, 0.62] },
     { text: "Interlock blocks · kerbs", at: new Vector3(30, 1.4, S1.z0 - 0.6), win: [0.575, 0.62] },
-    { text: "Concrete hollow blocks", at: new Vector3(200, 14, 339.6), win: [0.615, 0.66] },
+    { text: "Sand hollow blocks", at: new Vector3(200, 14, 339.6), win: [0.615, 0.66] },
     { text: "I-shape paver walkways", at: A.walkway, win: [0.67, 0.71] },
-    { text: "Hollow blocks on delivery", at: truckAt, win: [0.665, 0.76] },
+    { text: "Sand hollow   blocks on delivery", at: truckAt, win: [0.665, 0.76] },
     { text: "Porous blocks · walls", at: A.infill, win: [0.735, 0.785] },
     { text: "I-shape pavers · forecourt", at: A.forecourt, win: [0.78, 0.815] },
     { text: "I-shape pavers · car park", at: A.carPark, win: [0.78, 0.815] },
