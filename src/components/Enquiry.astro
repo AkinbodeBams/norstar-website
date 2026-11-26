@@ -35,26 +35,59 @@ const areas = 'areas reasonably within a 5 km radius of our site';
 
     <!-- Fields common to both modes -->
     <div class="enquiry-field-grid">
-      {[
-        ['name', 'Full name or company name', 'Your full name or company name', 'name', true],
-        ['email', 'Email address (optional)', 'Email address', 'email', false],
-        ['phone', 'Phone number (optional)', 'Phone number', 'tel', false],
-      ].map(([id, label, placeholder, autocomplete, required]) => (
-        <div class="form-field">
-          <label for={`enquiry-${id}`}>{label}{required ? ' *' : ''}</label>
-          <input
-            id={`enquiry-${id}`}
-            name={id}
-            type={id === 'email' ? 'email' : id === 'phone' ? 'tel' : 'text'}
-            placeholder={placeholder}
-            autocomplete={autocomplete}
-            required={required}
-            maxlength={id === 'email' ? 200 : 120}
-            aria-describedby={`error-${id}`}
-          />
-          <p class="field-error" id={`error-${id}`} data-error-for={id}></p>
-        </div>
-      ))}
+      <div class="form-field form-field-wide">
+        <label for="enquiry-name">Full name or company name *</label>
+        <input
+          id="enquiry-name"
+          name="name"
+          type="text"
+          placeholder="Your full name or company name"
+          autocomplete="name"
+          required
+          maxlength="120"
+          aria-describedby="error-name"
+        />
+        <p class="field-error" id="error-name" data-error-for="name"></p>
+      </div>
+      <div class="form-field form-field-wide">
+        <label for="enquiry-area">Site location *</label>
+        <input
+          id="enquiry-area"
+          name="area"
+          placeholder="Estate, street or area"
+          autocomplete="address-level2"
+          maxlength="120"
+          aria-describedby="error-area hint-area"
+        />
+        <p class="field-hint" id="hint-area">We deliver to {areas}. <a class="inline-link" href="/#service-areas">See Confirmed service areas</a></p>
+        <p class="field-error" id="error-area" data-error-for="area"></p>
+      </div>
+      <div class="form-field">
+        <label for="enquiry-email">Email address (optional)</label>
+        <input
+          id="enquiry-email"
+          name="email"
+          type="email"
+          placeholder="Email address"
+          autocomplete="email"
+          maxlength="200"
+          aria-describedby="error-email"
+        />
+        <p class="field-error" id="error-email" data-error-for="email"></p>
+      </div>
+      <div class="form-field">
+        <label for="enquiry-phone">Phone number (optional)</label>
+        <input
+          id="enquiry-phone"
+          name="phone"
+          type="tel"
+          placeholder="Phone number"
+          autocomplete="tel"
+          maxlength="120"
+          aria-describedby="error-phone"
+        />
+        <p class="field-error" id="error-phone" data-error-for="phone"></p>
+      </div>
     </div>
 
     <fieldset class="product-interests" data-product-selector>
@@ -83,23 +116,6 @@ const areas = 'areas reasonably within a 5 km radius of our site';
       <legend>For your quote</legend>
 
       <div class="enquiry-field-grid">
-        <div class="form-field form-field-wide">
-          <label for="enquiry-area">Site location *</label>
-          <input
-            id="enquiry-area"
-            name="area"
-            placeholder="Estate, street or area"
-            autocomplete="address-level2"
-            required
-            data-required
-            maxlength="120"
-            aria-describedby="error-area hint-area"
-          />
-          <p class="field-hint" id="hint-area">We deliver to {areas}. <a class="inline-link" href="/#service-areas">See Confirmed service areas</a></p>
-          <p class="field-error" id="error-area" data-error-for="area"></p>
-        </div>
-        <div class="form-field">
-        </div>
         <div class="form-field">
           <label for="enquiry-date">Required date *</label>
           <input
