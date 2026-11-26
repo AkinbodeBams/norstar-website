@@ -98,22 +98,8 @@ const areas = 'areas reasonably within a 5 km radius of our site';
       <p class="field-error" id="error-products" data-error-for="products"></p>
     </fieldset>
 
-    <div class="form-field">
-      <label for="enquiry-details">Details</label>
-      <textarea
-        id="enquiry-details"
-        name="details"
-        rows="4"
-        placeholder="Tell us what you need to know, or what you are building."
-        maxlength="3000"
-        aria-describedby="error-details"
-      ></textarea>
-      <p class="field-error" id="error-details" data-error-for="details"></p>
-    </div>
-
-    <!-- Quote-only fields: shown and required when “Request a quote” is chosen. -->
+    <!-- Quote-specific fields: shown only when “Request a quote” is chosen AND a product is selected. -->
     <fieldset class="quote-fields" data-quote-fields>
-      <legend>For your quote</legend>
 
       <div class="enquiry-field-grid">
         <div class="form-field">
@@ -197,6 +183,19 @@ const areas = 'areas reasonably within a 5 km radius of our site';
         </fieldset>
       </fieldset>
     </fieldset>
+
+    <div class="form-field">
+      <label for="enquiry-details">Additional Details</label>
+      <textarea
+        id="enquiry-details"
+        name="details"
+        rows="4"
+        placeholder="Tell us more about your project, site or requirements"
+        maxlength="3000"
+        aria-describedby="error-details"
+      ></textarea>
+      <p class="field-error" id="error-details" data-error-for="details"></p>
+    </div>
 
     <div class="form-trap" aria-hidden="true">
       <label for="enquiry-website">Website</label>

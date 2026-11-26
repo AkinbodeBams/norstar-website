@@ -28,6 +28,7 @@ interface FormParts {
   status: HTMLElement;
   submit: HTMLButtonElement;
   otherInquiryLabel: HTMLElement;
+  hasProduct: boolean;
 }
 
 function getQueryFormType(): FormType {
@@ -91,7 +92,7 @@ function toggleConditionalGroups(parts: FormParts, fulfilment: Fulfilment | null
 }
 
 function toggleQuoteFields(parts: FormParts, formType: FormType) {
-  const show = formType === 'quote';
+  const show = formType === 'quote' && parts.hasProduct;
   parts.quoteFields.hidden = !show;
   const inputs = parts.quoteFields.querySelectorAll('input, textarea, select');
   for (const input of inputs) {
@@ -121,7 +122,7 @@ function statusText(parts: FormParts, kind: 'sending' | 'error' | 'none', formTy
   }
 }
 
-function initProductLines(form: HTMLFormElement) {
+function initProductLines(form: HTMLFormElement, onProductChange: () => void) {
   const container = form.querySelector<HTMLElement>('[data-product-lines]');
   const addButton = form.querySelector<HTMLButtonElement>('[data-add-product]');
   if (!container || !addButton) return;
@@ -178,9 +179,19 @@ function initProductLines(form: HTMLFormElement) {
       const formatted = qty.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       quantityHint.textContent = `${formatted} units of ${product.name}${product.size ? `, ${product.size}` : ''} — ${family.label}.`;
     };
-    quantityInput.addEventListener('input', updateHint);
-    familySelect.addEventListener('change', updateHint);
-    variantSelect.addEventListener('change', updateHint);
+    quantityInput.addEventListener('input', () => {
+      updateHint();
+      onProductChange();
+    });
+    familySelect.addEventListener('change', () => {
+      updateVariants();
+      updateHint();
+      onProductChange();
+    });
+    variantSelect.addEventListener('change', () => {
+      updateHint();
+      onProductChange();
+    });
 
     const updateVariants = () => {
       const matching = products.filter((product: (typeof products)[number]) => product.family === familySelect.value);
@@ -205,7 +216,10 @@ function initProductLines(form: HTMLFormElement) {
     remove.className = 'product-remove';
     remove.textContent = 'Remove';
     remove.setAttribute('aria-label', 'Remove this product');
-    remove.addEventListener('click', () => row.remove());
+    remove.addEventListener('click', () => {
+      row.remove();
+      onProductChange();
+    });
 
     row.append(familyField, variantField, quantityField, remove);
     updateHint();
@@ -236,9 +250,17 @@ function initForm(form: HTMLFormElement) {
     status,
     submit,
     otherInquiryLabel: form.querySelector<HTMLElement>('.other-inquiry-text')!,
+    hasProduct: false,
   };
 
-  const productLines = initProductLines(form);
+  const productLines = initProductLines(form, () => {
+    const rows = [...parts.form.querySelectorAll<HTMLElement>('.product-line')];
+    parts.hasProduct = rows.some((row) => {
+      const family = row.querySelector<HTMLSelectElement>('[name="productFamily"]')!.value;
+      return Boolean(family);
+    });
+    toggleQuoteFields(parts, currentType);
+  });
 
   // Tracks the active purpose so the two-way toggle below can switch to the
   // opposite mode. Initialised from ?form= and from the checked radio.
