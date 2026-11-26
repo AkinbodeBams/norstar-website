@@ -461,21 +461,20 @@ html[data-hero-mode="3d"][data-tier="static"] .hero-media { display: block; }
 .field-error:empty { display: none; }
 .product-interests { border: 0; padding: 0; margin: 0; min-width: 0; }
 .product-interests legend { padding: 0; margin-bottom: 12px; }
-.product-interests > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.product-lines { display: grid; gap: 10px; }
-.product-line { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(100px, .65fr) auto; align-items: end; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 3px; }
+.product-interests > .product-lines { display: grid; gap: 10px; }
+.product-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(100px, 1fr) auto; align-items: start; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 3px; }
 .product-line .form-field { gap: 6px; }
-.product-line .form-field label { display: grid; gap: 6px; }
-.product-line select, .product-line input { min-width: 0; width: 100%; min-height: 42px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); color: var(--fg); font: inherit; }
+.product-line .form-field label { display: grid; gap: 6px; border: none; border-radius: 0; }
+.product-line select, .product-line input { min-width: 0; width: 100%; min-height: 42px; padding: 9px 10px; border: none; border-radius: 0; background: var(--panel); color: var(--fg); font: inherit; }
 .product-line-variant[hidden] { display: none; }
-.product-remove { min-height: 42px; padding: 0 8px; border: 0; background: transparent; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.product-remove { min-height: 42px; padding: 0 8px; border: 0; background: transparent; color: var(--muted); text-decoration: underline; cursor: pointer; align-self: center; }
 .product-add { align-self: flex-start; margin-top: 12px; margin-right: 12px; background: var(--action); color: var(--action-ink); border-color: var(--action); }
 .product-add:hover { background: #f4cd75; border-color: #f4cd75; }
 .other-inquiry { display: inline-flex; align-items: center; gap: 9px; margin-top: 12px; color: var(--muted); font-size: 13px; border-radius: 3px; box-shadow: 0 0 0 0 transparent; transition: box-shadow 0.35s var(--ease); }
 .other-inquiry:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 65%, transparent); transition-delay: 0.25s; }
 .other-inquiry input { accent-color: var(--action); width: 16px; height: 16px; }
 .product-interests label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 3px; font-size: 14px; cursor: pointer; transition: border-color 0.3s, background-color 0.3s; }
-.product-interests input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.product-interests input[type="radio"], .product-interests input[type="checkbox"] { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .product-interests label:has(input:checked) { border-color: var(--action); background: color-mix(in srgb, var(--action) 16%, transparent); }
 .product-interests label:has(input:focus-visible) { outline: 2px solid var(--action); outline-offset: 3px; }
 .enquiry-submit { align-self: flex-start; min-width: 220px; }
@@ -616,6 +615,7 @@ html[data-hero-mode="3d"][data-tier="static"] .hero-media { display: block; }
 @media (max-width: 900px) {
   .enquiry-layout { grid-template-columns: minmax(0, .75fr) minmax(0, 1fr); gap: 28px; }
   .product-line { grid-template-columns: 1fr 1fr; }
+  .product-line-quantity { grid-column: 1 / -1; }
   .findus-stage { height: max(720px, 100svh); }
   .findus[data-enhanced="true"] .findus-track { height: 240vh; }
   .findus-fallback, .findus-street { width: 100%; top: 22%; height: 78%; }

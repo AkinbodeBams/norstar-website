@@ -156,18 +156,29 @@ function initProductLines(form: HTMLFormElement) {
     quantityInput.required = true;
     quantityLabel.append(quantityInput);
     quantityField.append(quantityLabel);
+    const quantityHint = document.createElement('p');
+    quantityHint.className = 'field-hint';
+    quantityField.append(quantityHint);
 
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'product-remove';
-    remove.textContent = 'Remove';
-    remove.setAttribute('aria-label', 'Remove this product');
-    remove.addEventListener('click', () => row.remove());
+    const updateHint = () => {
+      const family = families.find((f: (typeof families)[number]) => f.id === familySelect.value);
+      const product = products.find((p: (typeof products)[number]) => p.id === variantSelect.value);
+      const qty = quantityInput.value.trim();
+      if (!qty || !family || !product) {
+        quantityHint.textContent = '';
+        return;
+      }
+      const formatted = qty.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      quantityHint.textContent = `${formatted} units of ${product.name}${product.size ? `, ${product.size}` : ''} — ${family.label}.`;
+    };
+    quantityInput.addEventListener('input', updateHint);
+    familySelect.addEventListener('change', updateHint);
+    variantSelect.addEventListener('change', updateHint);
 
     const updateVariants = () => {
-      const matching = products.filter((product) => product.family === familySelect.value);
+      const matching = products.filter((product: (typeof products)[number]) => product.family === familySelect.value);
       variantSelect.replaceChildren();
-      matching.forEach((product) => {
+      matching.forEach((product: (typeof products)[number]) => {
         const option = document.createElement('option');
         option.value = product.id;
         option.textContent = labelOf(product);
@@ -181,7 +192,16 @@ function initProductLines(form: HTMLFormElement) {
     familySelect.addEventListener('change', updateVariants);
     if (initialFamily && families.some((family) => family.id === initialFamily)) familySelect.value = initialFamily;
     updateVariants();
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'product-remove';
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label', 'Remove this product');
+    remove.addEventListener('click', () => row.remove());
+
     row.append(familyField, variantField, quantityField, remove);
+    updateHint();
     container.append(row);
     if (!initialFamily) familySelect.focus();
   };
@@ -254,16 +274,16 @@ function initForm(form: HTMLFormElement) {
     });
   }
 
-  // "I have another product or general inquiry": switch the purpose to "Make an
-  // inquiry" while keeping anything the visitor has already filled in.
+  // "I have another product or general inquiry": switch the purpose to
+  // "Request a quote" while keeping anything the visitor has already filled in.
   const otherInquiry = form.querySelector<HTMLInputElement>('[name="otherInquiry"]');
-  const enquiryRadio = purposeRadios.find((r) => r.value === 'enquiry');
-  if (otherInquiry && enquiryRadio) {
+  const quoteRadio = purposeRadios.find((r) => r.value === 'quote');
+  if (otherInquiry && quoteRadio) {
     otherInquiry.addEventListener('change', () => {
       if (otherInquiry.checked) {
-        enquiryRadio.checked = true;
-        toggleQuoteFields(parts, 'enquiry');
-        syncSubmitLabel(parts, 'enquiry');
+        quoteRadio.checked = true;
+        toggleQuoteFields(parts, 'quote');
+        syncSubmitLabel(parts, 'quote');
         clearErrors(form);
       }
     });
