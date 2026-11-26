@@ -254,6 +254,21 @@ function initForm(form: HTMLFormElement) {
     });
   }
 
+  // "I have another product or general inquiry": switch the purpose to "Make an
+  // inquiry" while keeping anything the visitor has already filled in.
+  const otherInquiry = form.querySelector<HTMLInputElement>('[name="otherInquiry"]');
+  const enquiryRadio = purposeRadios.find((r) => r.value === 'enquiry');
+  if (otherInquiry && enquiryRadio) {
+    otherInquiry.addEventListener('change', () => {
+      if (otherInquiry.checked) {
+        enquiryRadio.checked = true;
+        toggleQuoteFields(parts, 'enquiry');
+        syncSubmitLabel(parts, 'enquiry');
+        clearErrors(form);
+      }
+    });
+  }
+
   // Submission.
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

@@ -469,8 +469,10 @@ html[data-hero-mode="3d"][data-tier="static"] .hero-media { display: block; }
 .product-line select, .product-line input { min-width: 0; width: 100%; min-height: 42px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); color: var(--fg); font: inherit; }
 .product-line-variant[hidden] { display: none; }
 .product-remove { min-height: 42px; padding: 0 8px; border: 0; background: transparent; color: var(--muted); text-decoration: underline; cursor: pointer; }
-.product-add { align-self: flex-start; margin-top: 12px; }
-.other-inquiry { display: inline-flex; align-items: center; gap: 9px; margin-top: 12px; color: var(--muted); font-size: 13px; }
+.product-add { align-self: flex-start; margin-top: 12px; margin-right: 12px; background: var(--action); color: var(--action-ink); border-color: var(--action); }
+.product-add:hover { background: #f4cd75; border-color: #f4cd75; }
+.other-inquiry { display: inline-flex; align-items: center; gap: 9px; margin-top: 12px; color: var(--muted); font-size: 13px; border-radius: 3px; box-shadow: 0 0 0 0 transparent; transition: box-shadow 0.35s var(--ease); }
+.other-inquiry:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 65%, transparent); transition-delay: 0.25s; }
 .other-inquiry input { accent-color: var(--action); width: 16px; height: 16px; }
 .product-interests label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 3px; font-size: 14px; cursor: pointer; transition: border-color 0.3s, background-color 0.3s; }
 .product-interests input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
