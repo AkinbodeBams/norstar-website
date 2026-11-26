@@ -27,6 +27,7 @@ interface FormParts {
   offloadingGroup: HTMLElement;
   status: HTMLElement;
   submit: HTMLButtonElement;
+  otherInquiryLabel: HTMLElement;
 }
 
 function getQueryFormType(): FormType {
@@ -106,6 +107,12 @@ function toggleQuoteFields(parts: FormParts, formType: FormType) {
 function syncSubmitLabel(parts: FormParts, formType: FormType) {
   if (!parts.submit) return;
   parts.submit.textContent = formType === 'quote' ? 'Send quote request' : 'Send enquiry';
+}
+
+// The purpose toggle names the mode the visitor switches to:
+// enquiry mode → "I would like a quote"; quote mode → "I have another product or general inquiry".
+function syncToggleLabel(label: HTMLElement, formType: FormType) {
+  label.textContent = formType === 'quote' ? 'General inquiry' : 'I would like a quote';
 }
 
 function statusText(parts: FormParts, kind: 'sending' | 'error' | 'none', formType: FormType) {
@@ -228,23 +235,28 @@ function initForm(form: HTMLFormElement) {
     offloadingGroup,
     status,
     submit,
+    otherInquiryLabel: form.querySelector<HTMLElement>('.other-inquiry-text')!,
   };
 
   const productLines = initProductLines(form);
 
-  // Restore the correct required/disabled state on load (from ?form= and from the checked radio).
-  const initialType = getQueryFormType();
-  const initialRadio = purposeRadios.find((r) => r.value === initialType);
+  // Tracks the active purpose so the two-way toggle below can switch to the
+  // opposite mode. Initialised from ?form= and from the checked radio.
+  let currentType = getQueryFormType();
+  const initialRadio = purposeRadios.find((r) => r.value === currentType);
   if (initialRadio) initialRadio.checked = true;
-  toggleQuoteFields(parts, initialType);
-  syncSubmitLabel(parts, initialType);
+  toggleQuoteFields(parts, currentType);
+  syncSubmitLabel(parts, currentType);
+  syncToggleLabel(parts.otherInquiryLabel, currentType);
 
   // Purpose change: show the right fields, restore required/disabled state, clear stale errors.
   for (const radio of purposeRadios) {
     radio.addEventListener('change', () => {
       const type = (radio.value as FormType);
+      currentType = type;
       toggleQuoteFields(parts, type);
       syncSubmitLabel(parts, type);
+      syncToggleLabel(parts.otherInquiryLabel, type);
       clearErrors(form);
     });
   }
@@ -274,18 +286,22 @@ function initForm(form: HTMLFormElement) {
     });
   }
 
-  // "I have another product or general inquiry": switch the purpose to
-  // "Request a quote" while keeping anything the visitor has already filled in.
+  // "I have another product or general inquiry" / "I would like a quote": a
+  // two-way toggle between the two purposes while keeping anything the visitor
+  // has already filled in. The label names the mode switching *to*.
   const otherInquiry = form.querySelector<HTMLInputElement>('[name="otherInquiry"]');
   const quoteRadio = purposeRadios.find((r) => r.value === 'quote');
-  if (otherInquiry && quoteRadio) {
+  const enquiryRadio = purposeRadios.find((r) => r.value === 'enquiry');
+  if (otherInquiry && quoteRadio && enquiryRadio) {
     otherInquiry.addEventListener('change', () => {
-      if (otherInquiry.checked) {
-        quoteRadio.checked = true;
-        toggleQuoteFields(parts, 'quote');
-        syncSubmitLabel(parts, 'quote');
-        clearErrors(form);
-      }
+      const target = currentType === 'quote' ? 'enquiry' : 'quote';
+      const targetRadio = target === 'quote' ? quoteRadio : enquiryRadio;
+      targetRadio.checked = true;
+      currentType = target;
+      toggleQuoteFields(parts, target);
+      syncSubmitLabel(parts, target);
+      syncToggleLabel(parts.otherInquiryLabel, target);
+      clearErrors(form);
     });
   }
 
@@ -296,7 +312,7 @@ function initForm(form: HTMLFormElement) {
     const body = new FormData(form);
     const { validateEnquiry } = await import('../lib/enquiry-schema');
     const validation = validateEnquiry(body);
-    const currentType = (isChecked(purposeRadios)?.value as FormType) || initialType;
+    const currentType = (isChecked(purposeRadios)?.value as FormType) || 'quote';
     setFieldErrors(form, validation.errors);
     statusText(parts, 'none', currentType);
     if (Object.keys(validation.errors).length) {
