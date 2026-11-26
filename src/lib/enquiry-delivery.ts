@@ -1,5 +1,4 @@
 import type { EnquiryData } from "./enquiry-schema";
-import { families } from "../data/products";
 export const ENQUIRY_TO = "info@norstarbf.com";
 export interface DeliveryConfig {
   apiKey?: string;
@@ -17,20 +16,39 @@ export async function deliverEnquiry(
       message:
         "Online enquiries are temporarily unavailable. Please email info@norstarbf.com; your form has not been sent.",
     };
-  const selected =
-    data.products
-      .map((id) => id === "other" ? "Other enquiry" : families.find((f) => f.id === id)!.label)
-      .join(", ") || "Not specified";
-  const text = [
+  const selected = data.products.length
+    ? data.products.map((item) => `${item.product}${item.variant ? ` (${item.variant})` : ""} — ${item.quantity.toLocaleString()} units`).join("\n")
+    : "Not specified";
+  const purpose = data.formType === "quote" ? "Quote request" : "Enquiry";
+  const lines = [
+    `Request purpose: ${purpose}`,
     `Name: ${data.name}`,
-    `Contact: ${data.contact}`,
-    `Company: ${data.company || "Not supplied"}`,
-    `Delivery area: ${data.area}`,
-    `Enquiry about: ${selected}`,
-    `Quantity: ${data.quantity || "Not supplied"}`,
-    "",
-    data.details || "No additional details.",
-  ].join("\n");
+    `Email: ${data.email || "Not supplied"}`,
+    `Phone: ${data.phone || "Not supplied"}`,
+    `Products and quantities:\n${selected}`,
+    `Other product / general inquiry: ${data.otherInquiry ? "Yes" : "No"}`,
+    `Details: ${data.details || "No additional details"}`,
+  ];
+  if (data.formType === "quote") {
+    lines.push(
+      `Delivery area / project location: ${data.area || "Not supplied"}`,
+      `Fulfilment: ${data.fulfilment === "pickup" ? "Pickup" : "Delivery"}`,
+    );
+    if (data.fulfilment === "pickup") {
+      lines.push(
+        `Loading: ${data.loadingArrangement === "customer" ? "Customer arranges loading" : "Norstar loads the order"}`,
+      );
+    } else if (data.fulfilment === "delivery") {
+      lines.push(
+        `Offloading: ${
+          data.offloadingCapability === "site"
+            ? "Site has forklift or suitable offloading equipment"
+            : "Norstar should provide offloading"
+        }`,
+      );
+    }
+  }
+  const text = lines.join("\n");
   try {
     const response = await transport("https://api.resend.com/emails", {
       method: "POST",
@@ -41,9 +59,9 @@ export async function deliverEnquiry(
       body: JSON.stringify({
         from: config.from,
         to: [ENQUIRY_TO],
-        subject: `Norstar enquiry — ${data.name.replace(/[\r\n]/g, " ")}`,
+        subject: `Norstar ${data.formType === "quote" ? "quote request" : "enquiry"} — ${data.name.replace(/[\r\n]/g, " ")}`,
         text,
-        ...(data.contact.includes("@") ? { reply_to: data.contact } : {}),
+        ...(data.email ? { reply_to: data.email } : {}),
       }),
       signal: AbortSignal.timeout(12000),
     });
@@ -59,7 +77,10 @@ export async function deliverEnquiry(
     return {
       ok: true,
       status: 200,
-      message: "Thank you. Your enquiry has been sent to Norstar BlockForge.",
+      message:
+        data.formType === "quote"
+          ? "Thank you. Your quote request has been sent to Norstar BlockForge."
+          : "Thank you. Your enquiry has been sent to Norstar BlockForge.",
     };
   } catch {
     return {

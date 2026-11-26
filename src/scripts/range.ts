@@ -111,14 +111,17 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
   $<HTMLInputElement>("[data-colour-custom]").addEventListener("input", (e) => applyColour((e.target as HTMLInputElement).value));
 
   // Enquiry: tick the family and seed the details without erasing typed text.
+  // The button links to ?form=enquiry#enquiry, so store the seed in sessionStorage
+  // for the enquiry script to apply after navigation, and also apply it to the
+  // current page's form in case navigation is prevented.
   const seedEnquiry = () => {
     const p = find(selected);
-    const box = document.querySelector<HTMLInputElement>(`[name=products][value="${p.family}"]`);
-    if (box) box.checked = true;
     const details = document.querySelector<HTMLTextAreaElement>("[name=details]");
     const c = colour(p);
     const line = `I'm interested in the ${labelOf(p).toLowerCase()}${c ? ` (colour: ${colourName(c).toLowerCase()})` : ""}.`;
     if (details && !details.value.includes(line)) details.value = details.value ? `${details.value}\n${line}` : line;
+    // Persist the seed so enquiry.ts can re-apply it after navigation to ?form=enquiry#enquiry.
+    sessionStorage.setItem('norstar-enquiry-seed', JSON.stringify({ family: p.family, line }));
   };
   $("[data-range-enquiry]").addEventListener("click", seedEnquiry);
 

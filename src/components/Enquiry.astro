@@ -1,44 +1,203 @@
 ---
-import { families } from '../data/products';
-const fields = [ ['name', 'Your name', 'Your full name', 'name', true], ['contact', 'Email or phone', 'Email address or phone number', 'off', true], ['company', 'Company (optional)', 'Company name', 'organization', false], ['area', 'Delivery area', 'Town, city or project location', 'address-level2', true] ] as const;
+const url = new URL(Astro.request.url);
+const formParam = url.searchParams.get('form');
+// Quote mode is the default unless the URL asks for an inquiry.
+const quoteDefault = formParam !== 'enquiry';
+const areas = 'areas reasonably within a 5 km radius of our site';
 ---
-<section id="enquiry" class="enquiry section-width" aria-label="Enquiries and reviews" data-enquiry-tabs>
-  <div class="enquiry-tabs" role="tablist" aria-label="Choose a form">
-    <button id="tab-enquiry" type="button" role="tab" aria-selected="true" aria-controls="panel-enquiry" data-tab="enquiry">Start an enquiry</button>
-    <button id="tab-review" type="button" role="tab" aria-selected="false" aria-controls="panel-review" tabindex="-1" data-tab="review">Leave a review</button>
+<section id="enquiry" class="enquiry section-width" aria-label="Inquiries and quote requests">
+  <div class="enquiry-layout">
+  <div class="enquiry-intro">
+    <h2 id="enquiry-title" class="display">Tell us about your project.</h2>
+    <p class="lede">Need a price or have a question? Tell us what you are building, roughly how much, and where your site is. If you’re still working out the details, tell us what you know so far.</p>
+    <p class="muted">Prefer email? Write to <a class="inline-link" href="mailto:info@norstarbf.com">info@norstarbf.com</a></p>
   </div>
 
-  <div class="enquiry-panel" id="panel-enquiry" role="tabpanel" aria-labelledby="tab-enquiry" data-panel="enquiry">
-    <div class="enquiry-intro"><h2 id="enquiry-title" class="display">Tell us about your project.</h2><p class="lede">Let us know what you need, roughly how much, and where your site is. If you’re still working out the details, tell us what you know so far.</p><p class="muted">Prefer email? Write to <a class="inline-link" href="mailto:info@norstarbf.com">info@norstarbf.com</a></p></div>
-    <form action="/api/enquiry" method="post" data-enquiry-form>
-      <div class="enquiry-field-grid">{fields.map(([id, label, placeholder, autocomplete, required]) => <div class="form-field"><label for={`enquiry-${id}`}>{label}{required ? ' *' : ''}</label><input id={`enquiry-${id}`} name={id} placeholder={placeholder} autocomplete={autocomplete} required={required} maxlength={id === 'contact' ? 200 : 120} aria-describedby={`error-${id}`} /><p class="field-error" id={`error-${id}`} data-error-for={id}></p></div>)}</div>
-      <fieldset class="product-interests"><legend>Enquiry about</legend><div>{families.map(family => <label><input type="checkbox" name="products" value={family.id} />{family.label}</label>)}<label><input type="checkbox" name="products" value="other" />Other enquiry</label></div></fieldset>
-      <div class="form-field"><label for="enquiry-quantity">Quantity</label><input id="enquiry-quantity" name="quantity" placeholder="Estimated quantity" maxlength="100" /></div>
-      <div class="form-field"><label for="enquiry-details">Details</label><textarea id="enquiry-details" name="details" rows="4" placeholder="Tell us what you need to know, or what you are building." maxlength="3000"></textarea></div>
-      <div class="form-trap" aria-hidden="true"><label for="enquiry-website">Website</label><input id="enquiry-website" name="website" tabindex="-1" autocomplete="off" /></div>
-      <p class="form-status" role="status" aria-live="polite" tabindex="-1" data-form-status></p>
-      <button class="button button-primary enquiry-submit" type="submit">Send enquiry</button>
-    </form>
-  </div>
-
-  <!-- Reviews are not live yet: the form only shows a notice. Hidden without JavaScript. -->
-  <div class="enquiry-panel" id="panel-review" role="tabpanel" aria-labelledby="tab-review" data-panel="review" hidden>
-    <div class="enquiry-intro"><h2 id="review-title" class="display">Built with our blocks?</h2><p class="lede">Tell other builders how your project went. Add a photo of the finished work if you have one.</p></div>
-    <form class="review-form" data-review-form novalidate>
-      <div class="form-field"><label for="review-name">Your name *</label><input id="review-name" name="name" placeholder="Your full name" autocomplete="name" required maxlength="120" /></div>
-      <div class="form-field">
-        <span class="field-label" id="review-photo-label">Photo (optional)</span>
-        <label class="photo-drop" for="review-photo">
-          <span class="photo-preview" data-photo-preview aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4 17 5-4.5 3.5 3 2.5-2 5 3.5"/></svg></span>
-          <span class="photo-copy"><strong data-photo-name>Choose a photo</strong><span>JPG, PNG or WebP, up to 8 MB</span></span>
+  <form action="/api/enquiry" method="post" data-enquiry-form>
+    <!-- Purpose: two selectable cards, one radio group. -->
+    <fieldset class="choice-set purpose-selector">
+      <legend>I want to</legend>
+      <div class="choice-cards">
+        <label class="choice-card">
+          <input type="radio" name="formType" value="enquiry" {formParam === 'enquiry' ? 'checked' : undefined} />
+          <span class="choice-title">Make an inquiry</span>
+          <span class="choice-hint">Ask about products, sizes or delivery</span>
         </label>
-        <input class="photo-input" id="review-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-labelledby="review-photo-label" />
+        <label class="choice-card">
+          <input type="radio" name="formType" value="quote" {quoteDefault ? 'checked' : undefined} />
+          <span class="choice-title">Request a quote</span>
+          <span class="choice-hint">Get a price for your project</span>
+        </label>
       </div>
-      <div class="form-field"><label for="review-message">Your review *</label><textarea id="review-message" name="message" rows="5" placeholder="What did you build, and how did the blocks work for you?" required maxlength="1500"></textarea></div>
-      <p class="form-status" role="status" aria-live="polite" tabindex="-1" data-review-status></p>
-      <button class="button button-primary enquiry-submit" type="submit">Post review</button>
-    </form>
+      <p class="mode-hint hint-inquiry">Send us your question and we will reply by email or phone.</p>
+      <p class="mode-hint hint-quote">Add each product and its quantity, then tell us your required date and site location.</p>
+    </fieldset>
+
+    <!-- Fields common to both modes -->
+    <div class="enquiry-field-grid">
+      {[
+        ['name', 'Full name or company name', 'Your full name or company name', 'name', true],
+        ['email', 'Email address (optional)', 'Email address', 'email', false],
+        ['phone', 'Phone number (optional)', 'Phone number', 'tel', false],
+      ].map(([id, label, placeholder, autocomplete, required]) => (
+        <div class="form-field">
+          <label for={`enquiry-${id}`}>{label}{required ? ' *' : ''}</label>
+          <input
+            id={`enquiry-${id}`}
+            name={id}
+            type={id === 'email' ? 'email' : id === 'phone' ? 'tel' : 'text'}
+            placeholder={placeholder}
+            autocomplete={autocomplete}
+            required={required}
+            maxlength={id === 'email' ? 200 : 120}
+            aria-describedby={`error-${id}`}
+          />
+          <p class="field-error" id={`error-${id}`} data-error-for={id}></p>
+        </div>
+      ))}
+    </div>
+
+    <fieldset class="product-interests" data-product-selector>
+      <legend>Products and quantities</legend>
+      <div class="product-lines" data-product-lines></div>
+      <button class="button button-quiet button-small product-add" type="button" data-add-product>Add a product</button>
+      <label class="other-inquiry"><input type="checkbox" name="otherInquiry" value="yes" /> I have another product or general inquiry</label>
+      <p class="field-error" id="error-products" data-error-for="products"></p>
+    </fieldset>
+
+    <div class="form-field">
+      <label for="enquiry-details">Details</label>
+      <textarea
+        id="enquiry-details"
+        name="details"
+        rows="4"
+        placeholder="Tell us what you need to know, or what you are building."
+        maxlength="3000"
+        aria-describedby="error-details"
+      ></textarea>
+      <p class="field-error" id="error-details" data-error-for="details"></p>
+    </div>
+
+    <!-- Quote-only fields: shown and required when “Request a quote” is chosen. -->
+    <fieldset class="quote-fields" data-quote-fields>
+      <legend>For your quote</legend>
+
+      <div class="enquiry-field-grid">
+        <div class="form-field form-field-wide">
+          <label for="enquiry-area">Site location *</label>
+          <input
+            id="enquiry-area"
+            name="area"
+            placeholder="Estate, street or area"
+            autocomplete="address-level2"
+            required
+            data-required
+            maxlength="120"
+            aria-describedby="error-area hint-area"
+          />
+          <p class="field-hint" id="hint-area">We deliver to {areas}. <a class="inline-link" href="/#service-areas">See Confirmed service areas</a></p>
+          <p class="field-error" id="error-area" data-error-for="area"></p>
+        </div>
+        <div class="form-field">
+        </div>
+        <div class="form-field">
+          <label for="enquiry-date">Required date *</label>
+          <input
+            id="enquiry-date"
+            name="requiredDate"
+            type="date"
+            required
+            data-required
+            aria-describedby="error-requiredDate hint-date"
+          />
+          <p class="field-hint" id="hint-date">Our lead time is 24 hours.</p>
+          <p class="field-error" id="error-requiredDate" data-error-for="requiredDate"></p>
+        </div>
+      </div>
+
+      <fieldset class="choice-set">
+        <legend id="enquiry-fulfilment-legend">How would you like to receive the order? *</legend>
+        <div class="choice-cards">
+          <label class="choice-card">
+            <input type="radio" name="fulfilment" value="delivery" data-required aria-describedby="error-fulfilment" />
+            <span class="choice-title">Delivery</span>
+            <span class="choice-hint">To your site</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="fulfilment" value="pickup" data-required aria-describedby="error-fulfilment" />
+            <span class="choice-title">Pickup</span>
+            <span class="choice-hint">Collect from Norstar</span>
+          </label>
+        </div>
+        <p class="field-error" id="error-fulfilment" data-error-for="fulfilment"></p>
+      </fieldset>
+
+      <fieldset class="conditional-group choice-set" data-fulfilment="pickup">
+        <legend id="enquiry-loading-legend">Who will load the order? *</legend>
+        <div class="choice-cards">
+          <label class="choice-card">
+            <input type="radio" name="loadingArrangement" value="norstar" data-required aria-describedby="error-loadingArrangement" />
+            <span class="choice-title">Norstar loads</span>
+            <span class="choice-hint">We load your vehicle</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="loadingArrangement" value="customer" data-required aria-describedby="error-loadingArrangement" />
+            <span class="choice-title">I will load</span>
+            <span class="choice-hint">You arrange loading</span>
+          </label>
+        </div>
+        <p class="field-error" id="error-loadingArrangement" data-error-for="loadingArrangement"></p>
+      </fieldset>
+
+      <fieldset class="conditional-group choice-set offloading-set" data-fulfilment="delivery">
+        <legend id="enquiry-offloading-legend">Does your site have a forklift to offload? *</legend>
+        <div class="choice-cards">
+          <label class="choice-card">
+            <input type="radio" name="offloadingCapability" value="site" data-required aria-describedby="error-offloadingCapability" />
+            <span class="choice-title">Yes, we have a forklift</span>
+            <span class="choice-hint">Or other suitable equipment</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="offloadingCapability" value="norstar" data-required aria-describedby="error-offloadingCapability" />
+            <span class="choice-title">No, we need offloading</span>
+            <span class="choice-hint">Norstar to provide offloading</span>
+          </label>
+        </div>
+        <p class="field-error" id="error-offloadingCapability" data-error-for="offloadingCapability"></p>
+
+        <!-- Shown only when the site has no forklift. Optional. -->
+        <fieldset class="choice-set pallet-group">
+          <legend>Do you need the order on pallets?</legend>
+          <div class="choice-cards">
+            <label class="choice-card">
+              <input type="radio" name="palletRequest" value="yes" />
+              <span class="choice-title">Yes, on pallets</span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="palletRequest" value="no" />
+              <span class="choice-title">No pallets</span>
+            </label>
+          </div>
+        </fieldset>
+      </fieldset>
+    </fieldset>
+
+    <div class="form-trap" aria-hidden="true">
+      <label for="enquiry-website">Website</label>
+      <input id="enquiry-website" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <p class="form-status" role="status" aria-live="polite" tabindex="-1" data-form-status></p>
+    <button class="button button-primary enquiry-submit" type="submit">Send request</button>
+  </form>
   </div>
 </section>
+
+<script is:inline>
+  // The earliest date offered is today in Lagos.
+  (function () {
+    var el = document.getElementById('enquiry-date');
+    if (el) el.min = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(new Date());
+  })();
+</script>
 <script>import '../scripts/enquiry';</script>
-<script>import '../scripts/enquiry-tabs';</script>

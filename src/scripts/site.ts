@@ -59,7 +59,10 @@ addEventListener("click", (e) => {
   const a = (e.target as Element | null)?.closest?.("a");
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const url = new URL(a.href, location.href);
-  if (url.pathname !== location.pathname || (url.hash !== "#enquiry" && url.hash !== "#product-range")) return;
+  // Links that carry a query (e.g. ?form=enquiry#enquiry) must navigate so the
+  // enquiry script can read the parameter; plain #enquiry/#product-range links
+  // scroll to the section instead.
+  if (url.pathname !== location.pathname || (url.hash !== "#enquiry" && url.hash !== "#product-range") || url.search) return;
   const target = document.getElementById(url.hash.slice(1));
   if (!target) return;
   e.preventDefault();
@@ -81,7 +84,7 @@ addEventListener("click", (e) => {
   const a = (e.target as Element | null)?.closest?.("a");
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const url = new URL(a.href, location.href);
-  if (url.origin !== location.origin || url.pathname !== location.pathname || url.hash.length < 2) return;
+  if (url.origin !== location.origin || url.pathname !== location.pathname || url.hash.length < 2 || url.search) return;
   const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
   if (!target) return;
   e.preventDefault();
@@ -136,7 +139,7 @@ if (header) {
 // a short stagger as each block enters the screen. Elements already on screen show at once
 // (once the welcome overlay has cleared, so the reveal is seen rather than played behind it).
 if (!reduced) {
-  const groups = [".range-head", ".studio", ".quality-heading", ".quality-contact", ".purpose-layout", ".enquiry-tabs", ".enquiry-intro", ".findus-intro", ".footer-grid"];
+  const groups = [".range-head", ".studio", ".quality-heading", ".quality-contact", ".purpose-layout", ".enquiry-intro", ".findus-intro", ".footer-grid"];
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
   }, { rootMargin: "0px 0px -12% 0px" });
