@@ -10,6 +10,13 @@ function finish() {
 
 if (!overlay) {
   finish();
+} else if (location.hash.length > 1) {
+  // A direct link to a section (e.g. /products/x/?form=enquiry#enquiry) is not a
+  // fresh opening of the site, so there should be no "loading" state. Skip the
+  // welcome overlay entirely and go straight to the section.
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.style.display = "none";
+  finish();
 } else {
   const mark = overlay.querySelector(".welcome-mark");
   const logo = overlay.querySelector(".welcome-logo");
