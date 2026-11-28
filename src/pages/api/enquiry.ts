@@ -2,6 +2,17 @@ import type { APIRoute } from "astro";
 import process from "node:process";
 import { validateEnquiry } from "../../lib/enquiry-schema";
 import { deliverEnquiry } from "../../lib/enquiry-delivery";
+
+function logEnquiry(prefix: string, detail: Record<string, unknown>) {
+  const line = JSON.stringify({
+    level: prefix === "error" ? "error" : "info",
+    ts: new Date().toISOString(),
+    component: "api/enquiry",
+    ...detail,
+  });
+  if (prefix === "error") console.error(line);
+  else console.log(line);
+}
 export const prerender = false;
 const attempts = new Map<string, number[]>();
 export const POST: APIRoute = async ({ request, clientAddress }) => {
@@ -77,12 +88,18 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     });
   }
   const { data, errors } = validateEnquiry(form);
-  if (Object.keys(errors).length)
+  if (Object.keys(errors).length) {
+    logEnquiry("info", {
+      event: "validation_failed",
+      key: clientAddress || "unknown",
+      errors,
+    });
     return respond(400, {
       ok: false,
       message: "Please check the highlighted details.",
       errors,
     });
+  }
   const now = Date.now();
   const key = clientAddress || "unknown";
   // Small-instance protection. Use a shared edge limit before a multi-instance deployment.
@@ -100,8 +117,17 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const config = {
     apiKey: process.env.RESEND_API_KEY || import.meta.env.RESEND_API_KEY,
     from: process.env.ENQUIRY_FROM || import.meta.env.ENQUIRY_FROM,
+    adminEmail: process.env.ADMIN_EMAIL || import.meta.env.ADMIN_EMAIL,
   };
   if (config.apiKey && config.from) attempts.set(key, [...recent, now]);
   const result = await deliverEnquiry(data, config);
+  logEnquiry(result.ok ? "info" : "error", {
+    event: "delivery",
+    key,
+    ok: result.ok,
+    status: result.status,
+    providerStatus: result.providerStatus,
+    providerBody: result.providerBody,
+  });
   return respond(result.status, result);
 };

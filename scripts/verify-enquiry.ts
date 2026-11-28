@@ -67,11 +67,12 @@ function baseForm() {
   assert.deepEqual(validateEnquiry(form).errors, {});
 }
 
-// Delivery uses mock transport only and includes every product line in the email.
-let payload: Record<string, unknown> = {};
+// Delivery sends both an admin notification and a visitor acknowledgment via mock transport.
+// No real emails are sent.
+let payloads: Record<string, unknown>[] = [];
 const config = { apiKey: "local-test-key", from: "Local test <sender@example.com>" };
 const mock = (async (_url, options) => {
-  payload = JSON.parse(String(options?.body));
+  payloads.push(JSON.parse(String(options?.body)));
   return Response.json({ id: "mock-receipt" });
 }) as typeof fetch;
 {
@@ -81,11 +82,44 @@ const mock = (async (_url, options) => {
   form.append("productQuantity", "20");
   const { data, errors } = validateEnquiry(form);
   assert.deepEqual(errors, {});
-  assert.equal((await deliverEnquiry(data, config, mock)).ok, true);
-  assert.match(String(payload.text), /Sand hollow block \(9 inch\) — 500 units/);
-  assert.match(String(payload.text), /Sand hollow block \(6 inch\) — 20 units/);
-  assert.equal(payload.reply_to, "test@example.com");
-  assert.deepEqual(payload.to, [ENQUIRY_TO]);
+  const result = await deliverEnquiry(data, config, mock);
+  assert.equal(result.ok, true);
+  // Two emails: admin notification (text) + visitor acknowledgment (html).
+  assert.equal(payloads.length, 2);
+  assert.deepEqual(payloads[0].to, [ENQUIRY_TO]);
+  assert.match(String(payloads[0].text), /Sand hollow block \(9 inch\) — 500 units/);
+  assert.match(String(payloads[0].text), /Sand hollow block \(6 inch\) — 20 units/);
+  assert.equal(payloads[0].reply_to, "test@example.com");
+  assert.deepEqual(payloads[1].to, ["test@example.com"]);
+  assert.ok(payloads[1].html);
+  assert.match(String(payloads[1].html), /We received your quote request/);
+  assert.match(String(payloads[1].html), /info@norstarbf\.com/);
+}
+
+// Without a visitor email, only the admin email is sent.
+{
+  const form = baseForm();
+  form.delete("email");
+  const { data } = validateEnquiry(form);
+  const result2 = await deliverEnquiry(data, config, mock);
+  assert.equal(result2.ok, true);
+  assert.equal(payloads.length, 3);
+  assert.deepEqual(payloads[2].to, [ENQUIRY_TO]);
+  assert.equal(payloads[2].html, undefined);
+}
+
+// ADMIN_EMAIL overrides the default admin recipient.
+{
+  const form = baseForm();
+  form.delete("email");
+  const { data } = validateEnquiry(form);
+  const adminConfig = { ...config, adminEmail: "admin@example.com" };
+  const result3 = await deliverEnquiry(data, adminConfig, mock);
+  assert.equal(result3.ok, true);
+  assert.equal(payloads.length, 4);
+  assert.deepEqual(payloads[3].to, ["admin@example.com"]);
+  assert.equal(payloads[3].html, undefined);
 }
 
 console.log("Enquiry schema and delivery verified using a mock transport. No real emails sent.");
+

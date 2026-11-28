@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-11-22T21:58:51.828Z",
         "reason": "Owner-approved design system: Manrope headings, Inter body, IBM Plex Mono mono — documented in AGENTS.md and IMPLEMENTATION_HANDOFF.md"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "src/lib/enquiry-delivery.ts"
+        ],
+        "createdAt": "2026-11-27T12:35:54.549Z",
+        "reason": "visitor acknowledgment email deliberately uses Inter/Manrope, the site's approved design-system fonts in global.css, to match the site theme as the user requested"
       }
     ]
   }
