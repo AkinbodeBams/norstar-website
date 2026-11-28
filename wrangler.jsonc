@@ -8,5 +8,8 @@
    "observability": {
     "enabled": true
   },
- 
+   "vars": {
+    "ADMIN_EMAIL": "alolupitan@gmail.com,boluwatifeadegoke3@gmail.com,oye93@aol.com"
+  },
+
 }

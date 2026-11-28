@@ -123,5 +123,17 @@ const mock = (async (_url, options) => {
   assert.ok(payloads[3].html);
 }
 
+// ADMIN_EMAIL can be a comma-separated list sending to multiple recipients.
+{
+  const form = baseForm();
+  form.delete("email");
+  const { data } = validateEnquiry(form);
+  const multiConfig = { ...config, adminEmail: "admin@example.com, ops@example.com" };
+  const result4 = await deliverEnquiry(data, multiConfig, mock);
+  assert.equal(result4.ok, true);
+  assert.equal(payloads.length, 5);
+  assert.deepEqual(payloads[4].to, ["admin@example.com", "ops@example.com"]);
+}
+
 console.log("Enquiry schema and delivery verified using a mock transport. No real emails sent.");
 

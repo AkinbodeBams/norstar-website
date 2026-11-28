@@ -68,7 +68,8 @@ function clearErrors(form: HTMLElement) {
 }
 
 function focusFirstInvalid(form: HTMLElement) {
-  const first = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+  const first = form.querySelector<HTMLElement>('[aria-invalid="true"]')
+    ?? form.querySelector<HTMLElement>(':invalid');
   first?.focus();
 }
 
@@ -80,7 +81,12 @@ function toggleConditionalGroups(parts: FormParts, fulfilment: Fulfilment | null
   for (const group of groups) {
     const mode = group.dataset.fulfilment;
     const show = mode === fulfilment;
-    const radios = group.querySelectorAll<HTMLInputElement>('input[type=radio]');
+    // Only toggle radios that belong directly to this conditional group. querySelectorAll
+    // descends into nested fieldsets (e.g. the optional pallet-request group inside the
+    // delivery offloading group), which would wrongly mark those optional radios required.
+    const radios = [...group.querySelectorAll<HTMLInputElement>('input[type=radio]')].filter(
+      (radio) => radio.closest('fieldset') === group,
+    );
     const legend = group.querySelector<HTMLElement>('legend');
     group.hidden = !show;
     if (legend) legend.hidden = !show;
@@ -97,6 +103,8 @@ function toggleQuoteFields(parts: FormParts, formType: FormType) {
   const inputs = parts.quoteFields.querySelectorAll('input, textarea, select');
   for (const input of inputs) {
     const el = input as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    // Pallet request is optional — only relevant when the site cannot offload.
+    if (el.name === 'palletRequest') continue;
     el.required = show;
     el.disabled = !show;
   }
@@ -330,7 +338,16 @@ function initForm(form: HTMLFormElement) {
   // Submission.
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (submit.disabled || !form.reportValidity()) return;
+    if (submit.disabled) return;
+    if (!form.reportValidity()) {
+      // HTML5 validation failed (a required field is missing or invalid).
+      // reportValidity() shows native tooltips, but give a clear status message
+      // and focus the first invalid field so the submission is not silent.
+      status.textContent = 'Please check the highlighted fields.';
+      status.dataset.result = 'error';
+      focusFirstInvalid(form);
+      return;
+    }
     const body = new FormData(form);
     const { validateEnquiry } = await import('../lib/enquiry-schema');
     const validation = validateEnquiry(body);

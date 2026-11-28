@@ -3,8 +3,9 @@ export const ENQUIRY_TO = "info@norstarbf.com";
 export interface DeliveryConfig {
   apiKey?: string;
   from?: string;
-  // Admin notification recipient. Defaults to ENQUIRY_TO when unset.
-  adminEmail?: string;
+  // Admin notification recipient(s). Accepts a comma-separated string or an array.
+  // Defaults to ENQUIRY_TO when unset.
+  adminEmail?: string | string[];
 }
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
@@ -208,13 +209,17 @@ export async function deliverEnquiry(
     };
   }
 
-  const adminTo = config.adminEmail || ENQUIRY_TO;
+  const adminTo = Array.isArray(config.adminEmail)
+    ? config.adminEmail
+    : config.adminEmail
+      ? config.adminEmail.split(",").map((address) => address.trim()).filter(Boolean)
+      : [ENQUIRY_TO];
   const lines = detailLines(data);
 
   // 1. Admin notification (themed HTML now, matching the visitor acknowledgment).
   const adminResult = await sendEmail(config, {
     from: fromHeader(config),
-    to: [adminTo],
+    to: adminTo,
     subject: `Norstar ${data.formType === "quote" ? "quote request" : "enquiry"} — ${data.name.replace(/[\r\n]/g, " ")}`,
     html: adminHtml(data, lines),
     ...(data.email ? { reply_to: data.email } : {}),
