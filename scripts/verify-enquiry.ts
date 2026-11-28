@@ -68,7 +68,7 @@ function baseForm() {
 }
 
 // Delivery sends both an admin notification and a visitor acknowledgment via mock transport.
-// No real emails are sent.
+// No real emails are sent. Both emails are themed HTML with an inline logo.
 let payloads: Record<string, unknown>[] = [];
 const config = { apiKey: "local-test-key", from: "Local test <sender@example.com>" };
 const mock = (async (_url, options) => {
@@ -84,12 +84,14 @@ const mock = (async (_url, options) => {
   assert.deepEqual(errors, {});
   const result = await deliverEnquiry(data, config, mock);
   assert.equal(result.ok, true);
-  // Two emails: admin notification (text) + visitor acknowledgment (html).
+  // Two emails: admin notification (html) + visitor acknowledgment (html).
   assert.equal(payloads.length, 2);
   assert.deepEqual(payloads[0].to, [ENQUIRY_TO]);
-  assert.match(String(payloads[0].text), /Sand hollow block \(9 inch\) — 500 units/);
-  assert.match(String(payloads[0].text), /Sand hollow block \(6 inch\) — 20 units/);
+  assert.ok(payloads[0].html);
+  assert.match(String(payloads[0].html), /Sand hollow block \(9 inch\) — 500 units/);
+  assert.match(String(payloads[0].html), /Sand hollow block \(6 inch\) — 20 units/);
   assert.equal(payloads[0].reply_to, "test@example.com");
+  assert.match(String(payloads[0].html), /Norstar/);
   assert.deepEqual(payloads[1].to, ["test@example.com"]);
   assert.ok(payloads[1].html);
   assert.match(String(payloads[1].html), /We received your quote request/);
@@ -105,7 +107,7 @@ const mock = (async (_url, options) => {
   assert.equal(result2.ok, true);
   assert.equal(payloads.length, 3);
   assert.deepEqual(payloads[2].to, [ENQUIRY_TO]);
-  assert.equal(payloads[2].html, undefined);
+  assert.ok(payloads[2].html);
 }
 
 // ADMIN_EMAIL overrides the default admin recipient.
@@ -118,7 +120,7 @@ const mock = (async (_url, options) => {
   assert.equal(result3.ok, true);
   assert.equal(payloads.length, 4);
   assert.deepEqual(payloads[3].to, ["admin@example.com"]);
-  assert.equal(payloads[3].html, undefined);
+  assert.ok(payloads[3].html);
 }
 
 console.log("Enquiry schema and delivery verified using a mock transport. No real emails sent.");

@@ -9,6 +9,35 @@ export interface DeliveryConfig {
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
+const FROM_NAME = "Norstar Blockforge";
+
+function fromHeader(config: DeliveryConfig): string {
+  const from = config.from ?? "";
+  if (!from) return "";
+  // Already formatted as "Name <address>" — keep as-is.
+  if (from.includes("<")) return from;
+  return `${FROM_NAME} <${from}>`;
+}
+
+// Inline, email-safe logo. Dark theme friendly (gold on navy), no external
+// image that email clients may block. Kept small so it never clips a message.
+const LOGO_SVG = `<svg width="200" height="56" viewBox="0 0 200 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="12" width="32" height="32" rx="4" fill="#0b2448" stroke="#f4cd75" stroke-width="1.5"/>
+  <rect x="4" y="16" width="24" height="24" rx="2" fill="#03173a"/>
+  <rect x="40" y="8" width="32" height="32" rx="4" fill="#0b2448" stroke="#f4cd75" stroke-width="1.5"/>
+  <rect x="44" y="12" width="24" height="24" rx="2" fill="#03173a"/>
+  <rect x="80" y="12" width="32" height="32" rx="4" fill="#0b2448" stroke="#f4cd75" stroke-width="1.5"/>
+  <rect x="84" y="16" width="24" height="24" rx="2" fill="#03173a"/>
+  <text x="124" y="35" font-family="Inter,Manrope,sans-serif" font-size="20" font-weight="700" fill="#ffffff" letter-spacing="-0.02em">Norstar</text>
+  <text x="124" y="51" font-family="Inter,Manrope,sans-serif" font-size="11" fill="#f4cd75" letter-spacing="0.12em">BLOCKFORGE</text>
+</svg>`;
+
+function logoCell(): string {
+  return `<td align="center" style="padding:20px 0 10px">
+    ${LOGO_SVG}
+  </td>`;
+}
+
 function productLines(data: EnquiryData): string {
   return data.products.length
     ? data.products.map((item) => `${item.product}${item.variant ? ` (${item.variant})` : ""} — ${item.quantity.toLocaleString()} units`).join("\n")
@@ -48,31 +77,65 @@ function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+// Shared themed shell for both emails. Dark navy (#03173a), panel (#0b2448),
+// gold (#f4cd75), Inter/Manrope — matching the site's cinematic edition.
+function shell({ title, body, preview }: { title: string; body: string; preview: string }): string {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title></head>
+<body style="margin:0;padding:0;background:#03173a;color:#ffffff;font-family:Inter,system-ui,sans-serif;line-height:1.6">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;margin:0 auto;background:#03173a;border-collapse:collapse">
+    <tr><td align="center" style="padding:32px 20px 16px">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:#0b2448;border-radius:8px;border:1px solid rgba(255,255,255,0.14);overflow:hidden">
+        <tr>${logoCell()}</tr>
+        <tr><td style="padding:0 24px 24px">
+          ${body}
+        </td></tr>
+      </table>
+    </td></tr>
+    <tr><td align="center" style="padding:20px 0;color:#a9b9cb;font-size:12px">
+      Norstar BlockForge — Building a responsible supply chain. &nbsp;|&nbsp;
+      <a href="mailto:info@norstarbf.com" style="color:#f4cd75;text-decoration:underline">info@norstarbf.com</a>
+    </td></tr>
+  </table>
+</body></html>`;
+}
+
+function section(title: string, lines: string[]): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0">
+    <tr><td style="padding:14px 0;border-top:1px solid rgba(255,255,255,0.14);border-bottom:1px solid rgba(255,255,255,0.14);color:#a9b9cb;font-size:13px;text-transform:uppercase;letter-spacing:0.1em">${escapeHtml(title)}</td></tr>
+    ${lines.map((line) => `<tr><td style="padding:8px 0;color:#ffffff;font-size:14px;white-space:pre-wrap">${escapeHtml(line)}</td></tr>`).join("")}
+  </table>`;
+}
+
 // Themed visitor acknowledgment. Dark navy (#03173a), gold (#f4cd75), Inter/Manrope,
 // matching the site's cinematic edition.
 function visitorAckHtml(data: EnquiryData, lines: string[]): string {
   const purpose = purposeLabel(data);
   const name = data.name || "there";
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>We received your ${purpose.toLowerCase()}</title></head>
-<body style="margin:0;padding:0;background:#03173a;color:#ffffff;font-family:Inter,system-ui,sans-serif;line-height:1.6">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;margin:0 auto;background:#03173a;border-collapse:collapse">
-    <tr><td align="center" style="padding:40px 20px 24px">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:#0b2448;border-radius:8px;border:1px solid rgba(255,255,255,0.14);overflow:hidden">
-        <tr><td style="padding:32px 24px">
-          <h1 style="font-family:Manrope,Inter,sans-serif;font-size:28px;margin:0 0 16px;font-weight:700;color:#ffffff">Thank you, ${escapeHtml(name)}.</h1>
-          <p style="margin:0 0 24px;color:#a9b9cb;font-size:16px">We've received your ${purpose.toLowerCase()} and our team will be in touch shortly.</p>
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:24px 0">
-            <tr><td style="padding:16px 0;border-top:1px solid rgba(255,255,255,0.14);border-bottom:1px solid rgba(255,255,255,0.14);color:#a9b9cb;font-size:14px">${escapeHtml(purpose)} details</td></tr>
-            ${lines.map((line) => `<tr><td style="padding:10px 0;color:#ffffff;font-size:15px;white-space:pre-wrap">${escapeHtml(line)}</td></tr>`).join("")}
-          </table>
-          <p style="margin:24px 0 0;color:#a9b9cb;font-size:15px">You can also write to us directly at <a href="mailto:info@norstarbf.com" style="color:#f4cd75;text-decoration:underline">info@norstarbf.com</a>.</p>
-          <p style="margin:8px 0 0;color:#a9b9cb;font-size:13px">Norstar BlockForge — Building a responsible supply chain.</p>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
-</body></html>`;
+  return shell({
+    title: `We received your ${purpose.toLowerCase()}`,
+    preview: `Thank you, ${escapeHtml(name)}. We've received your ${purpose.toLowerCase()}.`,
+    body: `<h1 style="font-family:Manrope,Inter,sans-serif;font-size:26px;margin:0 0 14px;font-weight:700;color:#ffffff">Thank you, ${escapeHtml(name)}.</h1>
+    <p style="margin:0 0 22px;color:#a9b9cb;font-size:16px">We've received your ${purpose.toLowerCase()} and our team will be in touch shortly.</p>
+    ${section(`${purpose} details`, lines)}
+    <p style="margin:22px 0 0;color:#a9b9cb;font-size:15px">You can also write to us directly at <a href="mailto:info@norstarbf.com" style="color:#f4cd75;text-decoration:underline">info@norstarbf.com</a>.</p>`,
+  });
+}
+
+// Themed admin notification. Mirrors the visitor email's look so the team gets
+// a branded, readable record instead of a blank plain-text mail.
+function adminHtml(data: EnquiryData, lines: string[]): string {
+  const purpose = purposeLabel(data);
+  const replyTo = data.email ? `<tr><td style="padding:8px 0;color:#ffffff;font-size:14px"><strong>Reply to:</strong> <a href="mailto:${escapeHtml(data.email)}" style="color:#f4cd75;text-decoration:underline">${escapeHtml(data.email)}</a></td></tr>` : "";
+  return shell({
+    title: `Norstar ${purpose} — ${escapeHtml(data.name)}`,
+    preview: `New ${purpose.toLowerCase()} from ${escapeHtml(data.name)}`,
+    body: `<h1 style="font-family:Manrope,Inter,sans-serif;font-size:22px;margin:0 0 10px;font-weight:700;color:#ffffff">New ${purpose.toLowerCase()}</h1>
+    <p style="margin:0 0 18px;color:#a9b9cb;font-size:15px">A ${purpose.toLowerCase()} was submitted on the Norstar BlockForge website.</p>
+    ${section(`${purpose} details`, lines)}
+    ${replyTo}
+    <p style="margin:18px 0 0;color:#a9b9cb;font-size:13px">Reply directly to this email or write to <a href="mailto:info@norstarbf.com" style="color:#f4cd75;text-decoration:underline">info@norstarbf.com</a>.</p>`,
+  });
 }
 
 type SendResult = {
@@ -147,14 +210,13 @@ export async function deliverEnquiry(
 
   const adminTo = config.adminEmail || ENQUIRY_TO;
   const lines = detailLines(data);
-  const text = lines.join("\n");
 
-  // 1. Admin notification with all form details (plain text).
+  // 1. Admin notification (themed HTML now, matching the visitor acknowledgment).
   const adminResult = await sendEmail(config, {
-    from: config.from,
+    from: fromHeader(config),
     to: [adminTo],
     subject: `Norstar ${data.formType === "quote" ? "quote request" : "enquiry"} — ${data.name.replace(/[\r\n]/g, " ")}`,
-    text,
+    html: adminHtml(data, lines),
     ...(data.email ? { reply_to: data.email } : {}),
   }, transport);
 
@@ -162,7 +224,7 @@ export async function deliverEnquiry(
   let visitorOk = true;
   if (data.email) {
     const visitorResult = await sendEmail(config, {
-      from: config.from,
+      from: fromHeader(config),
       to: [data.email],
       subject: `We received your ${data.formType === "quote" ? "quote request" : "enquiry"}`,
       html: visitorAckHtml(data, lines),
