@@ -1,5 +1,5 @@
 ---
-import { categories, colourName, colours, labelOf, products, widthMm, type ProductId } from '../data/products';
+import { colourName, colours, dimsParts, firstOfCategory, firstOfGroup, labelOf, liveCategories, liveGroups, products, tilesFor, type ProductId } from '../data/products';
 import { planSvg } from '../data/outlines';
 interface Props { selected?: ProductId }
 const { selected = 'hollow-9inch' } = Astro.props;
@@ -7,11 +7,8 @@ const prefix = '';
 const href = (id: string) => `${prefix}/products/${id}/#product-range`;
 const current = products.find(p => p.id === selected)!;
 const cat = current.category;
-// One tile per model type within a category (sizes are chosen separately).
-const tiles = (c: string) => products.filter(p => p.category === c && (!('size' in p) || p.size === '9 inch'));
-const sizeSiblings = products.filter(p => p.type === current.type);
-const w = widthMm(current);
-const spec = w && 'size' in current ? `${current.size.replace(' inch', '-inch')} (${w} mm)` : '';
+const sizeSiblings = products.filter(p => p.grade === current.grade);
+const m = dimsParts(current);
 ---
 <section id="product-range" class="range" aria-labelledby="range-title" data-range data-product={selected}>
   <div class="section-width range-head">
@@ -20,17 +17,17 @@ const spec = w && 'size' in current ? `${current.size.replace(' inch', '-inch')}
 
   <div class="studio section-width">
     <nav class="studio-cats" aria-label="Product categories">
-      {categories.map(c => {
-        const first = c.id === cat ? current : tiles(c.id)[0];
+      {liveCategories.map(c => {
+        const first = c.id === cat ? current : firstOfCategory(c.id);
         return <a href={href(first.id)} data-cat={c.id} aria-current={c.id === cat ? 'true' : undefined}>{c.label}</a>;
       })}
     </nav>
 
     <div class="studio-types" data-types>
-      {categories.map(c => (
-        <div class="type-list" data-type-list={c.id} hidden={c.id !== cat}>
-          {tiles(c.id).map(p => (
-            <a class="type-tile" href={href(p.id)} data-type={p.type} data-product-link={p.id} aria-current={p.type === current.type ? 'true' : undefined}>
+      {liveGroups.map(g => (
+        <div class="type-list" data-type-list={g.id} hidden={g.id !== current.group}>
+          {tilesFor(g.id).map(p => (
+            <a class="type-tile" href={href(p.id)} data-type={p.grade} data-product-link={p.id} aria-current={p.grade === current.grade ? 'true' : undefined}>
               <span class="type-plan" set:html={planSvg(p.type)} />
               <span>{p.name}</span>
             </a>
@@ -43,9 +40,10 @@ const spec = w && 'size' in current ? `${current.size.replace(' inch', '-inch')}
       <img class="stage-fallback" src={`/catalogue/${selected}.webp`} alt={labelOf(current)} width="1200" height="900" data-product-image />
       <div class="stage-canvas" data-range-canvas data-state="static"></div>
       <div class="stage-tools" data-stage-tools hidden>
-        <div class="segmented" role="group" aria-label="View">
-          <button type="button" data-mode="single" aria-pressed="true">Single</button>
-          <button type="button" data-mode="stack" aria-pressed="false">Stack</button>
+        <div class="segmented" role="group" aria-label="Hollow or porous">
+          {liveGroups.map(g => (
+            <a href={href(firstOfGroup(g.id).id)} data-group={g.id} data-product-link={firstOfGroup(g.id).id} aria-current={g.id === current.group ? 'true' : undefined}>{g.label}</a>
+          ))}
         </div>
         <div class="info-sizes info-sizes-stage" data-sizes hidden={sizeSiblings.length < 2}>
           <div class="segmented" role="group" aria-label="Width">
@@ -55,8 +53,6 @@ const spec = w && 'size' in current ? `${current.size.replace(' inch', '-inch')}
             })}
           </div>
         </div>
-        <button type="button" class="button button-primary button-small" data-knock hidden>Knock it over</button>
-        <button type="button" class="button button-quiet button-small" data-rebuild hidden>Stack again</button>
         <div class="stage-turn" role="group" aria-label="Turn the product">
           <button type="button" data-rotate="1" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
           <button type="button" data-rotate="-1" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
@@ -66,7 +62,7 @@ const spec = w && 'size' in current ? `${current.size.replace(' inch', '-inch')}
     </div>
 
     <div class="studio-info">
-      <p class="info-cat" data-product-category>{categories.find(c => c.id === cat)!.label}</p>
+      <p class="info-cat" data-product-category>{liveCategories.find(c => c.id === cat)!.label}</p>
       <h3 class="info-name" data-product-title>{current.name}</h3>
       <p class="info-form" data-product-description>{current.form}</p>
 
@@ -89,8 +85,10 @@ const spec = w && 'size' in current ? `${current.size.replace(' inch', '-inch')}
         <p class="info-note">Colour shown is a preview. Ask us about the colours we can supply.</p>
       </div>
 
-      <dl class="info-spec" data-spec hidden={!spec}>
-        <div><dt>Nominal width</dt><dd data-spec-width>{spec}</dd></div>
+      <dl class="info-spec" data-spec hidden={!m}>
+        <div><dt>Length</dt><dd data-spec-length>{m!.l}mm ({Math.round(m!.l / 25.4)} inches)</dd></div>
+        <div><dt>Width (Thickness)</dt><dd data-spec-width>{m!.w}mm ({Math.round(m!.w / 25.4)} inches)</dd></div>
+        <div><dt>Height</dt><dd data-spec-height>{m!.h}mm ({Math.round(m!.h / 25.4)} inches)</dd></div>
       </dl>
 
       <p class="sr-only" role="status" aria-live="polite" data-product-status></p>

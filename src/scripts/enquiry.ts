@@ -1,4 +1,4 @@
-import { families, products, labelOf } from '../data/products';
+import { families, isLive, liveFamilies, products, labelOf } from '../data/products';
 
 // Dual-purpose enquiry / quote-request form. One form, one endpoint (/api/enquiry),
 // two mutually exclusive purposes: "Make an enquiry" (formType=enquiry) and
@@ -135,7 +135,7 @@ function initProductLines(form: HTMLFormElement, onProductChange: () => void) {
   const addButton = form.querySelector<HTMLButtonElement>('[data-add-product]');
   if (!container || !addButton) return;
 
-  const addLine = (initialFamily = '') => {
+  const addLine = (initialFamily = '', initialProduct = '') => {
     const row = document.createElement('div');
     row.className = 'product-line';
     const familyField = document.createElement('div');
@@ -145,7 +145,8 @@ function initProductLines(form: HTMLFormElement, onProductChange: () => void) {
     const familySelect = document.createElement('select');
     familySelect.name = 'productFamily';
     familySelect.required = true;
-    familySelect.innerHTML = '<option value="">Select a product</option>' + families.map((family) => `<option value="${family.id}">${family.label}</option>`).join('');
+    // Only families that are live in the catalogue (muted ones are not offered).
+    familySelect.innerHTML = '<option value="">Select a product</option>' + liveFamilies.map((family) => `<option value="${family.id}">${family.label}</option>`).join('');
     familyLabel.append(familySelect);
     familyField.append(familyLabel);
 
@@ -177,15 +178,14 @@ function initProductLines(form: HTMLFormElement, onProductChange: () => void) {
     quantityField.append(quantityHint);
 
     const updateHint = () => {
-      const family = families.find((f: (typeof families)[number]) => f.id === familySelect.value);
       const product = products.find((p: (typeof products)[number]) => p.id === variantSelect.value);
       const qty = quantityInput.value.trim();
-      if (!qty || !family || !product) {
+      if (!qty || !product) {
         quantityHint.textContent = '';
         return;
       }
       const formatted = qty.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      quantityHint.textContent = `${formatted} units of ${product.name}${product.size ? `, ${product.size}` : ''} — ${family.label}.`;
+      quantityHint.textContent = `${formatted} × ${labelOf(product)}.`;
     };
     quantityInput.addEventListener('input', () => {
       updateHint();
@@ -202,7 +202,7 @@ function initProductLines(form: HTMLFormElement, onProductChange: () => void) {
     });
 
     const updateVariants = () => {
-      const matching = products.filter((product: (typeof products)[number]) => product.family === familySelect.value);
+      const matching = products.filter((product: (typeof products)[number]) => product.family === familySelect.value && isLive(product));
       variantSelect.replaceChildren();
       matching.forEach((product: (typeof products)[number]) => {
         const option = document.createElement('option');
@@ -216,8 +216,10 @@ function initProductLines(form: HTMLFormElement, onProductChange: () => void) {
       if (matching.length === 1) variantSelect.value = matching[0].id;
     };
     familySelect.addEventListener('change', updateVariants);
-    if (initialFamily && families.some((family) => family.id === initialFamily)) familySelect.value = initialFamily;
+    if (initialFamily && liveFamilies.some((family) => family.id === initialFamily)) familySelect.value = initialFamily;
     updateVariants();
+    // Preselect the exact product (e.g. 6-inch Plus grade) when it came from the range studio.
+    if (initialProduct && [...variantSelect.options].some((o) => o.value === initialProduct)) variantSelect.value = initialProduct;
 
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -233,6 +235,7 @@ function initProductLines(form: HTMLFormElement, onProductChange: () => void) {
     updateHint();
     container.append(row);
     if (!initialFamily) familySelect.focus();
+    else onProductChange(); // a seeded product counts, so the quote fields appear
   };
 
   addButton.addEventListener('click', () => addLine());
@@ -291,12 +294,12 @@ function initForm(form: HTMLFormElement) {
     });
   }
 
-  // If the range studio seeded an enquiry (product family + details line), apply it now.
+  // If the range studio seeded an enquiry (product family, exact product + details line), apply it now.
   const seed = sessionStorage.getItem('norstar-enquiry-seed');
   if (seed) {
     try {
-      const { family, line } = JSON.parse(seed);
-      if (productLines && !form.querySelector('[name="productFamily"]')) productLines.addLine(family);
+      const { family, id, line } = JSON.parse(seed);
+      if (productLines && !form.querySelector('[name="productFamily"]')) productLines.addLine(family, id);
       const details = form.querySelector<HTMLTextAreaElement>("[name=details]");
       if (details && line && !details.value.includes(line)) {
         details.value = details.value ? `${details.value}\n${line}` : line;

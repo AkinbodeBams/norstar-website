@@ -60,7 +60,7 @@ for (const route of routes) {
 }
 const product = await read('products/hollow-6inch/index.html');
 assert.match(product, /<title>6-inch concrete hollow block — Norstar BlockForge<\/title>/);
-assert.match(product, /Nominal width 150 mm\./);
+assert.match(product, /Nominal Dimensions 150 mm\./);
 const epc = await read('our-solutions/index.html');
 assert.match(epc, /id="epc-title"/);
 assert.match(epc, /id="engineering"/);

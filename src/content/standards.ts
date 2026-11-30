@@ -28,7 +28,7 @@ export const PROOFS: Proof[] = [
   {
     product: "lebanese-9inch",
     title: "Every batch starts with measured materials.",
-    body: "We use standard Portland cement, sharp sand free of clay, silt and organic matter, and clean water. Each one is weighed on scales.",
+    body: "We use standard Portland cement, sharp sand free of clay. We measure the sand and cement for each batch, and we mix them thoroughly before adding water.",
     image: 3,
     video: true,
     alt: "The pan mixer turning a batch of sand and cement.",
@@ -43,13 +43,13 @@ export const PROOFS: Proof[] = [
   {
     product: "hexagon-paver",
     title: "Given time to cure.",
-    body: "Fresh blocks rest in the shade for for a reasonable amount of time and are watered at least twice a day. Kept moist, the cement hydrates fully, and that is where the strength comes from.",
+    body: "Fresh blocks rest in the shade for a reasonable amount of time and are watered at least twice a day, so they cure evenly and reach their full strength.",
     image: 5,
     alt: "Rows of fresh hollow blocks in the yard being watered by an overhead sprinkler, the block machine behind.",
   },
   {
     product: "square-paver",
-    title: "Checked before it leaves.",
+    title: "Quality checked before delivery.",
     body: "We inspect every load for cracks and uneven faces, and check that each block is the size it’s sold as.",
     image: 6,
     alt: "A worker in a hard hat and hi-vis vest checking a strapped pallet of hollow blocks, a loaded truck behind.",

@@ -38,9 +38,27 @@ export async function createRangeStudio(host: HTMLElement, initial: ProductId, e
 
   const product = () => products.find((p) => p.id === id)!;
   const model = (): Model => { const p = product(); return modelFor(p.type, "size" in p && p.size === "6 inch" ? 6 : 9); };
+
+  // Plus grade reuses the Standard geometry/texture but gets its own darkened copy of the
+  // material (cloned, so the Standard block is not affected). `tone` multiplies the
+  // texture: lower = darker.
+  const tinted = (m: ProductMaterials, hex: string): ProductMaterials => {
+    const tint = (mat: ProductMaterials["main"]) => {
+      if (!mat) return mat;
+      const c = mat.clone() as typeof mat;
+      (c as any).color.set(hex);
+      return c;
+    };
+    return { ...m, main: tint(m.main), base: tint(m.base) };
+  };
   const materials = () => {
     let m = mats.get(id);
-    if (!m) { const p = product(); m = materialsFor(p.type, colourOf.get(id)); mats.set(id, m); }
+    if (!m) {
+      const p = product();
+      m = materialsFor(p.type, colourOf.get(id));
+      if ("tone" in p) m = tinted(m, p.tone);
+      mats.set(id, m);
+    }
     return m;
   };
 

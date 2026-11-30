@@ -73,7 +73,7 @@ The owner rejected the previous direction (frame-stepped Forge video, hero vecto
 - Keep “Building a responsible supply chain” before the enquiry; EPC page unchanged in content.
 - **Find us** (`#find-us`, after the enquiry): 3D three.js map of Nigeria (Natural Earth borders, `scripts/prepare-map.mjs`) with a gold pin at 6.4462961, 3.573056 (Lekki); clicking the pin zooms in on those coordinates. Owner request, 19 Oct 2026.
 - Email recipient is exactly `info@norstarbf.com`. Live delivery still needs server credentials. Never fabricate success or send real enquiries.
-- No strength, weight, compliance or performance claims. Only nominal widths (9-inch 225 mm, 6-inch 150 mm) are shown.
+- No strength, weight, compliance or performance claims. Only Nominal Dimensionss (9-inch 225 mm, 6-inch 150 mm) are shown.
 - Exception: the **Strength and standards** section (`#standards`, between Meet BlockForge and the range) describes SON/NIS conformance and the production process at the owner's request. Its copy in `src/content/standards.ts` is draft pending owner confirmation; never add test figures the owner has not supplied.
 
 ## Assets, accessibility and design sync
