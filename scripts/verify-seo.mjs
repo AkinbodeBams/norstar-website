@@ -24,8 +24,8 @@ const root = process.env.SEO_BUILD_DIR
 const origin = process.argv[2] ? new URL(process.argv[2]).origin : '';
 const read = (path) => readFile(new URL(path, root), 'utf8');
 const ids = (await readdir(new URL('products/', root), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
-assert.equal(ids.length, 14);
-const routes = ['', 'our-solutions/', 'about/', ...ids.map((id) => `products/${id}/`)];
+assert.equal(ids.length, 8); // only the enabled hollow/concrete category is prerendered
+const routes = ['', 'our-solutions/', 'about/', 'contact/', ...ids.map((id) => `products/${id}/`)];
 const robots = await read('robots.txt');
 const sitemap = await read('sitemap.xml');
 
@@ -59,13 +59,13 @@ for (const route of routes) {
   }
 }
 const product = await read('products/hollow-6inch/index.html');
-assert.match(product, /<title>6-inch concrete hollow block — Norstar BlockForge<\/title>/);
-assert.match(product, /Nominal Dimensions 150 mm\./);
+assert.match(product, /<title>6-inch standard grade block — Norstar BlockForge<\/title>/);
+assert.match(product, /Nominal dimensions 450mm x 150mm x 225mm\./);
 const epc = await read('our-solutions/index.html');
-assert.match(epc, /id="epc-title"/);
+assert.match(epc, /id="procurement"/);
 assert.match(epc, /id="engineering"/);
 const about = await read('about/index.html');
-assert.match(about, /The work behind what gets built\./);
+assert.match(about, /Products that keep engineers and construction workers moving\./);
 assert.match(sitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
 const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
 assert.deepEqual(locations.sort(), origin ? routes.map((route) => `${origin}/${route}`).sort() : []);

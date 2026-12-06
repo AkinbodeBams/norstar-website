@@ -18,13 +18,13 @@ export const PROOFS: Proof[] = [
     image: 1,
     alt: "A 9-inch hollow concrete block lying on an inspection table beside a vernier caliper and a tape measure, the block machine behind.",
   },
-  {
-    product: "stone-dust-9inch",
-    title: "Strength you can test.",
-    body: "The standard sets a minimum compressive strength. We test our batches, and we aim to be above that minimum.",
-    image: 2,
-    alt: "A hollow concrete block between the platens of a compression testing machine, fine cracks running down its face.",
-  },
+  // {
+  //   product: "stone-dust-9inch",
+  //   title: "Strength you can test.",
+  //   body: "The standard sets a minimum compressive strength. We test our batches, and we aim to be above that minimum.",
+  //   image: 2,
+  //   alt: "A hollow concrete block between the platens of a compression testing machine, fine cracks running down its face.",
+  // },
   {
     product: "lebanese-9inch",
     title: "Every batch starts with measured materials.",

@@ -13,6 +13,50 @@ const organization = Astro.site ? JSON.stringify({
   url: Astro.site.href,
   logo: new URL('/images/norstar-logo-light.svg', Astro.site).href,
 }).replace(/</g, '\\u003c') : undefined;
+
+const localBusiness = Astro.site ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: 'Norstar BlockForge',
+  url: Astro.site.href,
+  image: new URL('/images/norstar-logo-light.svg', Astro.site).href,
+  telephone: '+2349037011471',
+  email: 'info@norstarbf.com',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Afolabi Bolaji Dr, Lekki',
+    addressLocality: 'Eti-Osa',
+    addressRegion: 'Lagos State',
+    addressCountry: 'NG',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: 6.4462961,
+    longitude: 3.573056,
+  },
+  priceRange: '$$',
+}).replace(/</g, '\\u003c') : undefined;
+
+// Breadcrumb list from the current path (Home > section > page).
+const breadcrumbs = Astro.site ? (() => {
+  const parts = path.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+  const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${Astro.site.origin}/` }];
+  let acc = '';
+  parts.forEach((part, i) => {
+    acc += `/${part}`;
+    items.push({
+      '@type': 'ListItem',
+      position: i + 2,
+      name: part.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+      item: `${Astro.site.origin}${acc}/`,
+    });
+  });
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items,
+  }).replace(/</g, '\\u003c');
+})() : undefined;
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -42,6 +86,8 @@ const organization = Astro.site ? JSON.stringify({
       <meta name="twitter:image:alt" content="Block-making machine with the Norstar BlockForge range" />
     </>}
     {organization && <script type="application/ld+json" is:inline set:html={organization} />}
+    {localBusiness && <script type="application/ld+json" is:inline set:html={localBusiness} />}
+    {breadcrumbs && <script type="application/ld+json" is:inline set:html={breadcrumbs} />}
     <link rel="icon" type="image/svg+xml" href="/images/norstar-logo-light.svg" />
     <link rel="preload" href="/fonts/manrope-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
