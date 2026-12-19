@@ -3,6 +3,8 @@
 import { colourName, dimsParts, firstOfCategory, isLive, labelOf, liveCategories as fallbackCategories, products as fallbackProducts, type Product, type ProductId } from "../data/products";
 import type { SiteKnowledge } from "../knowledge/site";
 import type { RangeStudio } from "./catalogue/range-studio";
+import { drawBlock } from "../lib/blockDrawing";
+import { profileSpec } from "../admin/profileSpecs";
 
 for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
   const $ = <T extends Element = HTMLElement>(s: string) => section.querySelector<T>(s)!;
@@ -10,6 +12,10 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
   const host = $("[data-range-canvas]");
   const tools = $("[data-stage-tools]");
   const hint = $("[data-stage-hint]");
+  const stage = $("[data-stage]");
+  const viewToggle = $("[data-view-toggle]");
+  const drawingSvg = $<SVGSVGElement>("[data-drawing-svg]");
+  const drawingNote = $("[data-drawing-note]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const knowledge: SiteKnowledge | undefined = section.querySelector<HTMLScriptElement>("[data-range-knowledge]")?.textContent
     ? JSON.parse(section.querySelector<HTMLScriptElement>("[data-range-knowledge]")!.textContent!) as SiteKnowledge
@@ -21,12 +27,46 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
   const colourOf = new Map<ProductId, string>();
   let selected = section.dataset.product as ProductId;
   let studio: RangeStudio | undefined, loading = false, failed = false;
+  let view: "3d" | "2d" = "3d";
 
   const find = (id: string) => products.find((p) => p.id === id)!;
   const path = (id: string) => `/products/${id}/#product-range`;
   const colour = (p: Product) => colourOf.get(p.id) ?? ("colour" in p ? p.colour : undefined);
   // Colour sent to the 3D model: user/product colour, or the grade's preview tone (Plus grade).
   const studioColour = (p: Product) => colour(p) ?? ("tone" in p ? p.tone : undefined);
+
+  // 2D view: the dimensioned plan and elevation, drawn from the product's dimensions.
+  function renderDrawing(p: Product) {
+    const m = dimsParts(p);
+    if (!m) return;
+    const spec = profileSpec(p.group, m.w);
+    // Pick the arrangement (elevation under or beside the plan) that draws larger in the stage.
+    const room = { w: Math.max(stage.clientWidth - 36, 1), h: Math.max(stage.clientHeight - 82, 1) };
+    const scale = (v: string) => { const [, , vw, vh] = v.split(" ").map(Number); return Math.min(room.w / vw, room.h / vh); };
+    const stacked = drawBlock(m.l, m.w, m.h, spec, labelOf(p), "stack");
+    const beside = drawBlock(m.l, m.w, m.h, spec, labelOf(p), "row");
+    const d = scale(beside.viewBox) > scale(stacked.viewBox) * 1.05 ? beside : stacked;
+    drawingSvg.setAttribute("viewBox", d.viewBox);
+    drawingSvg.setAttribute("aria-label", d.ariaLabel);
+    drawingSvg.innerHTML = d.inner;
+    drawingNote.textContent = spec?.drawn
+      ? `Plan and elevation in millimetres. Schematic, not for manufacture.${spec.layout === "three-row" ? " Opening positions are indicative." : ""}`
+      : "Outer dimensions in millimetres.";
+  }
+  function setView(next: "3d" | "2d") {
+    view = next;
+    stage.dataset.view = next;
+    $$<HTMLButtonElement>("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === next)));
+    if (next === "2d") renderDrawing(find(selected));
+  }
+  function syncView(p: Product) {
+    const has = !!dimsParts(p);
+    viewToggle.hidden = !has;
+    if (!has && view === "2d") setView("3d");
+    else if (has && view === "2d") renderDrawing(p);
+  }
+  $$<HTMLButtonElement>("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view as "3d" | "2d")));
+  new ResizeObserver(() => { if (view === "2d") renderDrawing(find(selected)); }).observe(stage);
 
   let specIndex = 0;
   function render(p: Product) {
@@ -69,6 +109,7 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
       $("[data-spec-height]").textContent = `${m.h}mm (${Math.round(m.h / 25.4)} inches)`;
     }
     showSpecCell(specIndex);
+    syncView(p);
     $("[data-product-status]").textContent = `${labelOf(p)} selected.`;
   }
   function showSpecCell(index: number) {
@@ -177,6 +218,7 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
   const warm = () => ("requestIdleCallback" in window ? requestIdleCallback(() => void start(), { timeout: 3000 }) : setTimeout(() => void start(), 500));
   if (document.readyState === "complete") setTimeout(warm, 6000); else addEventListener("load", () => setTimeout(warm, 6000), { once: true });
   io.observe(section);
+  syncView(find(selected));
   reduced.addEventListener("change", () => {
     if (reduced.matches) { studio?.dispose(); studio = undefined; host.dataset.state = "static"; tools.hidden = true; }
     else void start();
