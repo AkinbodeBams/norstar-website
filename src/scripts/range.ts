@@ -49,9 +49,9 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     drawingSvg.setAttribute("viewBox", d.viewBox);
     drawingSvg.setAttribute("aria-label", d.ariaLabel);
     drawingSvg.innerHTML = d.inner;
-    drawingNote.textContent = spec?.drawn
-      ? `Plan and elevation in millimetres. Schematic, not for manufacture.${spec.layout === "three-row" ? " Opening positions are indicative." : ""}`
-      : "Outer dimensions in millimetres.";
+    // drawingNote.textContent = spec?.drawn
+    //   ? `Plan and elevation in millimetres. Schematic, not for manufacture.${spec.layout === "three-row" ? " Opening positions are indicative." : ""}`
+    //   : "Outer dimensions in millimetres.";
   }
   function setView(next: "3d" | "2d") {
     view = next;

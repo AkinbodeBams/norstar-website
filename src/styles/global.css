@@ -398,7 +398,7 @@ html[data-hero-mode="3d"][data-tier="static"] .hero-media { display: block; }
 .stage-hint.is-gone { opacity: 0; }
 .stage-view { position: absolute; left: 18px; bottom: 18px; z-index: 2; }
 .stage-view > button { min-width: 56px; cursor: pointer; }
-.stage-drawing { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px 18px 64px; }
+.stage-drawing { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px 18px 64px; pointer-events: none; }
 .studio-stage[data-view="2d"] .stage-drawing { display: flex; }
 .studio-stage[data-view="2d"] :is(.stage-canvas, .stage-fallback, .stage-turn, .stage-hint) { display: none; }
 .stage-drawing .dwg { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 100%; height: auto; }
