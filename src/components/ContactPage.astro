@@ -5,6 +5,7 @@ import Enquiry from './Enquiry.astro';
 import FindUs from './FindUs.astro';
 import { phone, email, address, location } from '../content/contact';
 import '../styles/contact.css';
+import { fallbackKnowledge } from '../knowledge/site';
 ---
 
 <Header home="/" enquiry="#enquiry" />
@@ -44,7 +45,7 @@ import '../styles/contact.css';
 
 
   <div class="contact-form-wrap">
-    <Enquiry />
+    <Enquiry knowledge={fallbackKnowledge()} />
   </div>
 </main>
 <PurposeFooter />

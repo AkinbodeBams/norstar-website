@@ -8,22 +8,23 @@ import ProductRange from './ProductRange.astro';
 import Enquiry from './Enquiry.astro';
 import FindUs from './FindUs.astro';
 import type { ProductId } from '../data/products';
+import type { SiteKnowledge } from '../knowledge/site';
 import Purpose from './Purpose.astro';
 import PurposeFooter from './PurposeFooter.astro';
 import ServiceAreas from './ServiceAreas.astro';
-interface Props { selected?: ProductId }
-const { selected } = Astro.props;
+interface Props { selected?: ProductId; knowledge: SiteKnowledge }
+const { selected, knowledge } = Astro.props;
 ---
 <Header />
 <Hero />
 <main id="main">
-    <ProductRange selected={selected} />
+    <ProductRange selected={selected} knowledge={knowledge} />
     <ServiceAreas />
     <Standards />
     <!-- <BuildStory />
     <BlockUses /> -->
     <!-- <Purpose /> -->
-    <Enquiry />
+    <Enquiry knowledge={knowledge} />
     <FindUs />
     <slot /></main>
 <PurposeFooter />

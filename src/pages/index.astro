@@ -1,5 +1,8 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Home from '../components/Home.astro';
+import { loadSiteKnowledge } from '../knowledge/loader';
+export const prerender = false;
+const knowledge = await loadSiteKnowledge(Astro.locals);
 ---
-<SiteLayout><Home /></SiteLayout>
+<SiteLayout><Home knowledge={knowledge} /></SiteLayout>

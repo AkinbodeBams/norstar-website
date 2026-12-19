@@ -172,7 +172,7 @@ async function sendEmail(
       ok: false,
       status: 502,
       message: "Provider rejected the email.",
-      providerBody: String(error?.message ?? error),
+      providerBody: String(error instanceof Error ? error.message : error),
     };
   }
   if (!response.ok) {

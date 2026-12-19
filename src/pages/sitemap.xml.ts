@@ -5,7 +5,7 @@ export const prerender = true;
 export const GET: APIRoute = ({ site }) => {
   const routes = site ? [
     '/', '/our-solutions/', '/about/', '/contact/',
-    ...products.filter(isLive).map(({ id }) => `/products/${id}/`),
+    ...products.filter((product) => isLive(product)).map(({ id }) => `/products/${id}/`),
   ].map((path) => new URL(path, site).href) : [];
   const urls = routes.map((url) => `  <url><loc>${url.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</loc></url>`).join('\n');
   return new Response(

@@ -1,7 +1,7 @@
 // Product range studio: single-product viewer plus the catalogue's stack-and-drop
 // demonstration (physics loaded only when a stack is first requested).
-import { Euler, PerspectiveCamera, Quaternion, Vector3, type Object3D } from "three";
-import { products, type ProductId } from "../../data/products";
+import { Euler, PerspectiveCamera, Quaternion, Vector3, type MeshStandardMaterial, type Object3D } from "three";
+import { products, type Product, type ProductId } from "../../data/products";
 import { buildMesh, loadTextures, materialsFor, modelFor, recolour, type Model, type Pose, type ProductMaterials } from "./geometry";
 import { createStudio, visibleLoop } from "./studio";
 
@@ -15,7 +15,12 @@ const still = document.documentElement.hasAttribute("data-capture"); // fallback
 const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const easeBack = (t: number) => { const c = 1.4; t = Math.min(1, Math.max(0, t)) - 1; return 1 + (c + 1) * t * t * t + c * t * t; };
 
-export async function createRangeStudio(host: HTMLElement, initial: ProductId, events: { onState?: (s: { mode: Mode; fallen: boolean; busy: boolean }) => void } = {}) {
+export async function createRangeStudio(
+  host: HTMLElement,
+  initial: ProductId,
+  events: { onState?: (s: { mode: Mode; fallen: boolean; busy: boolean }) => void } = {},
+  catalogue: readonly Product[] = products,
+) {
   await loadTextures();
   await nextFrame(); // the texture hand-off and the WebGL context get separate tasks
   const studio = await createStudio(host, { shadowSpan: 16 });
@@ -24,7 +29,7 @@ export async function createRangeStudio(host: HTMLElement, initial: ProductId, e
   const camera = new PerspectiveCamera(32, 1, 0.1, 300);
   const mats = new Map<ProductId, ProductMaterials>();
   const colourOf = new Map<ProductId, string>();
-  for (const p of products) if ("colour" in p) colourOf.set(p.id, p.colour);
+  for (const p of catalogue) if (p.colour) colourOf.set(p.id, p.colour);
 
   let id: ProductId = initial;
   let mode: Mode = "single";
@@ -36,18 +41,18 @@ export async function createRangeStudio(host: HTMLElement, initial: ProductId, e
   let contact: import("cannon-es").ContactMaterial | undefined;
   let concrete: import("cannon-es").Material | undefined;
 
-  const product = () => products.find((p) => p.id === id)!;
+  const product = () => catalogue.find((p) => p.id === id)!;
   const model = (): Model => { const p = product(); return modelFor(p.type, "size" in p && p.size === "6 inch" ? 6 : 9); };
 
   // Plus grade reuses the Standard geometry/texture but gets its own darkened copy of the
   // material (cloned, so the Standard block is not affected). `tone` multiplies the
   // texture: lower = darker.
   const tinted = (m: ProductMaterials, hex: string): ProductMaterials => {
-    const tint = (mat: ProductMaterials["main"]) => {
+    const tint = <T extends MeshStandardMaterial | undefined>(mat: T): T => {
       if (!mat) return mat;
-      const c = mat.clone() as typeof mat;
-      (c as any).color.set(hex);
-      return c;
+      const c = mat.clone();
+      c.color.set(hex);
+      return c as T;
     };
     return { ...m, main: tint(m.main), base: tint(m.base) };
   };
@@ -56,7 +61,7 @@ export async function createRangeStudio(host: HTMLElement, initial: ProductId, e
     if (!m) {
       const p = product();
       m = materialsFor(p.type, colourOf.get(id));
-      if ("tone" in p) m = tinted(m, p.tone);
+      if (p.tone) m = tinted(m, p.tone);
       mats.set(id, m);
     }
     return m;

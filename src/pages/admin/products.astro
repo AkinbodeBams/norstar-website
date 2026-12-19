@@ -1,0 +1,91 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import AdminProductCategory from '../../components/admin/AdminProductCategory.astro';
+import { buildAdminCategoryTree, getAdminSnapshot, isDbOutage } from '../../server/services/adminView';
+
+export const prerender = false;
+
+let snapshot: Awaited<ReturnType<typeof getAdminSnapshot>> | null = null;
+let outage = false;
+try {
+  snapshot = await getAdminSnapshot(Astro.locals);
+} catch (error) {
+  if (!isDbOutage(error)) throw error;
+  outage = true;
+}
+if (outage) Astro.response.status = 503;
+
+const products = snapshot?.products ?? [];
+const tree = snapshot ? buildAdminCategoryTree(snapshot) : [];
+const sizes = [...new Set(products.map((p) => p.sizeInches).filter((s): s is number => s !== null))].sort((a, b) => a - b);
+---
+<AdminLayout title="Products" active="products" description="Browse the catalogue hierarchy, search, filter and edit products.">
+  {outage ? (
+    <section class="admin-card admin-outage">
+      <h2>Product data is unreachable</h2>
+      <p class="muted">The knowledge database did not respond. Public pages keep their last good copy. Try again shortly.</p>
+    </section>
+  ) : (
+    <Fragment>
+      <div class="admin-heading">
+        <div>
+          <h1>Products</h1>
+          
+        </div>
+        <a class="button button-primary admin-heading-action" href="/admin/products/new">New product</a>
+      </div>
+      <p class="admin-intro">Products grouped by category and grade. “Hidden” items do not appear anywhere on the website.</p>
+
+      <form class="admin-toolbar" data-product-filters aria-label="Filter products">
+        <div class="field toolbar-search">
+          <label for="filter-q">Search</label>
+          <input id="filter-q" name="q" type="search" placeholder="Name, code or old code…" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="filter-category">Category</label>
+          <select id="filter-category" name="category">
+            <option value="">All categories</option>
+            {snapshot?.categories.map((category) => (
+              <option value={category.code}>{category.name}{category.parentName ? ` — ${category.parentName}` : ''}</option>
+            ))}
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-grade">Grade</label>
+          <select id="filter-grade" name="grade">
+            <option value="">All grades</option>
+            {snapshot?.grades.map((grade) => (
+              <option value={grade.code}>{grade.name} — {grade.categoryName}</option>
+            ))}
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-size">Size</label>
+          <select id="filter-size" name="size">
+            <option value="">All sizes</option>
+            {sizes.map((size) => <option value={String(size)}>{size} inch</option>)}
+            <option value="none">No size</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-status">Status</label>
+          <select id="filter-status" name="status">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="hidden">Hidden on site</option>
+          </select>
+        </div>
+        <div class="toolbar-reset">
+          <button type="button" class="button button-quiet" data-filters-reset>Clear filters</button>
+        </div>
+      </form>
+
+      <p class="list-count" data-product-count role="status"></p>
+      <div class="product-tree" data-product-tree>
+        {tree.map((node) => <AdminProductCategory node={node} />)}
+      </div>
+      <p class="admin-card muted" data-products-empty hidden>No products match these filters. Adjust the search or filters above.</p>
+    </Fragment>
+  )}
+</AdminLayout>

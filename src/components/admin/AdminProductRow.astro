@@ -1,0 +1,42 @@
+---
+import type { AdminProductView } from '../../server/services/adminView';
+
+interface Props {
+  product: AdminProductView;
+}
+
+const { product } = Astro.props;
+const searchIndex = [product.name, product.code, product.nameOverride ?? '', product.gradeName ?? '', product.categoryName ?? '', ...product.aliases].join(' ').toLowerCase();
+---
+<li
+  class="product-row"
+  data-product-row
+  data-q={searchIndex}
+  data-category={product.categoryCode}
+  data-grade={product.gradeCode ?? ''}
+  data-size={product.sizeInches === null ? '' : String(product.sizeInches)}
+  data-status={product.status}
+  data-effective={product.effectiveStatus}
+>
+  <div class="product-row-main">
+    <b>{product.name}</b>
+    <span class="product-code">{product.code}</span>
+    <span class={`pill ${product.status === 'active' ? 'pill-ok' : 'pill-off'}`}>
+      {product.status === 'active' ? 'Active' : 'Inactive'}
+    </span>
+    <span class={`pill ${product.effectiveStatus === 'active' ? 'pill-ghost' : 'pill-off'}`}>
+      {product.effectiveStatus === 'active' ? 'Live on site' : 'Hidden on site'}
+    </span>
+    <span class="product-row-actions"><a class="link-arrow" href={`/admin/products/${product.code}`}>Edit</a></span>
+  </div>
+  <p class="product-meta">
+    <span>{product.categoryName}{product.gradeName ? ` · ${product.gradeName}` : ''}</span>
+    {product.sizeInches !== null && <span>{product.sizeInches} inch</span>}
+    {product.aliases.length > 0 && <span>Also known as {product.aliases.join(', ')}</span>}
+  </p>
+  {product.hiddenReasons.length > 0 && (
+    <ul class="why-hidden">
+      {product.hiddenReasons.map((reason) => <li>{reason.label}</li>)}
+    </ul>
+  )}
+</li>

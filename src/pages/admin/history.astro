@@ -1,0 +1,115 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import { getAdminHistory, isDbOutage } from '../../server/services/adminView';
+
+export const prerender = false;
+
+const rawSince = Astro.url.searchParams.get('since') ?? '0';
+const rawLimit = Astro.url.searchParams.get('limit') ?? '100';
+const since = Math.max(0, Number.parseInt(rawSince, 10) || 0);
+const parsedLimit = Number.parseInt(rawLimit, 10);
+const limit = Math.min(500, Math.max(1, Number.isFinite(parsedLimit) ? parsedLimit : 100));
+
+let history: Awaited<ReturnType<typeof getAdminHistory>> | null = null;
+let outage = false;
+try {
+  history = await getAdminHistory(Astro.locals, since, limit);
+} catch (error) {
+  if (!isDbOutage(error)) throw error;
+  outage = true;
+}
+if (outage) Astro.response.status = 503;
+
+const entityLabel = (type: string) => type.charAt(0).toUpperCase() + type.slice(1);
+const fieldLabels: Record<string, string> = {
+  name: 'Name',
+  nameOverride: 'Name override',
+  description: 'Description',
+  parentId: 'Parent category',
+  categoryId: 'Category',
+  gradeId: 'Grade',
+  sizeInches: 'Size (inches)',
+  lengthMm: 'Length (mm)',
+  widthMm: 'Width (mm)',
+  heightMm: 'Height (mm)',
+  defaultColourHex: 'Default colour',
+  toneHex: 'Tone colour',
+  modelKey: '3D model',
+  imagePath: 'Image path',
+  imageAlt: 'Image alt text',
+  hex: 'Colour',
+  sortOrder: 'Position',
+  status: 'Status',
+  version: 'Version',
+  updatedAt: 'Last updated',
+};
+const fieldLabel = (field: string) => fieldLabels[field] ?? field;
+const newerSince = Math.max(0, since - limit);
+const newerHref = `/admin/history?since=${newerSince}&limit=${limit}`;
+const olderHref = history ? `/admin/history?since=${history.nextSince}&limit=${limit}` : '/admin/history';
+const shown = history?.changes.length ?? 0;
+---
+<AdminLayout title="History" active="history" description="Change log with who, when, and what changed.">
+  {outage ? (
+    <section class="admin-card admin-outage">
+      <h2>Product data is unreachable</h2>
+      <p class="muted">Try again shortly. Public pages keep their last good copy.</p>
+    </section>
+  ) : history && (
+    <Fragment>
+      <div class="admin-heading">
+        <h1>History</h1>
+      </div>
+      <p class="admin-intro">Every change to products, categories, grades and colours — who made it, when, and what changed. Every write appears here within seconds.</p>
+
+      <section class="admin-card">
+        {shown === 0 ? (
+          <p class="muted">
+            {since === 0
+              ? 'No changes have been made yet. Every save you make below will be listed here.'
+              : `No changes after revision ${since} yet. New saves will appear here.`}
+          </p>
+        ) : (
+          <div>
+            <p class="list-count">Changes {since + 1} onwards · showing {shown} · latest revision {history.revision}</p>
+            {history.changes.map((change) => (
+              <article class="change-item">
+                <div class="change-head">
+                  <span class="change-rev">#{change.revision}</span>
+                  <b>{change.action === 'created' ? 'Created' : 'Updated'} {entityLabel(change.entityType)}</b>
+                  <span class="code-chip">{change.entityCode}</span>
+                  <span class="change-actor">by {change.actor}</span>
+                  <time class="change-when" datetime={change.createdAt} data-local-datetime>{change.createdAt}</time>
+                </div>
+                {change.fields.length > 0 ? (
+                  <div class="diff">
+                    {change.fields.map((field) => (
+                      <div class="diff-row">
+                        <span class="diff-field">{fieldLabel(field.field)}</span>
+                        <span class="diff-from">{field.before}</span>
+                        <span class="diff-arrow" aria-hidden="true">→</span>
+                        <span class="diff-to">{field.after}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : change.action === 'created' ? (
+                  <details class="change-after">
+                    <summary>Initial values</summary>
+                    <pre>{JSON.stringify(change.after, null, 2)}</pre>
+                  </details>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        )}
+        <nav class="pager" aria-label="Change log pages">
+          <span class="muted">From revision {since + 1}, {limit} per page</span>
+          <div class="form-actions">
+            <a class={`button button-quiet ${since === 0 ? 'is-disabled' : ''}`} href={newerHref} aria-disabled={since === 0 ? 'true' : undefined}>← Newer</a>
+            {history.hasMore && <a class="button button-quiet" href={olderHref}>Older changes →</a>}
+          </div>
+        </nav>
+      </section>
+    </Fragment>
+  )}
+</AdminLayout>

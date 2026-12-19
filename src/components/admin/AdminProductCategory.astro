@@ -1,0 +1,52 @@
+---
+import type { AdminCategoryNode } from '../../server/services/adminView';
+import AdminProductRow from './AdminProductRow.astro';
+import AdminProductCategory from './AdminProductCategory.astro';
+
+interface Props {
+  node: AdminCategoryNode;
+  depth?: number;
+}
+
+const { node, depth = 0 } = Astro.props;
+---
+<details class="product-category" data-product-group data-product-category open style={`--group-depth:${depth}`}>
+  <summary>
+    <span class="product-group-name">{node.category.name}</span>
+    <span class={`pill ${node.category.effectiveStatus === 'active' ? 'pill-ghost' : 'pill-off'}`}>
+      {node.category.effectiveStatus === 'active' ? 'Active' : 'Hidden'}
+    </span>
+    <span class="product-group-count" data-product-group-count>{node.productCount} products · {node.hiddenProductCount} hidden</span>
+  </summary>
+  <div class="product-category-body">
+    <div class="product-group-actions">
+      <a class="link-arrow" href={`/admin/products/new?category=${node.category.code}`}>New product in {node.category.name}</a>
+    </div>
+    {node.grades.map((group) => (
+      <details class="product-grade" data-product-group data-product-grade open>
+        <summary>
+          <span class="product-group-name">{group.grade.name}</span>
+          <span class={`pill ${group.grade.effectiveStatus === 'active' ? 'pill-ghost' : 'pill-off'}`}>
+            {group.grade.effectiveStatus === 'active' ? 'Active' : 'Hidden'}
+          </span>
+          <span class="product-group-count" data-product-group-count>{group.products.length} products</span>
+        </summary>
+        <ul class="product-list">
+          {group.products.map((product) => <AdminProductRow product={product} />)}
+        </ul>
+      </details>
+    ))}
+    {node.ungradedProducts.length > 0 && (
+      <details class="product-grade" data-product-group data-product-grade open>
+        <summary>
+          <span class="product-group-name">Ungrouped products</span>
+          <span class="product-group-count" data-product-group-count>{node.ungradedProducts.length} products</span>
+        </summary>
+        <ul class="product-list">
+          {node.ungradedProducts.map((product) => <AdminProductRow product={product} />)}
+        </ul>
+      </details>
+    )}
+    {node.children.map((child) => <AdminProductCategory node={child} depth={depth + 1} />)}
+  </div>
+</details>

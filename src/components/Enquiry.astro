@@ -1,9 +1,13 @@
 ---
+import type { SiteKnowledge } from '../knowledge/site';
+interface Props { knowledge: SiteKnowledge }
+const { knowledge } = Astro.props;
 const url = new URL(Astro.request.url);
 const formParam = url.searchParams.get('form');
 // Quote mode is the default unless the URL asks for an inquiry.
 const quoteDefault = formParam !== 'enquiry';
 const areas = 'areas reasonably within a 5 km radius of our site';
+const knowledgeJson = JSON.stringify(knowledge).replace(/</g, '\\u003c');
 ---
 <section id="enquiry" class="enquiry section-width" aria-label="Inquiries and quote requests">
   <div class="enquiry-layout">
@@ -13,18 +17,18 @@ const areas = 'areas reasonably within a 5 km radius of our site';
     <p class="muted">Prefer email? Write to <a class="inline-link" href="mailto:info@norstarbf.com">info@norstarbf.com</a></p>
   </div>
 
-  <form action="/api/enquiry" method="post" data-enquiry-form>
+  <form action="/api/enquiry" method="post" data-enquiry-form data-knowledge-json={knowledgeJson}>
     <!-- Purpose: two selectable cards, one radio group. -->
     <fieldset class="choice-set purpose-selector">
       <legend>I want to</legend>
       <div class="choice-cards">
         <label class="choice-card">
-          <input type="radio" name="formType" value="enquiry" {formParam === 'enquiry' ? 'checked' : undefined} />
+          <input type="radio" name="formType" value="enquiry" checked={formParam === 'enquiry'} />
           <span class="choice-title">Make an inquiry</span>
           <span class="choice-hint">Ask about products, sizes or delivery</span>
         </label>
         <label class="choice-card">
-          <input type="radio" name="formType" value="quote" {quoteDefault ? 'checked' : undefined} />
+          <input type="radio" name="formType" value="quote" checked={quoteDefault} />
           <span class="choice-title">Request a quote</span>
           <span class="choice-hint">Get a price for your project</span>
         </label>

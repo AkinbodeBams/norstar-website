@@ -1,0 +1,66 @@
+---
+/** Shared shell for every /admin screen: grouped sidebar nav (one column under
+ * 768px), CSRF token + request-id meta from middleware, the live status region,
+ * the shared confirm dialog and the shared create/edit modal. */
+import '../../styles/global.css';
+import '../../styles/admin.css';
+import AdminNav from './AdminNav.astro';
+import AdminModal from './AdminModal.astro';
+
+interface Props {
+  title: string;
+  active: string;
+  description?: string;
+}
+
+const { title, active, description = 'Norstar product admin.' } = Astro.props;
+const locals = Astro.locals as unknown as Record<string, unknown>;
+const csrfToken = typeof locals.adminCsrfToken === 'string' ? locals.adminCsrfToken : '';
+const requestId = typeof locals.requestId === 'string' ? locals.requestId : '';
+
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — Norstar admin</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    {csrfToken && <meta name="csrf-token" content={csrfToken} />}
+    {requestId && <meta name="request-id" content={requestId} />}
+  </head>
+  <body class="admin">
+    <a class="skip-link" href="#admin-main">Skip to content</a>
+    <div class="admin-body">
+      <div class="admin-shell">
+        <header class="admin-sidebar">
+          <p class="admin-brand">Norstar <span>Admin</span></p>
+          <AdminNav active={active} />
+        </header>
+        <main id="admin-main" class="admin-main">
+          <div class="admin-flash" data-admin-flash role="status" aria-live="polite" hidden></div>
+          <slot />
+        </main>
+      </div>
+     
+    </div>
+
+    <AdminModal />
+
+    <dialog class="admin-dialog" data-admin-dialog aria-labelledby="admin-dialog-title">
+      <form method="dialog" class="admin-dialog-form">
+        <h2 id="admin-dialog-title" data-dialog-title></h2>
+        <p class="dialog-note" data-dialog-note></p>
+        <ul class="dialog-changes" data-dialog-list></ul>
+        <div class="dialog-review" data-dialog-review hidden></div>
+        <div class="dialog-actions">
+          <button type="submit" value="cancel" class="button button-quiet" data-dialog-cancel>Cancel</button>
+          <button type="submit" value="confirm" class="button button-primary" data-dialog-confirm>Save and publish</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script>import '../../scripts/admin';</script>
+  </body>
+</html>

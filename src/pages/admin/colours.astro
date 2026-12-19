@@ -1,0 +1,168 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import { adminJson, getAdminSnapshot, isDbOutage } from '../../server/services/adminView';
+
+export const prerender = false;
+
+let snapshot: Awaited<ReturnType<typeof getAdminSnapshot>> | null = null;
+let outage = false;
+try {
+  snapshot = await getAdminSnapshot(Astro.locals);
+} catch (error) {
+  if (!isDbOutage(error)) throw error;
+  outage = true;
+}
+if (outage) Astro.response.status = 503;
+
+const colours = snapshot?.colours ?? [];
+---
+<AdminLayout title="Colours" active="colours" description="Add and edit colour palette entries.">
+  {outage ? (
+    <section class="admin-card admin-outage">
+      <h2>Product data is unreachable</h2>
+      <p class="muted">Try again shortly. Public pages keep their last good copy.</p>
+    </section>
+  ) : snapshot && (
+    <Fragment>
+      <div class="admin-heading">
+        <div>
+          <h1>Colours</h1>
+        </div>
+      </div>
+      <p class="admin-intro">The palette offered on product profiles and the enquiry form. Codes are permanent.</p>
+      <div class="admin-notice"><p><strong>Changes go live immediately.</strong> New colours appear as options at once.</p></div>
+
+      <details class="admin-card admin-create-card" id="new-colour">
+        <summary>
+          <span><b>New colour</b><small>Add a named swatch to the palette.</small></span>
+          <button type="button" class="button button-primary" data-admin-modal-open="new-colour-form" data-modal-title="New colour">Open editor</button>
+        </summary>
+        <div class="entity-body">
+          <form
+            class="admin-form"
+            id="new-colour-form"
+            data-modal-form
+            data-admin-form
+            data-method="post"
+            data-entity-type="colour"
+            data-endpoint="/api/v1/admin/colours"
+            data-entity-name="this colour"
+            data-flash="Colour {code} created and live. Reloading…"
+            action="/api/v1/admin/colours"
+            method="post"
+          >
+            <div class="admin-form-grid">
+              <div class="field">
+                <label for="new-colour-code">Code (permanent)</label>
+                <input id="new-colour-code" name="code" type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="charcoal" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="new-colour-name">Name</label>
+                <input id="new-colour-name" name="name" type="text" required maxlength="200" placeholder="Charcoal" />
+              </div>
+              <div class="field">
+                <label for="new-colour-hex">Colour</label>
+                <div class="colour-row">
+                  <input type="color" value="#a3a3a3" data-hex-for="new-colour-hex" aria-label="Pick colour" />
+                  <input id="new-colour-hex" name="hex" type="text" required pattern="#[0-9a-fA-F]{6}" placeholder="#555a5f" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="new-colour-sort">Position</label>
+                <input id="new-colour-sort" name="sortOrder" type="number" step="1" value="0" data-coerce="int" />
+                <span class="hint">Lower numbers appear first.</span>
+              </div>
+              <div class="field">
+                <label for="new-colour-status">Status</label>
+                <select id="new-colour-status" name="status">
+                  <option value="active" selected>Active</option>
+                  <option value="inactive">Inactive (hidden)</option>
+                </select>
+              </div>
+            </div>
+            <p class="form-error" role="alert" tabindex="-1" hidden></p>
+            <div class="form-actions">
+              <button type="submit" class="button button-primary">Review and create</button>
+            </div>
+          </form>
+        </div>
+      </details>
+
+      <section class="admin-section">
+        <h2 class="admin-section-title">Palette</h2>
+        <div class="colour-grid">
+          {colours.map((colour) => (
+            <details class="entity-card colour-card">
+              <summary>
+                <span class="colour-swatch" aria-hidden="true" style={`background:${colour.hex}`}></span>
+                <span class="colour-card-name"><b>{colour.name}</b><small>{colour.hex}</small></span>
+                <span class={`pill ${colour.status === 'active' ? 'pill-ok' : 'pill-off'}`}>
+                  {colour.status === 'active' ? 'Active' : 'Inactive'}
+                </span>
+                <span class="code-chip">{colour.code}</span>
+                <span class="entity-actions">
+                  <button type="button" class="button button-quiet" data-admin-modal-open={`colour-form-${colour.code}`} data-modal-title={`Edit ${colour.name}`}>Edit</button>
+                </span>
+              </summary>
+              <div class="entity-body">
+                <form
+                  class="admin-form"
+                  id={`colour-form-${colour.code}`}
+                  data-modal-form
+                  data-admin-form
+                  data-method="patch"
+                  data-entity-type="colour"
+                  data-entity-code={colour.code}
+                  data-entity-name={colour.name}
+                  data-endpoint={`/api/v1/admin/colours/${colour.code}`}
+                  data-reload-url="/admin/colours"
+                  data-baseline={`admin-baseline-colour-${colour.code}`}
+                  data-flash="Saved. Colour {name} is live. Reloading…"
+                  action={`/api/v1/admin/colours/${colour.code}`}
+                  method="post"
+                >
+                  <input type="hidden" name="version" value={colour.version} data-no-diff />
+                  <div class="admin-form-grid">
+                    <div class="field">
+                      <label for={`colour-name-${colour.code}`}>Name</label>
+                      <input id={`colour-name-${colour.code}`} name="name" type="text" required maxlength="200" value={colour.name} />
+                    </div>
+                    <div class="field">
+                      <label for={`colour-hex-${colour.code}`}>Colour</label>
+                      <div class="colour-row">
+                        <input type="color" value={colour.hex} data-hex-for={`colour-hex-${colour.code}`} aria-label="Pick colour" />
+                        <input id={`colour-hex-${colour.code}`} name="hex" type="text" required pattern="#[0-9a-fA-F]{6}" value={colour.hex} />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for={`colour-sort-${colour.code}`}>Position</label>
+                      <input id={`colour-sort-${colour.code}`} name="sortOrder" type="number" step="1" value={colour.sortOrder} data-coerce="int" />
+                    </div>
+                    <div class="field">
+                      <label for={`colour-status-${colour.code}`}>Status</label>
+                      <select id={`colour-status-${colour.code}`} name="status">
+                        <option value="active" selected={colour.status === 'active'}>Active</option>
+                        <option value="inactive" selected={colour.status === 'inactive'}>Inactive (hidden)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <p class="form-error" role="alert" tabindex="-1" hidden></p>
+                  <div class="form-actions">
+                    <button type="submit" class="button button-primary">Review and save</button>
+                  </div>
+                </form>
+                <script type="application/json" id={`admin-baseline-colour-${colour.code}`} set:html={adminJson({
+                  name: colour.name,
+                  hex: colour.hex,
+                  sortOrder: colour.sortOrder,
+                  status: colour.status,
+                  version: colour.version,
+                })}></script>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    </Fragment>
+  )}
+</AdminLayout>

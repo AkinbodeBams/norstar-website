@@ -5,12 +5,26 @@
   "compatibility_date": "2026-10-19",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+   // `localConnectionString` is used by wrangler dev, astro dev and astro preview only;
+   // deploys ignore it. CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE overrides it.
+   // Replace this id with `wrangler hyperdrive create --caching-disabled` before production.
+   "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "00000000-0000-0000-0000-000000000000",
+      "localConnectionString": "postgres://norstar:norstar_local_only@127.0.0.1:5432/norstar_knowledge"
+    }
+   ],
    "observability": {
     "enabled": true
-  },
+   },
    "vars": {
     "ADMIN_EMAIL": "alolupitan@gmail.com,boluwatifeadegoke3@gmail.com,oye93@aol.com",
-"ENQUIRY_FROM":"no-reply@mail.norstarbf.com"
+"ENQUIRY_FROM":"no-reply@mail.norstarbf.com",
+    // Empty in production: /admin refuses everyone until these are configured.
+    "TEAM_DOMAIN": "",
+    "POLICY_AUD": "",
+    "ADMIN_ALLOWED_EMAILS": ""
   },
 
 }

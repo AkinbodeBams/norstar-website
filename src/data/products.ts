@@ -40,22 +40,29 @@ export type ModelType =
   | "iblock" | "ishape" | "zigzag" | "hexagon" | "bowtie" | "rect" | "cross"
   | "quad";
 
-interface ProductDef {
+export interface ProductDef {
   id: string;
   type: ModelType;
-  category: CategoryId;
-  group: GroupId;
+  category: string;
+  group: string;
   /** Sizes of the same grade are siblings (9 inch / 6 inch). */
-  grade: "industrial" | "plus" | "standard" | "porous" | "interlock" | "paver";
+  grade: string;
   /** Display order inside a group (lower first). */
   order: number;
-  family: (typeof families)[number]["id"];
+  family: string;
   name: string;
   size?: "9 inch" | "6 inch";
   form: string;
   colour?: string;
   /** Preview tint for grades that reuse another grade's geometry. */
   tone?: string;
+  /** Database dimensions; the size-derived values remain the legacy fallback. */
+  dimensions?: Dims;
+  /** Site asset and accessible fallback text supplied by the catalogue. */
+  image?: string;
+  alt?: string;
+  /** Effective database status; omitted in the committed static fallback. */
+  enabled?: boolean;
 }
 
 export const products = [
@@ -82,29 +89,42 @@ export const products = [
   { id: "square-paver", type: "quad", category: "pavers", group: "pavers", grade: "paver", order: 97, family: "paver", name: "Square paver", form: "Large square slab with four split-face tiles divided by a cross joint.", colour: "#8d9196" },
 ] as const satisfies readonly ProductDef[];
 
-export type Product = (typeof products)[number];
-export type ProductId = Product["id"];
+export type Product = ProductDef;
+export type ProductId = string;
 // What the UI offers: products in enabled categories, and families that still have one.
 // (`products` and `families` keep every entry so existing ids keep validating server-side.)
-export const isLive = (p: Product) => liveCategories.some((c) => c.id === p.category);
+export const isLive = (p: Product, enabledCategories: readonly { id: string }[] = liveCategories) =>
+  p.enabled !== false && enabledCategories.some((c) => c.id === p.category);
 export const liveFamilies = families.filter((f) => products.some((p) => p.family === f.id && isLive(p)));
 
 // One tile per grade/model in a group (sizes are chosen separately), in display order.
-export const tilesFor = (group: string): Product[] =>
-  products
-    .filter((p) => p.group === group && (!("size" in p) || p.size === "9 inch"))
+export const tilesFor = (
+  group: string,
+  source: readonly Product[] = products,
+  enabledCategories: readonly { id: string }[] = liveCategories,
+): Product[] =>
+  source
+    .filter((p) => p.group === group && isLive(p, enabledCategories) && (!p.size || p.size === "9 inch"))
     .sort((a, b) => a.order - b.order);
 
-export const firstOfGroup = (group: string): Product => tilesFor(group)[0];
-export const firstOfCategory = (category: string): Product =>
-  tilesFor(liveGroups.find((g) => g.category === category)!.id)[0];
+export const firstOfGroup = (
+  group: string,
+  source: readonly Product[] = products,
+  enabledCategories: readonly { id: string }[] = liveCategories,
+): Product => tilesFor(group, source, enabledCategories)[0];
+export const firstOfCategory = (
+  category: string,
+  source: readonly Product[] = products,
+  enabledCategories: readonly { id: string }[] = liveCategories,
+  enabledGroups: readonly { id: string; category: string }[] = liveGroups,
+): Product => tilesFor(enabledGroups.find((g) => g.category === category)!.id, source, enabledCategories)[0];
 
-export const labelOf = (p: Product) => ("size" in p ? `${p.size.replace(" ", "-")} ${p.name.toLowerCase()}` : p.name);
+export const labelOf = (p: Product) => (p.size ? `${p.size.replace(" ", "-")} ${p.name.toLowerCase()}` : p.name);
 export type Dims = { l: number; w: number; h: number };
 
 /** Nominal dimensions the owner supplied (L × W × H, mm): 450 × 225 × 225 (9 inch), 450 × 150 × 225 (6 inch). */
 export const dimsParts = (p: Product): Dims | undefined =>
-  ("size" in p ? (p.size === "9 inch" ? { l: 450, w: 225, h: 225 } : { l: 450, w: 150, h: 225 }) : undefined);
+  p.dimensions ?? (p.size ? (p.size === "9 inch" ? { l: 450, w: 225, h: 225 } : { l: 450, w: 150, h: 225 }) : undefined);
 
 export const dims = (p: Product) => {
   const m = dimsParts(p);
@@ -123,5 +143,5 @@ export const colours = [
 ] as const;
 
 const defaultNames: Record<string, string> = { "#8d9196": "Split-face grey" };
-export const colourName = (hex: string) =>
-  colours.find((c) => c.hex === hex.toLowerCase())?.name ?? defaultNames[hex.toLowerCase()] ?? `Custom ${hex.toUpperCase()}`;
+export const colourName = (hex: string, palette: readonly { hex: string; name: string }[] = colours) =>
+  palette.find((c) => c.hex === hex.toLowerCase())?.name ?? defaultNames[hex.toLowerCase()] ?? `Custom ${hex.toUpperCase()}`;

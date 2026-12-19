@@ -1,0 +1,193 @@
+---
+import type { AdminCategoryNode as CategoryNode, AdminCategoryView } from '../../server/services/adminView';
+import { adminJson } from '../../server/services/adminView';
+
+interface Props {
+  node: CategoryNode;
+  categories: AdminCategoryView[];
+  depth?: number;
+}
+
+const { node, categories, depth = 0 } = Astro.props;
+const category = node.category;
+---
+<details class="entity-card category-node" data-category-node open={depth === 0} style={`--group-depth:${depth}`}>
+  <summary>
+    <b>{category.name}</b>
+    <span class={`pill ${category.effectiveStatus === 'active' ? 'pill-ok' : 'pill-off'}`}>
+      {category.effectiveStatus === 'active' ? 'Active' : 'Hidden'}
+    </span>
+    <span class="muted">{node.productCount} products</span>
+    <span class="code-chip">{category.code}</span>
+    <span class="entity-actions">
+      <button type="button" class="button button-quiet" data-admin-modal-open={`category-form-${category.code}`} data-modal-title={`Edit ${category.name}`}>Edit</button>
+    </span>
+  </summary>
+  <div class="entity-body">
+    <form
+      class="admin-form"
+      id={`category-form-${category.code}`}
+      data-modal-form
+      data-admin-form
+      data-method="patch"
+      data-entity-type="category"
+      data-entity-id={category.id}
+      data-entity-code={category.code}
+      data-entity-name={category.name}
+      data-endpoint={`/api/v1/admin/categories/${category.code}`}
+      data-reload-url="/admin/categories"
+      data-baseline={`admin-baseline-category-${category.code}`}
+      data-flash="Saved. {name} is live on the website. Reloading…"
+      action={`/api/v1/admin/categories/${category.code}`}
+      method="post"
+    >
+      <input type="hidden" name="version" value={category.version} data-no-diff />
+      <div class="admin-form-grid">
+        <div class="field">
+          <label for={`cat-name-${category.code}`}>Name</label>
+          <input id={`cat-name-${category.code}`} name="name" type="text" required maxlength="200" value={category.name} />
+          <span class="hint">The old name is kept automatically for legacy lookups.</span>
+        </div>
+        <div class="field">
+          <label for={`cat-parent-${category.code}`}>Parent category</label>
+          <select id={`cat-parent-${category.code}`} name="parentId" data-empty-null>
+            <option value="">No parent (top level)</option>
+            {categories.filter((option) => option.id !== category.id).map((option) => (
+              <option value={option.id} data-category-id={option.id} selected={option.id === category.parentId}>
+                {option.name}{option.parentName ? ` — ${option.parentName}` : ''}
+              </option>
+            ))}
+          </select>
+          <span class="hint">Moving a category moves everything beneath it.</span>
+        </div>
+        <div class="field">
+          <label for={`cat-sort-${category.code}`}>Position</label>
+          <input id={`cat-sort-${category.code}`} name="sortOrder" type="number" step="1" value={category.sortOrder} data-coerce="int" />
+          <span class="hint">Lower numbers appear first.</span>
+        </div>
+        <div class="field">
+          <label for={`cat-status-${category.code}`}>Status</label>
+          <select id={`cat-status-${category.code}`} name="status">
+            <option value="active" selected={category.status === 'active'}>Active</option>
+            <option value="inactive" selected={category.status === 'inactive'}>Inactive (hidden)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for={`cat-desc-${category.code}`}>Description</label>
+        <textarea id={`cat-desc-${category.code}`} name="description" maxlength="2000">{category.description}</textarea>
+      </div>
+      <p class="form-error" role="alert" tabindex="-1" hidden></p>
+      <div class="form-actions">
+        <button type="submit" class="button button-primary">Review and save</button>
+      </div>
+    </form>
+    <script type="application/json" id={`admin-baseline-category-${category.code}`} set:html={adminJson({
+      name: category.name,
+      description: category.description,
+      parentId: category.parentId,
+      sortOrder: category.sortOrder,
+      status: category.status,
+      version: category.version,
+    })}></script>
+
+    <div class="entity-subsection">
+      <div class="entity-subsection-head">
+        <h3>Grades in {category.name}</h3>
+        <button
+          type="button"
+          class="button button-quiet"
+          data-admin-modal-open="new-grade-form"
+          data-modal-title="New grade"
+          data-modal-category={category.id}
+        >Add grade here</button>
+      </div>
+      {node.grades.length === 0 && <p class="muted">No grades yet.</p>}
+      <div class="entity-stack">
+        {node.grades.map((group) => { const grade = group.grade; return (
+  <details class="entity-card grade-node" data-grade-node>
+            <summary>
+              <b>{grade.name}</b>
+              <span class={`pill ${grade.effectiveStatus === 'active' ? 'pill-ok' : 'pill-off'}`}>
+                {grade.effectiveStatus === 'active' ? 'Active' : 'Hidden'}
+              </span>
+              <span class="muted">{group.productCount} products</span>
+              <span class="code-chip">{grade.code}</span>
+              <span class="entity-actions">
+                <button type="button" class="button button-quiet" data-admin-modal-open={`grade-form-${grade.code}`} data-modal-title={`Edit ${grade.name}`}>Edit</button>
+              </span>
+            </summary>
+            <div class="entity-body">
+              <form
+                class="admin-form"
+                id={`grade-form-${grade.code}`}
+                data-modal-form
+                data-admin-form
+                data-method="patch"
+                data-entity-type="grade"
+                data-entity-id={grade.id}
+                data-entity-code={grade.code}
+                data-entity-name={grade.name}
+                data-endpoint={`/api/v1/admin/grades/${grade.code}`}
+                data-reload-url="/admin/categories"
+                data-baseline={`admin-baseline-grade-${grade.code}`}
+                data-flash="Saved. Grade {name} is live — every size renamed at once. Reloading…"
+                action={`/api/v1/admin/grades/${grade.code}`}
+                method="post"
+              >
+                <input type="hidden" name="version" value={grade.version} data-no-diff />
+                <div class="admin-form-grid">
+                  <div class="field">
+                    <label for={`grade-name-${grade.code}`}>Name</label>
+                    <input id={`grade-name-${grade.code}`} name="name" type="text" required maxlength="200" value={grade.name} />
+                    <span class="hint">Renaming renames every product size that uses this grade.</span>
+                  </div>
+                  <div class="field">
+                    <label for={`grade-category-${grade.code}`}>Category</label>
+                    <select id={`grade-category-${grade.code}`} name="categoryId" required>
+                      {categories.map((option) => (
+                        <option value={option.id} selected={option.id === grade.categoryId}>{option.name}{option.parentName ? ` — ${option.parentName}` : ''}</option>
+                      ))}
+                    </select>
+                    <span class="hint">Products using this grade must belong to the same category.</span>
+                  </div>
+                  <div class="field">
+                    <label for={`grade-sort-${grade.code}`}>Position</label>
+                    <input id={`grade-sort-${grade.code}`} name="sortOrder" type="number" step="1" value={grade.sortOrder} data-coerce="int" />
+                  </div>
+                  <div class="field">
+                    <label for={`grade-status-${grade.code}`}>Status</label>
+                    <select id={`grade-status-${grade.code}`} name="status">
+                      <option value="active" selected={grade.status === 'active'}>Active</option>
+                      <option value="inactive" selected={grade.status === 'inactive'}>Inactive (hidden)</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="form-error" role="alert" tabindex="-1" hidden></p>
+                <div class="form-actions">
+                  <button type="submit" class="button button-primary">Review and save</button>
+                </div>
+              </form>
+              <script type="application/json" id={`admin-baseline-grade-${grade.code}`} set:html={adminJson({
+                name: grade.name,
+                categoryId: grade.categoryId,
+                sortOrder: grade.sortOrder,
+                status: grade.status,
+                version: grade.version,
+              })}></script>
+            </div>
+          </details>
+        );})}
+      </div>
+    </div>
+
+    {node.children.map((child) => (
+      <div class="category-children">
+        <h3 class="muted">Subcategories of {category.name}</h3>
+        <div class="entity-stack">
+          <Astro.self node={child} categories={categories} depth={depth + 1} />
+        </div>
+      </div>
+    ))}
+  </div>
+</details>

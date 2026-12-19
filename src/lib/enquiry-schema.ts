@@ -1,4 +1,4 @@
-import { products } from "../data/products";
+import { products, type Product } from "../data/products";
 
 export type FormType = "enquiry" | "quote";
 export type Fulfilment = "delivery" | "pickup";
@@ -27,7 +27,7 @@ const lagosToday = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 
-export function validateEnquiry(form: FormData): {
+export function validateEnquiry(form: FormData, catalogueProducts: readonly Product[] = products): {
   data: EnquiryData;
   errors: Record<string, string>;
 } {
@@ -60,7 +60,7 @@ export function validateEnquiry(form: FormData): {
         const family = typeof familyValue === "string" ? familyValue : "";
         const productId = typeof variantValues[index] === "string" ? String(variantValues[index]) : "";
         const quantityRaw = typeof quantityValues[index] === "string" ? String(quantityValues[index]).trim() : "";
-        const product = products.find((item) => item.id === productId && item.family === family);
+        const product = catalogueProducts.find((item) => item.id === productId && item.family === family);
         const quantity = Number(quantityRaw);
         if (!product || !Number.isSafeInteger(quantity) || quantity <= 0) return [];
         return [{ family, productId, product: product.name, variant: "size" in product ? (product.size ?? "") : "", quantity }];

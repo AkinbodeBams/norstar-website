@@ -1,5 +1,65 @@
 # Norstar website implementation
 
+## Product admin and knowledge API
+
+On `feat/product-admin-api`, product profiles, categories, grades, colours and aliases live in PostgreSQL. Page copy and site assets stay outside it. Public reads are at `/api/v1/*` (OpenAPI at `/api/v1/openapi.json`); the website's knowledge document is `/api/knowledge/v1`; staff screens are at `/admin`; writes are at `/api/v1/admin/*`.
+
+### Local setup
+
+```bash
+npm install
+cp .dev.vars.example .dev.vars
+docker compose up -d postgres
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+`npm run dev` reads `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` from `.dev.vars` (it must include a password, as in `.dev.vars.example`); the same value overrides the committed `localConnectionString` in `wrangler.jsonc`. `npm test` uses the dedicated `norstar_knowledge_test` database configured in `test/`; `npm run db:reset` refuses any database whose name does not end `_test`. No passwords or keys are committed.
+
+### Running and checking locally
+
+Three verified ways to run against the same local database:
+
+| Command | URL | Notes |
+| --- | --- | --- |
+| `npm run dev` | http://127.0.0.1:4321 | Source dev server; uses root `.dev.vars`. |
+| `npm run build` then `npm start` | http://127.0.0.1:4323 | Built-Worker preview; uses `dist/server/.dev.vars`. Rebuild after edits. |
+| `npx wrangler dev --port 4323` from `dist/server` | http://127.0.0.1:4323 | Raw Worker. Delete `.wrangler/deploy/config.json` first — it redirects wrangler to the generated config and breaks this path; `astro build` regenerates it for `astro preview`. |
+
+Local admin signs your browser in automatically: the first visit to `/admin` sets a signed `norstar_admin_dev` cookie (from `ADMIN_DEV_MODE`, `ADMIN_DEV_EMAIL` and `ADMIN_DEV_CSRF_SECRET` in `.dev.vars`), and subsequent writes use that cookie. For scripts, the `X-Norstar-Dev-Admin: developer@example.test` header works the same way, and `node scripts/admin-browser.mjs` opens a headed Chrome with it. **Never deploy with `ADMIN_DEV_MODE=true`** — every visitor would be signed in. Production admin uses Cloudflare Access and stays fail-closed.
+
+Acceptance checks (need the database running):
+
+```bash
+npm test                                  # 4 files, 38 real-Postgres tests
+npm run check                             # TypeScript/Astro diagnostics
+npm run deploy:dry                        # Cloudflare bundle validation, no deploy
+node scripts/verify-product-api.mjs http://127.0.0.1:4323   # 19 live runtime checks
+PW_CHANNEL=chrome node scripts/verify-product-ui.mjs http://127.0.0.1:4323  # admin UI at 390/768/1440
+```
+
+The runtime script mutates and restores grade names and the `interlocking` category's status, so only run it against a local database. It tolerates `astro preview` occasionally dropping one request after an admin 401 (a miniflare proxy quirk, not an API failure).
+
+**Seeded status note:** `interlocking` and `porous` are seeded inactive, so the public default shows 8 of 16 products (7 interlocking products and 1 porous product are hidden until activated in `/admin/categories`). Single-entity GETs also default to `status=active`; read inactive items with `?status=all`.
+
+### Consumers
+
+Store the `revision` from a read. Before generating a poster, page or export, call `/changes?since={lastRevision}` and refresh only entities that changed. Refer to products by `code`, never by display name; legacy codes return the current item with `canonicalCode`. A grade rename changes product display names, so do not cache names independently. Read responses carry `ETag` and `X-Knowledge-Revision`; `If-None-Match` returns 304 when nothing changed. The website caches one snapshot for at most 60 seconds and keeps the last good copy during a PostgreSQL outage; otherwise it uses the committed fallback.
+
+### Production runbook — not executed
+
+1. On the Ubuntu server, install PostgreSQL 16, create the database and a least-privilege user, and keep PostgreSQL bound to localhost/127.0.0.1. Do not open port 5432 to the internet. Enable automatic `pg_dump` backups and test a restore.
+2. Run `cloudflared` as a service with the tunnel token from the Workers VPC dashboard. Create the TCP service:
+   `npx wrangler vpc service create norstar-postgres --type tcp --tcp-port 5432 --app-protocol postgresql --tunnel-id <TUNNEL_ID> --ipv4 <DATABASE_IP>`.
+3. Create the cache-disabled Hyperdrive configuration:
+   `npx wrangler hyperdrive create norstar-knowledge --service-id <VPC_SERVICE_ID> --database <DB> --user <USER> --password <PASSWORD> --scheme postgresql --caching-disabled`.
+   This is required so renames are visible immediately. Replace the placeholder `id` in `wrangler.jsonc` with the returned ID.
+4. Run `npm run db:migrate && npm run db:seed` over an SSH tunnel. Set the Cloudflare Access variables `TEAM_DOMAIN`, `POLICY_AUD` and `ADMIN_ALLOWED_EMAILS`; the committed config leaves them empty, so `/admin` refuses everyone until configured. Then `npm run build && npx wrangler deploy`.
+5. Verify `/health`, `/products`, `/api/knowledge/v1`, `If-None-Match` and an Access-protected `/admin` login after deployment. Never deploy a placeholder Hyperdrive ID or local-only admin settings.
+
+**Current catalogue notes:** product codes are the site's existing IDs (`stone-dust-9inch`, `hollow-6inch`, `lebanese-9inch`, and so on); legacy product IDs resolve through aliases. New products need a model key registered in `src/knowledge/model-registry.ts` and an image under `/catalogue` before the public site shows them.
+
 **Mobile inline-video preview (CURRENT on branch mobile-inline-video, 19 October 2026):** the owner requested a separate branch and live Cloudflare site to try normal video playback in Meet BlockForge on phones. This branch deploys only to Worker norstar-mobile-preview at https://norstar-mobile-preview.galaxysailor.workers.dev in galaxysailor@icloud.com. It has its own SESSION namespace (29d3af60b10947698f63ca678e999d70). The original Worker norstar-blockforge remains on rollback version 57458bb2-23c0-4c5c-8422-6d4727890afd. Baseline source snapshot on this branch: 3fb792c.
 
 On coarse-pointer devices or initial widths below 900 px, the section uses a 25.04 s native H.264 video, 960 x 542, 24 fps, 3,772,209 bytes, encoded from all 601 approved desktop WebP frames. There is no pinned mobile track, canvas drawing, scroll seeking, image-frame fetching or render loop for this film. It plays muted and inline when at least 25% of the video is visible, pauses offscreen/hidden, runs at 1.5x speed and loops automatically. Hover or a finger hold pauses it; leaving/releasing resumes. Space/Enter held on the focused film provides the same keyboard interaction. Pointer cancellation and lost capture release the hold without blocking native vertical scrolling. There are no Pause/Replay buttons or visible Read Story disclosure. Captions follow video time. Reduced motion and Save-Data require a tap. Blocked autoplay exposes Play; failed video keeps the poster and product link. No-JS offers the poster and direct Watch link. A Tap to play overlay appears only when reduced motion, Save-Data or autoplay policy requires explicit playback. The full frame is shown without cropping. Desktop keeps the prior scroll renderer. Mode is selected at page load; touch landscape remains in mobile mode.

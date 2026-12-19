@@ -1,0 +1,117 @@
+{
+  "categories": [
+    { "code": "hollow-porous", "name": "Hollow and Porous Blocks", "description": "Hollow blocks in three grades, and porous blocks, in 9-inch and 6-inch widths.", "parentCode": null, "sortOrder": 10, "status": "active" },
+    { "code": "hollow", "name": "Hollow", "description": "", "parentCode": "hollow-porous", "sortOrder": 10, "status": "active" },
+    { "code": "porous", "name": "Porous", "description": "", "parentCode": "hollow-porous", "sortOrder": 20, "status": "active" },
+    { "code": "interlocking", "name": "Interlocking", "description": "Interlock blocks and interlocking pavers, in a choice of colours.", "parentCode": null, "sortOrder": 20, "status": "inactive" },
+    { "code": "pavers", "name": "Pavers", "description": "Large square slabs with a split-face finish.", "parentCode": null, "sortOrder": 30, "status": "inactive" }
+  ],
+  "grades": [
+    { "code": "industrial", "name": "Industrial Grade", "categoryCode": "hollow", "sortOrder": 10, "status": "active", "formerNames": ["Stone Dust"] },
+    { "code": "plus", "name": "Plus Grade", "categoryCode": "hollow", "sortOrder": 20, "status": "active", "formerNames": [] },
+    { "code": "standard", "name": "Standard Grade", "categoryCode": "hollow", "sortOrder": 30, "status": "active", "formerNames": ["Sand hollow"] },
+    { "code": "porous-standard", "name": "Standard Grade", "categoryCode": "porous", "sortOrder": 40, "status": "active", "formerNames": ["Lebanese"] }
+  ],
+  "products": [
+    {
+      "code": "stone-dust-9inch", "categoryCode": "hollow", "gradeCode": "industrial", "nameOverride": null,
+      "description": "Norstar's premium, durable masonry unit made from cement, water, and finely crushed quarry granite (stone dust) instead of traditional sand.",
+      "sizeInches": 9, "lengthMm": 450, "widthMm": 225, "heightMm": 225, "defaultColourHex": null, "toneHex": "#494848",
+      "modelKey": "concrete", "imagePath": "/catalogue/stone-dust-9inch.webp", "imageAlt": "9-inch industrial grade block", "sortOrder": 10, "status": "active",
+      "legacyCodes": ["stone-dust-hollow-9", "stone-dust-hollow"]
+    },
+    {
+      "code": "stone-dust-6inch", "categoryCode": "hollow", "gradeCode": "industrial", "nameOverride": null,
+      "description": "Norstar's premium, durable masonry unit made from cement, water, and finely crushed quarry granite (stone dust) instead of traditional sand.",
+      "sizeInches": 6, "lengthMm": 450, "widthMm": 150, "heightMm": 225, "defaultColourHex": null, "toneHex": "#494848",
+      "modelKey": "concrete", "imagePath": "/catalogue/stone-dust-6inch.webp", "imageAlt": "6-inch industrial grade block", "sortOrder": 10, "status": "active",
+      "legacyCodes": ["stone-dust-hollow-6"]
+    },
+    {
+      "code": "plus-9inch", "categoryCode": "hollow", "gradeCode": "plus", "nameOverride": null,
+      "description": "Norstar's strong, dense building block made from a mixture of cement, water, and finely crushed quarry stone dust. It offers greater durability and better water resistance than standard sand blocks, making it ideal for foundations, load-bearing walls, and fences.",
+      "sizeInches": 9, "lengthMm": 450, "widthMm": 225, "heightMm": 225, "defaultColourHex": null, "toneHex": "#706e6e",
+      "modelKey": "concrete", "imagePath": "/catalogue/plus-9inch.webp", "imageAlt": "9-inch plus grade block", "sortOrder": 20, "status": "active", "legacyCodes": []
+    },
+    {
+      "code": "plus-6inch", "categoryCode": "hollow", "gradeCode": "plus", "nameOverride": null,
+      "description": "Norstar's strong, dense building block made from a mixture of cement, water, and finely crushed quarry stone dust. It offers greater durability and better water resistance than standard sand blocks, making it ideal for foundations, load-bearing walls, and fences.",
+      "sizeInches": 6, "lengthMm": 450, "widthMm": 150, "heightMm": 225, "defaultColourHex": null, "toneHex": "#706e6e",
+      "modelKey": "concrete", "imagePath": "/catalogue/plus-6inch.webp", "imageAlt": "6-inch plus grade block", "sortOrder": 20, "status": "active", "legacyCodes": []
+    },
+    {
+      "code": "hollow-9inch", "categoryCode": "hollow", "gradeCode": "standard", "nameOverride": null,
+      "description": "Our 9-inch Block is a heavy-duty structural masonry unit made from cement, water, and sharp sand. Built for strength and stability, it is the standard choice for foundations, exterior load-bearing walls, multi-story buildings, and perimeter fences.",
+      "sizeInches": 9, "lengthMm": 450, "widthMm": 225, "heightMm": 225, "defaultColourHex": null, "toneHex": null,
+      "modelKey": "concrete", "imagePath": "/catalogue/hollow-9inch.webp", "imageAlt": "9-inch standard grade block", "sortOrder": 30, "status": "active", "legacyCodes": ["hollow-9"]
+    },
+    {
+      "code": "hollow-6inch", "categoryCode": "hollow", "gradeCode": "standard", "nameOverride": null,
+      "description": "Our 6-inch Block is a lightweight, cost-effective masonry unit made from cement, water, and sharp sand. It is primarily used for non-load-bearing walls, interior room partitions, and low-rise fencing where heavy structural support is not required.",
+      "sizeInches": 6, "lengthMm": 450, "widthMm": 150, "heightMm": 225, "defaultColourHex": null, "toneHex": null,
+      "modelKey": "concrete", "imagePath": "/catalogue/hollow-6inch.webp", "imageAlt": "6-inch standard grade block", "sortOrder": 30, "status": "active", "legacyCodes": ["hollow-6"]
+    },
+    {
+      "code": "lebanese-9inch", "categoryCode": "porous", "gradeCode": "porous-standard", "nameOverride": "Porous block",
+      "description": "Norstar's multi-hollow building block for interior, exterior, load-bearing, and partition walls. Unlike standard sandcrete blocks, its multi-hollow design aids thermal insulation and reduces weight while maintaining structural strength.",
+      "sizeInches": 9, "lengthMm": 450, "widthMm": 225, "heightMm": 225, "defaultColourHex": null, "toneHex": null,
+      "modelKey": "lebanese", "imagePath": "/catalogue/lebanese-9inch.webp", "imageAlt": "9-inch porous block", "sortOrder": 40, "status": "active", "legacyCodes": ["lebanese-9"]
+    },
+    {
+      "code": "lebanese-6inch", "categoryCode": "porous", "gradeCode": "porous-standard", "nameOverride": "Porous block",
+      "description": "Norstar's multi-hollow building block for interior, exterior, load-bearing, and partition walls. Unlike standard sandcrete blocks, its multi-hollow design aids thermal insulation and reduces weight while maintaining structural strength.",
+      "sizeInches": 6, "lengthMm": 450, "widthMm": 150, "heightMm": 225, "defaultColourHex": null, "toneHex": null,
+      "modelKey": "lebanese", "imagePath": "/catalogue/lebanese-6inch.webp", "imageAlt": "6-inch porous block", "sortOrder": 40, "status": "active", "legacyCodes": ["lebanese-6"]
+    },
+    {
+      "code": "interlock-block", "categoryCode": "interlocking", "gradeCode": null, "nameOverride": "Interlock block",
+      "description": "Solid block with two grooves on each end and a channel along the top.", "sizeInches": null, "lengthMm": null, "widthMm": null, "heightMm": null,
+      "defaultColourHex": "#555a5f", "toneHex": null, "modelKey": "iblock", "imagePath": "/catalogue/interlock-block.webp", "imageAlt": "Interlock block", "sortOrder": 90, "status": "active", "legacyCodes": ["interlock"]
+    },
+    {
+      "code": "ishape-paver", "categoryCode": "interlocking", "gradeCode": null, "nameOverride": "I-shape paver",
+      "description": "Interlocking paver with an I-shaped outline and rounded edges.", "sizeInches": null, "lengthMm": null, "widthMm": null, "heightMm": null,
+      "defaultColourHex": "#a3a3a3", "toneHex": null, "modelKey": "ishape", "imagePath": "/catalogue/ishape-paver.webp", "imageAlt": "I-shape paver", "sortOrder": 91, "status": "active", "legacyCodes": ["interlock-ishape", "paver-ishape"]
+    },
+    {
+      "code": "zigzag-paver", "categoryCode": "interlocking", "gradeCode": null, "nameOverride": "Zigzag paver",
+      "description": "Interlocking paver with a stepped zigzag outline.", "sizeInches": null, "lengthMm": null, "widthMm": null, "heightMm": null,
+      "defaultColourHex": "#a3a3a3", "toneHex": null, "modelKey": "zigzag", "imagePath": "/catalogue/zigzag-paver.webp", "imageAlt": "Zigzag paver", "sortOrder": 92, "status": "active", "legacyCodes": ["interlock-zigzag", "paver-zigzag"]
+    },
+    {
+      "code": "hexagon-paver", "categoryCode": "interlocking", "gradeCode": null, "nameOverride": "Hexagon paver",
+      "description": "Six-sided interlocking paver.", "sizeInches": null, "lengthMm": null, "widthMm": null, "heightMm": null,
+      "defaultColourHex": "#a3a3a3", "toneHex": null, "modelKey": "hexagon", "imagePath": "/catalogue/hexagon-paver.webp", "imageAlt": "Hexagon paver", "sortOrder": 93, "status": "active", "legacyCodes": ["interlock-hexagon", "paver-hexagon"]
+    },
+    {
+      "code": "bowtie-paver", "categoryCode": "interlocking", "gradeCode": null, "nameOverride": "Bow-tie paver",
+      "description": "Interlocking paver with a waisted bow-tie outline.", "sizeInches": null, "lengthMm": null, "widthMm": null, "heightMm": null,
+      "defaultColourHex": "#a3a3a3", "toneHex": null, "modelKey": "bowtie", "imagePath": "/catalogue/bowtie-paver.webp", "imageAlt": "Bow-tie paver", "sortOrder": 94, "status": "active", "legacyCodes": ["interlock-bowtie", "paver-bowtie"]
+    },
+    {
+      "code": "rectangular-paver", "categoryCode": "interlocking", "gradeCode": null, "nameOverride": "Rectangular paver",
+      "description": "Plain rectangular paver with rounded edges.", "sizeInches": null, "lengthMm": null, "widthMm": null, "heightMm": null,
+      "defaultColourHex": "#a3a3a3", "toneHex": null, "modelKey": "rect", "imagePath": "/catalogue/rectangular-paver.webp", "imageAlt": "Rectangular paver", "sortOrder": 95, "status": "active", "legacyCodes": ["interlock-rectangular", "paver-rectangular"]
+    },
+    {
+      "code": "cross-paver", "categoryCode": "interlocking", "gradeCode": null, "nameOverride": "Cross paver",
+      "description": "Interlocking paver with a cross-shaped outline.", "sizeInches": null, "lengthMm": null, "widthMm": null, "heightMm": null,
+      "defaultColourHex": "#a3a3a3", "toneHex": null, "modelKey": "cross", "imagePath": "/catalogue/cross-paver.webp", "imageAlt": "Cross paver", "sortOrder": 96, "status": "active", "legacyCodes": ["interlock-cross", "paver-cross"]
+    },
+    {
+      "code": "square-paver", "categoryCode": "pavers", "gradeCode": null, "nameOverride": "Square paver",
+      "description": "Large square slab with four split-face tiles divided by a cross joint.", "sizeInches": null, "lengthMm": null, "widthMm": null, "heightMm": null,
+      "defaultColourHex": "#8d9196", "toneHex": null, "modelKey": "quad", "imagePath": "/catalogue/square-paver.webp", "imageAlt": "Square paver", "sortOrder": 97, "status": "active", "legacyCodes": ["paver"]
+    }
+  ],
+  "colours": [
+    { "code": "natural-grey", "name": "Natural grey", "hex": "#a3a3a3", "sortOrder": 10, "status": "active" },
+    { "code": "charcoal", "name": "Charcoal", "hex": "#555a5f", "sortOrder": 20, "status": "active" },
+    { "code": "brick-red", "name": "Brick red", "hex": "#b5523b", "sortOrder": 30, "status": "active" },
+    { "code": "terracotta", "name": "Terracotta", "hex": "#c9783d", "sortOrder": 40, "status": "active" },
+    { "code": "sand", "name": "Sand", "hex": "#d9c58e", "sortOrder": 50, "status": "active" },
+    { "code": "moss-green", "name": "Moss green", "hex": "#6f8f5e", "sortOrder": 60, "status": "active" },
+    { "code": "slate-blue", "name": "Slate blue", "hex": "#5b7fa6", "sortOrder": 70, "status": "active" },
+    { "code": "earth-brown", "name": "Earth brown", "hex": "#7a5a44", "sortOrder": 80, "status": "active" }
+  ]
+}

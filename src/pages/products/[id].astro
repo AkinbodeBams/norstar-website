@@ -1,12 +1,17 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Home from '../../components/Home.astro';
-import { products, isLive, labelOf, dims } from '../../data/products';
-export function getStaticPaths() { return products.filter(isLive).map(product => ({ params: { id: product.id }, props: { product } })); }
-const { product } = Astro.props;
+import { isLive, labelOf, dims } from '../../data/products';
+import { loadSiteKnowledge } from '../../knowledge/loader';
+export const prerender = false;
+const id = Astro.params.id ?? "";
+const knowledge = await loadSiteKnowledge(Astro.locals);
+const enabledCategories = knowledge.categories.filter((category) => category.enabled);
+const product = knowledge.products.find((item) => item.id === id && isLive(item, enabledCategories));
+if (!product) return new Response("Product not found.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 const label = labelOf(product);
 const title = `${label.charAt(0).toUpperCase()}${label.slice(1)} — Norstar BlockForge`;
 const d = dims(product);
 const description = `${product.form}${d ? ` Nominal dimensions ${d}.` : ''}`;
 ---
-<SiteLayout title={title} description={description}><Home selected={product.id} /></SiteLayout>
+<SiteLayout title={title} description={description}><Home selected={product.id} knowledge={knowledge} /></SiteLayout>

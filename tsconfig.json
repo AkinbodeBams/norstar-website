@@ -1,5 +1,5 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", ".codex-qa", "node_modules"]
+  "exclude": ["dist", ".codex-qa", "node_modules", "artifacts", ".wrangler", "scripts/verify-video-response.ts"]
 }

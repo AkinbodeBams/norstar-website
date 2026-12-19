@@ -1,0 +1,155 @@
+---
+import AdminLayout from '../../../components/admin/AdminLayout.astro';
+import { getAdminSnapshot, isDbOutage } from '../../../server/services/adminView';
+import { MODEL_KEYS, modelLabel } from '../../../components/admin/modelLabels';
+
+export const prerender = false;
+
+let snapshot: Awaited<ReturnType<typeof getAdminSnapshot>> | null = null;
+let outage = false;
+try {
+  snapshot = await getAdminSnapshot(Astro.locals);
+} catch (error) {
+  if (!isDbOutage(error)) throw error;
+  outage = true;
+}
+if (outage) Astro.response.status = 503;
+
+const CREATE_NOTE = 'A new product needs a registered 3D model (chosen below) and an image on the site before the website shows it.';
+const requestedCategoryId = snapshot?.categories.find(
+  (category) => category.code === Astro.url.searchParams.get('category'),
+)?.id ?? '';
+---
+<AdminLayout title="New product" active="products" description="Create a product profile.">
+  {outage ? (
+    <section class="admin-card admin-outage">
+      <h2>Product data is unreachable</h2>
+      <p class="muted">Try again shortly. Public pages keep their last good copy.</p>
+    </section>
+  ) : snapshot && (
+    <Fragment>
+      <div class="admin-heading"><h1>New product</h1></div>
+      <p class="admin-intro">Create the profile, then confirm. The code is permanent — it never changes after creation.</p>
+      <div class="admin-notice"><p><strong>Model and image required.</strong> {CREATE_NOTE}</p></div>
+
+      <section class="admin-card">
+        <form
+          class="admin-form"
+          data-admin-form
+          data-method="post"
+          data-entity-type="product"
+          data-endpoint="/api/v1/admin/products"
+          data-entity-name="this product"
+          data-note={CREATE_NOTE}
+          data-flash="Product {code} created and live. Reloading…"
+          action="/api/v1/admin/products"
+          method="post"
+        >
+          <div class="admin-form-grid">
+            <div class="field">
+              <label for="p-code">Code (permanent)</label>
+              <input id="p-code" name="code" type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="standard-12inch" autocomplete="off" />
+              <span class="hint">Lowercase letters, numbers and dashes only. Used in URLs — it cannot be changed later.</span>
+            </div>
+            <div class="field">
+              <label for="p-category">Category</label>
+              <select id="p-category" name="categoryId" required>
+                <option value="" disabled selected={!requestedCategoryId}>Choose a category</option>
+                {snapshot.categories.map((category) => (
+                  <option value={category.id} selected={category.id === requestedCategoryId}>{category.name}{category.parentName ? ` — ${category.parentName}` : ''}</option>
+                ))}
+              </select>
+            </div>
+            <div class="field">
+              <label for="p-grade">Grade</label>
+              <select id="p-grade" name="gradeId" data-empty-null>
+                <option value="">No grade — use a name override below</option>
+                {snapshot.grades.map((grade) => (
+                  <option value={grade.id} data-category={grade.categoryId}>{grade.name}</option>
+                ))}
+              </select>
+              <span class="hint">Grades must belong to the chosen category.</span>
+            </div>
+            <div class="field">
+              <label for="p-name">Name override (optional)</label>
+              <input id="p-name" name="nameOverride" type="text" maxlength="200" placeholder="e.g. Porous block" data-empty-null />
+              <span class="hint">Without a grade, this is required. With a grade, leave blank to use “Grade name Block”.</span>
+            </div>
+            <div class="field">
+              <label for="p-size">Size (inches)</label>
+              <input id="p-size" name="sizeInches" type="number" min="1" step="1" data-coerce="int" data-empty-null />
+            </div>
+            <div class="field">
+              <label for="p-sort">Position</label>
+              <input id="p-sort" name="sortOrder" type="number" step="1" value="0" data-coerce="int" />
+              <span class="hint">Lower numbers appear first.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="p-description">Description</label>
+            <textarea id="p-description" name="description" maxlength="4000"></textarea>
+          </div>
+
+          <div class="admin-form-grid">
+            <div class="field">
+              <label for="p-length">Length (mm)</label>
+              <input id="p-length" name="lengthMm" type="number" min="1" step="1" data-coerce="int" data-empty-null />
+            </div>
+            <div class="field">
+              <label for="p-width">Width (mm)</label>
+              <input id="p-width" name="widthMm" type="number" min="1" step="1" data-coerce="int" data-empty-null />
+            </div>
+            <div class="field">
+              <label for="p-height">Height (mm)</label>
+              <input id="p-height" name="heightMm" type="number" min="1" step="1" data-coerce="int" data-empty-null />
+            </div>
+            <div class="field">
+              <label for="p-colour">Default colour</label>
+              <div class="colour-row">
+                <input type="color" value="#a3a3a3" data-hex-for="p-colour" aria-label="Pick default colour" />
+                <input id="p-colour" name="defaultColourHex" type="text" pattern="#[0-9a-fA-F]{6}" placeholder="#a3a3a3" data-empty-null />
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-tone">Tone colour (optional)</label>
+              <input id="p-tone" name="toneHex" type="text" pattern="#[0-9a-fA-F]{6}" placeholder="#555a5f" data-empty-null />
+            </div>
+            <div class="field">
+              <label for="p-status">Status</label>
+              <select id="p-status" name="status">
+                <option value="active" selected>Active</option>
+                <option value="inactive">Inactive (hidden)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-form-grid">
+            <div class="field">
+              <label for="p-model">3D model (registered)</label>
+              <select id="p-model" name="modelKey" required>
+                {MODEL_KEYS.map((key) => <option value={key}>{modelLabel(key)}</option>)}
+              </select>
+              <span class="hint">Only these registered models can render on the site.</span>
+            </div>
+            <div class="field">
+              <label for="p-image">Image path</label>
+              <input id="p-image" name="imagePath" type="text" required pattern="/.*" placeholder="/catalogue/block.webp" />
+              <span class="hint">Site-relative path, e.g. /catalogue/block.webp. Uploads are handled separately.</span>
+            </div>
+            <div class="field">
+              <label for="p-alt">Image alt text</label>
+              <input id="p-alt" name="imageAlt" type="text" required maxlength="300" placeholder="Grey concrete hollow block" />
+            </div>
+          </div>
+
+          <p class="form-error" role="alert" tabindex="-1" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="button button-primary">Review and create</button>
+            <a class="button button-quiet" href="/admin/products">Cancel</a>
+          </div>
+        </form>
+      </section>
+    </Fragment>
+  )}
+</AdminLayout>

@@ -1,16 +1,23 @@
 ---
-import { colourName, colours, dimsParts, firstOfCategory, firstOfGroup, labelOf, liveCategories, liveGroups, products, tilesFor, type ProductId } from '../data/products';
+import { colourName, dimsParts, firstOfCategory, firstOfGroup, isLive, labelOf, tilesFor, type ProductId } from '../data/products';
 import { planSvg } from '../data/outlines';
-interface Props { selected?: ProductId }
-const { selected = 'hollow-9inch' } = Astro.props;
+import type { SiteKnowledge } from '../knowledge/site';
+interface Props { selected?: ProductId; knowledge: SiteKnowledge }
+const { selected = 'hollow-9inch', knowledge } = Astro.props;
+const products = knowledge.products;
+const colours = knowledge.colours;
+const liveCategories = knowledge.categories.filter((c) => c.enabled);
+const liveGroups = knowledge.groups.filter((g) => liveCategories.some((c) => c.id === g.category) && tilesFor(g.id, products, liveCategories).length > 0);
 const prefix = '';
 const href = (id: string) => `${prefix}/products/${id}/#product-range`;
-const current = products.find(p => p.id === selected)!;
+const current = products.find(p => p.id === selected && isLive(p, liveCategories))!;
 const cat = current.category;
-const sizeSiblings = products.filter(p => p.grade === current.grade);
+const sizeSiblings = products.filter(p => p.grade === current.grade && p.group === current.group && isLive(p, liveCategories));
 const m = dimsParts(current);
+const knowledgeJson = JSON.stringify(knowledge).replace(/</g, '\\u003c');
 ---
-<section id="product-range" class="range" aria-labelledby="range-title" data-range data-product={selected}>
+<section id="product-range" class="range" aria-labelledby="range-title" data-range data-product={current.id}>
+  <script type="application/json" data-range-knowledge set:html={knowledgeJson} />
   <div class="section-width range-head">
     <h2 id="range-title" class="display">Explore our products</h2>
   </div>
@@ -18,7 +25,7 @@ const m = dimsParts(current);
   <div class="studio section-width">
     <nav class="studio-cats" aria-label="Product categories">
       {liveCategories.map(c => {
-        const first = c.id === cat ? current : firstOfCategory(c.id);
+        const first = c.id === cat ? current : firstOfCategory(c.id, products, liveCategories, liveGroups);
         return <a href={href(first.id)} data-cat={c.id} aria-current={c.id === cat ? 'true' : undefined}>{c.label}</a>;
       })}
     </nav>
@@ -26,7 +33,7 @@ const m = dimsParts(current);
     <div class="studio-types" data-types>
       {liveGroups.map(g => (
         <div class="type-list" data-type-list={g.id} hidden={g.id !== current.group}>
-          {tilesFor(g.id).map(p => (
+          {tilesFor(g.id, products, liveCategories).map(p => (
             <a class="type-tile" href={href(p.id)} data-type={p.grade} data-product-link={p.id} aria-current={p.grade === current.grade ? 'true' : undefined}>
               <span class="type-plan" set:html={planSvg(p.type)} />
               <span>{p.name}</span>
@@ -37,12 +44,12 @@ const m = dimsParts(current);
     </div>
 
     <div class="studio-stage" data-stage>
-      <img class="stage-fallback" src={`/catalogue/${selected}.webp`} alt={labelOf(current)} width="1200" height="900" data-product-image />
+      <img class="stage-fallback" src={current.image ?? `/catalogue/${current.id}.webp`} alt={current.alt ?? labelOf(current)} width="1200" height="900" data-product-image />
       <div class="stage-canvas" data-range-canvas data-state="static"></div>
       <div class="stage-tools" data-stage-tools hidden>
         <div class="segmented" role="group" aria-label="Hollow or porous">
           {liveGroups.map(g => (
-            <a href={href(firstOfGroup(g.id).id)} data-group={g.id} data-product-link={firstOfGroup(g.id).id} aria-current={g.id === current.group ? 'true' : undefined}>{g.label}</a>
+            <a href={href(firstOfGroup(g.id, products, liveCategories).id)} data-group={g.id} data-product-link={firstOfGroup(g.id, products, liveCategories).id} aria-current={g.id === current.group ? 'true' : undefined}>{g.label}</a>
           ))}
         </div>
         <div class="info-sizes info-sizes-stage" data-sizes hidden={sizeSiblings.length < 2}>
@@ -77,10 +84,10 @@ const m = dimsParts(current);
       </div>
 
       <div class="info-colours" data-colours hidden={!('colour' in current)}>
-        <p class="info-label">Colour <span data-colour-name>{'colour' in current ? colourName(current.colour) : ''}</span></p>
+        <p class="info-label">Colour <span data-colour-name>{current.colour !== undefined ? colourName(current.colour, colours) : ''}</span></p>
         <div class="swatches">
-          {colours.map(c => <button type="button" class="swatch" style={`--c:${c.hex}`} data-colour={c.hex} aria-label={c.name} aria-pressed={'colour' in current && current.colour === c.hex ? 'true' : 'false'}></button>)}
-          <label class="swatch swatch-custom" title="Custom colour"><input type="color" aria-label="Custom colour" data-colour-custom value={'colour' in current ? current.colour : '#a3a3a3'} /></label>
+          {colours.map(c => <button type="button" class="swatch" style={`--c:${c.hex}`} data-colour={c.hex} aria-label={c.name} aria-pressed={current.colour === c.hex ? 'true' : 'false'}></button>)}
+          <label class="swatch swatch-custom" title="Custom colour"><input type="color" aria-label="Custom colour" data-colour-custom value={current.colour ?? '#a3a3a3'} /></label>
         </div>
         <p class="info-note">Colour shown is a preview. Ask us about the colours we can supply.</p>
       </div>

@@ -1,4 +1,5 @@
-import { families, isLive, liveFamilies, products, labelOf } from '../data/products';
+import { isLive, liveFamilies, products, labelOf, type Product } from '../data/products';
+import type { SiteKnowledge } from '../knowledge/site';
 
 // Dual-purpose enquiry / quote-request form. One form, one endpoint (/api/enquiry),
 // two mutually exclusive purposes: "Make an enquiry" (formType=enquiry) and
@@ -130,7 +131,13 @@ function statusText(parts: FormParts, kind: 'sending' | 'error' | 'none', formTy
   }
 }
 
-function initProductLines(form: HTMLFormElement, onProductChange: () => void) {
+function initProductLines(
+  form: HTMLFormElement,
+  onProductChange: () => void,
+  products: readonly Product[],
+  liveFamilies: { id: string; label: string }[],
+  enabledCategories: { id: string }[],
+) {
   const container = form.querySelector<HTMLElement>('[data-product-lines]');
   const addButton = form.querySelector<HTMLButtonElement>('[data-add-product]');
   if (!container || !addButton) return;
@@ -178,7 +185,7 @@ function initProductLines(form: HTMLFormElement, onProductChange: () => void) {
     quantityField.append(quantityHint);
 
     const updateHint = () => {
-      const product = products.find((p: (typeof products)[number]) => p.id === variantSelect.value);
+      const product = products.find((p) => p.id === variantSelect.value);
       const qty = quantityInput.value.trim();
       if (!qty || !product) {
         quantityHint.textContent = '';
@@ -202,9 +209,9 @@ function initProductLines(form: HTMLFormElement, onProductChange: () => void) {
     });
 
     const updateVariants = () => {
-      const matching = products.filter((product: (typeof products)[number]) => product.family === familySelect.value && isLive(product));
+      const matching = products.filter((product) => product.family === familySelect.value && isLive(product, enabledCategories));
       variantSelect.replaceChildren();
-      matching.forEach((product: (typeof products)[number]) => {
+      matching.forEach((product) => {
         const option = document.createElement('option');
         option.value = product.id;
         option.textContent = labelOf(product);
@@ -264,6 +271,13 @@ function initForm(form: HTMLFormElement) {
     hasProduct: false,
   };
 
+  const knowledge: SiteKnowledge | undefined = form.dataset.knowledgeJson
+    ? JSON.parse(form.dataset.knowledgeJson) as SiteKnowledge
+    : undefined;
+  const catalogueProducts = knowledge?.products ?? products;
+  const enabledCategories = knowledge?.categories.filter((category) => category.enabled) ?? [];
+  const catalogueFamilies = knowledge?.families.filter((family) => catalogueProducts.some((product) => product.family === family.id && isLive(product, enabledCategories))) ?? liveFamilies;
+
   const productLines = initProductLines(form, () => {
     const rows = [...parts.form.querySelectorAll<HTMLElement>('.product-line')];
     parts.hasProduct = rows.some((row) => {
@@ -271,7 +285,7 @@ function initForm(form: HTMLFormElement) {
       return Boolean(family);
     });
     toggleQuoteFields(parts, currentType);
-  });
+  }, catalogueProducts, catalogueFamilies, enabledCategories);
 
   // Tracks the active purpose so the two-way toggle below can switch to the
   // opposite mode. Initialised from ?form= and from the checked radio.
@@ -353,7 +367,7 @@ function initForm(form: HTMLFormElement) {
     }
     const body = new FormData(form);
     const { validateEnquiry } = await import('../lib/enquiry-schema');
-    const validation = validateEnquiry(body);
+    const validation = validateEnquiry(body, catalogueProducts);
     const currentType = (isChecked(purposeRadios)?.value as FormType) || 'quote';
     setFieldErrors(form, validation.errors);
     statusText(parts, 'none', currentType);

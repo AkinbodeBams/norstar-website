@@ -1,6 +1,7 @@
 // Range studio controller. Links work without JavaScript (prerendered product
 // pages); this enhances them in place and drives the 3D studio (single view only).
-import { colourName, dimsParts, labelOf, liveCategories, products, firstOfCategory, type Product, type ProductId } from "../data/products";
+import { colourName, dimsParts, firstOfCategory, isLive, labelOf, liveCategories as fallbackCategories, products as fallbackProducts, type Product, type ProductId } from "../data/products";
+import type { SiteKnowledge } from "../knowledge/site";
 import type { RangeStudio } from "./catalogue/range-studio";
 
 for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
@@ -10,6 +11,13 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
   const tools = $("[data-stage-tools]");
   const hint = $("[data-stage-hint]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const knowledge: SiteKnowledge | undefined = section.querySelector<HTMLScriptElement>("[data-range-knowledge]")?.textContent
+    ? JSON.parse(section.querySelector<HTMLScriptElement>("[data-range-knowledge]")!.textContent!) as SiteKnowledge
+    : undefined;
+  const products: readonly Product[] = knowledge?.products ?? fallbackProducts;
+  const liveCategories = knowledge?.categories.filter((c) => c.enabled) ?? fallbackCategories;
+  const liveGroups = knowledge?.groups.filter((g) => liveCategories.some((c) => c.id === g.category)) ?? [];
+  const colours = knowledge?.colours ?? [];
   const colourOf = new Map<ProductId, string>();
   let selected = section.dataset.product as ProductId;
   let studio: RangeStudio | undefined, loading = false, failed = false;
@@ -26,8 +34,8 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     $("[data-product-title]").textContent = p.name;
     $("[data-product-description]").textContent = p.form;
     const img = $<HTMLImageElement>("[data-product-image]");
-    img.src = `/catalogue/${p.id}.webp`;
-    img.alt = labelOf(p);
+    img.src = p.image ?? `/catalogue/${p.id}.webp`;
+    img.alt = p.alt ?? labelOf(p);
     $$<HTMLAnchorElement>("[data-cat]").forEach((a) => {
       if (a.dataset.cat === p.category) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     });
@@ -38,7 +46,7 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     $$<HTMLAnchorElement>("[data-type]").forEach((a) => {
       if (a.dataset.type === p.grade) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     });
-    const sibs = products.filter((q) => q.grade === p.grade);
+    const sibs = products.filter((q) => q.grade === p.grade && q.group === p.group && isLive(q, liveCategories));
     $$("[data-sizes]").forEach((el) => (el.hidden = sibs.length < 2));
     $$<HTMLAnchorElement>("[data-size]").forEach((a) => {
       const sib = sibs.find((q) => "size" in q && q.size === a.dataset.size);
@@ -60,7 +68,7 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     $("[data-product-status]").textContent = `${labelOf(p)} selected.`;
   }
   function syncColour(hex: string) {
-    $("[data-colour-name]").textContent = colourName(hex);
+    $("[data-colour-name]").textContent = colourName(hex, colours);
     $<HTMLInputElement>("[data-colour-custom]").value = hex;
     $$("[data-colour]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.colour === hex.toLowerCase())));
   }
@@ -86,7 +94,7 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     // The no-JS hrefs end in #product-range; keep the smooth-scroll library's anchor
     // handler (on window) from scrolling the page back to the section top.
     e.stopPropagation();
-    if (a.dataset.cat) choose(firstOfCategory(a.dataset.cat).id);
+    if (a.dataset.cat) choose(firstOfCategory(a.dataset.cat, products, liveCategories, liveGroups).id);
     else choose(a.dataset.productLink as ProductId);
     // Bring the chosen product's view on screen if the tile sat above or below it.
     const stage = $("[data-stage]").getBoundingClientRect();
@@ -127,7 +135,7 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     loading = true;
     try {
       const { createRangeStudio } = await import("./catalogue/range-studio");
-      studio = await createRangeStudio(host, selected, { onState: () => {} });
+      studio = await createRangeStudio(host, selected, { onState: () => {} }, products);
       for (const [id, hex] of colourOf) if (id === selected) studio.setColour(hex);
       const tone = studioColour(find(selected));
       if (tone) studio.setColour(tone);

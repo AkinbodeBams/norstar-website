@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import WelcomeOverlay from '../components/WelcomeOverlay.astro';
 interface Props { title?: string; description?: string }
-const { title = 'Norstar BlockForge — Concrete blocks and pavers for Lagos projects.', description = 'Concrete blocks and pavers for Lagos projects.' } = Astro.props;
+const { title = 'Norstar BlockForge — Engineered Concrete Solutions for Quality-Driven Builders.', description = 'Engineered Concrete Solutions for Quality-Driven Builders.' } = Astro.props;
 const path = Astro.url.pathname || '/';
 const canonical = Astro.site ? new URL(`${path.replace(/\/$/, '')}/`, Astro.site).href : undefined;
 const image = Astro.site ? new URL('/media/hero/poster-1820.webp', Astro.site).href : undefined;
@@ -38,9 +38,10 @@ const localBusiness = Astro.site ? JSON.stringify({
 }).replace(/</g, '\\u003c') : undefined;
 
 // Breadcrumb list from the current path (Home > section > page).
-const breadcrumbs = Astro.site ? (() => {
+const site = Astro.site;
+const breadcrumbs = site ? (() => {
   const parts = path.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
-  const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${Astro.site.origin}/` }];
+  const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${site.origin}/` }];
   let acc = '';
   parts.forEach((part, i) => {
     acc += `/${part}`;
@@ -48,7 +49,7 @@ const breadcrumbs = Astro.site ? (() => {
       '@type': 'ListItem',
       position: i + 2,
       name: part.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-      item: `${Astro.site.origin}${acc}/`,
+      item: `${site.origin}${acc}/`,
     });
   });
   return JSON.stringify({

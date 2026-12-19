@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import process from "node:process";
 import { validateEnquiry } from "../../lib/enquiry-schema";
 import { deliverEnquiry } from "../../lib/enquiry-delivery";
+import { loadSiteKnowledge } from "../../knowledge/loader";
 
 function logEnquiry(prefix: string, detail: Record<string, unknown>) {
   const line = JSON.stringify({
@@ -15,7 +16,7 @@ function logEnquiry(prefix: string, detail: Record<string, unknown>) {
 }
 export const prerender = false;
 const attempts = new Map<string, number[]>();
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
   const json = request.headers.get("accept")?.includes("application/json");
   const respond = (
     status: number,
@@ -87,7 +88,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       message: "Please check your form and try again.",
     });
   }
-  const { data, errors } = validateEnquiry(form);
+  const knowledge = await loadSiteKnowledge(locals);
+  const { data, errors } = validateEnquiry(form, knowledge.products);
   if (Object.keys(errors).length) {
     logEnquiry("info", {
       event: "validation_failed",
