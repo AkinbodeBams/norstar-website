@@ -1,0 +1,54 @@
+---
+// About us content: the scroll-told sections from /about/ (purpose, values, products, health
+// and safety, contact), shared between /about/ and the home page. On /about/ AboutPage wraps
+// this in the scene (data-solutions + scripts/solutions); without it this is plain text in the
+// same order — the page's documented no-JS / reduced-motion rendering.
+import { PURPOSE, VALUES_EYEBROW, VALUES, PRODUCTS } from '../content/about';
+import { PILLARS, RULES, PILLARS_EYEBROW, RULES_EYEBROW } from '../content/hse';
+interface Props { home?: string }
+const home = Astro.props.home ?? '/';
+---
+<section class="sol-step sol-intro section-width" data-step="0" data-side="left" aria-labelledby="about-title">
+  <div class="sol-copy">
+    <p class="eyebrow">{PURPOSE.eyebrow}</p>
+    <h1 id="about-title" class="display">“{PURPOSE.quote}”</h1>
+    {PURPOSE.body.map((p, i) => <p class={i === 0 ? 'sol-lede' : undefined}>{p}</p>)}
+    <a class="link-arrow" href="#values">Our values</a>
+  </div>
+</section>
+
+{VALUES.map((v, i) => (
+  <section id={i === 0 ? 'values' : v.id} class="sol-step section-width" data-step={i + 1} data-side={i % 2 ? 'left' : 'right'} aria-labelledby={`${v.id}-title`}>
+    <div class="sol-copy">
+      <p class="eyebrow">{VALUES_EYEBROW}</p>
+      <h2 id={`${v.id}-title`}>{v.name}</h2>
+      <p>{v.body}</p>
+    </div>
+  </section>
+))}
+
+<section id="products" class="sol-step section-width" data-step="6" data-side="left" aria-labelledby="about-products-title">
+  <div class="sol-copy">
+    <p class="eyebrow">{PRODUCTS.eyebrow}</p>
+    <h2 id="about-products-title">{PRODUCTS.title}</h2>
+    {PRODUCTS.body.map((p) => <p>{p}</p>)}
+    <a class="link-arrow" href={`${home}#product-range`}>Explore the range</a>
+  </div>
+</section>
+
+{[...PILLARS.map((it) => ({ ...it, eyebrow: PILLARS_EYEBROW })), ...RULES.map((it) => ({ ...it, eyebrow: RULES_EYEBROW }))].map((it, i) => (
+  <section id={i === 0 ? 'health-safety' : `hse-${it.icon}`} class="sol-step section-width" data-step={i + 8} data-side={i % 2 ? 'right' : 'left'} aria-labelledby={`hse-${it.icon}-title`}>
+    <div class="sol-copy">
+      <p class="eyebrow">{it.eyebrow}</p>
+      <h2 id={`hse-${it.icon}-title`}>{it.name}</h2>
+      <p>{it.body}</p>
+    </div>
+  </section>
+))}
+
+<section class="sol-contact section-width" aria-labelledby="about-contact-title">
+  <p class="eyebrow">Start a conversation</p>
+  <h2 id="about-contact-title">Tell us what you are building.</h2>
+  <p>Share what you know so far. We can start with the materials, the site or a question about our work.</p>
+  <a class="button button-primary" href={`${home}?form=enquiry#enquiry`}>Talk to Norstar <span aria-hidden="true">↗</span></a>
+</section>

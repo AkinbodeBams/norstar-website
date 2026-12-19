@@ -17,6 +17,7 @@ if (outage) Astro.response.status = 503;
 
 const categories = snapshot?.categories ?? [];
 const tree = snapshot ? buildAdminCategoryTree(snapshot) : [];
+const optionLabel = (c: { name: string; parentName?: string | null }) => `${c.name}${c.parentName ? ` — ${c.parentName}` : ''}`;
 
 // Client-side affected-product preview: pure view data, no SQL in pages.
 const previewData = snapshot ? {
@@ -34,7 +35,7 @@ const previewData = snapshot ? {
   })),
 } : null;
 ---
-<AdminLayout title="Categories & grades" active="categories" description="View the catalogue hierarchy and edit categories and grades.">
+<AdminLayout title="Categories & grades" active="categories" description="Catalogue structure: categories and their grades.">
   {outage ? (
     <section class="admin-card admin-outage">
       <h2>Product data is unreachable</h2>
@@ -43,144 +44,134 @@ const previewData = snapshot ? {
   ) : snapshot && (
     <Fragment>
       <div class="admin-heading">
-        <h1>Categories &amp; grades</h1>
-      </div>
-      <p class="admin-intro">The catalogue arranged by category, subcategory and grade. Renaming a grade renames every size at once; codes are permanent.</p>
-      <div class="admin-notice"><p><strong>Changes go live immediately.</strong> Every save includes a review of the products affected.</p></div>
-
-      <div class="admin-create-grid">
-        <details class="admin-card admin-create-card" id="new-category">
-          <summary>
-            <span><b>New category</b><small>Top level or beneath an existing category.</small></span>
-            <button type="button" class="button button-primary" data-admin-modal-open="new-category-form" data-modal-title="New category">Open editor</button>
-          </summary>
-          <div class="entity-body">
-            <form
-              class="admin-form"
-              id="new-category-form"
-              data-modal-form
-              data-admin-form
-              data-method="post"
-              data-entity-type="category"
-              data-endpoint="/api/v1/admin/categories"
-              data-entity-name="this category"
-              data-flash="Category {code} created and live. Reloading…"
-              action="/api/v1/admin/categories"
-              method="post"
-            >
-              <div class="admin-form-grid">
-                <div class="field">
-                  <label for="new-cat-code">Code (permanent)</label>
-                  <input id="new-cat-code" name="code" type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="hollow" autocomplete="off" />
-                </div>
-                <div class="field">
-                  <label for="new-cat-name">Name</label>
-                  <input id="new-cat-name" name="name" type="text" required maxlength="200" />
-                </div>
-                <div class="field">
-                  <label for="new-cat-parent">Parent category</label>
-                  <select id="new-cat-parent" name="parentId" data-empty-null>
-                    <option value="">No parent (top level)</option>
-                    {categories.map((category) => (
-                      <option value={category.id}>{category.name}{category.parentName ? ` — ${category.parentName}` : ''}</option>
-                    ))}
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="new-cat-sort">Position</label>
-                  <input id="new-cat-sort" name="sortOrder" type="number" step="1" value="0" data-coerce="int" />
-                </div>
-                <div class="field">
-                  <label for="new-cat-status">Status</label>
-                  <select id="new-cat-status" name="status">
-                    <option value="active" selected>Active</option>
-                    <option value="inactive">Inactive (hidden)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field">
-                <label for="new-cat-desc">Description</label>
-                <textarea id="new-cat-desc" name="description" maxlength="2000"></textarea>
-              </div>
-              <p class="form-error" role="alert" tabindex="-1" hidden></p>
-              <div class="form-actions">
-                <button type="submit" class="button button-primary">Review and create</button>
-              </div>
-            </form>
-          </div>
-        </details>
-
-        <details class="admin-card admin-create-card" id="new-grade">
-          <summary>
-            <span><b>New grade</b><small>Choose its category now or from the tree.</small></span>
-            <button type="button" class="button button-primary" data-admin-modal-open="new-grade-form" data-modal-title="New grade">Open editor</button>
-          </summary>
-          <div class="entity-body">
-            <form
-              class="admin-form"
-              id="new-grade-form"
-              data-modal-form
-              data-admin-form
-              data-method="post"
-              data-entity-type="grade"
-              data-endpoint="/api/v1/admin/grades"
-              data-entity-name="this grade"
-              data-flash="Grade {code} created and live. Reloading…"
-              action="/api/v1/admin/grades"
-              method="post"
-            >
-              <div class="admin-form-grid">
-                <div class="field">
-                  <label for="new-grade-code">Code (permanent)</label>
-                  <input id="new-grade-code" name="code" type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="standard" autocomplete="off" />
-                </div>
-                <div class="field">
-                  <label for="new-grade-name">Name</label>
-                  <input id="new-grade-name" name="name" type="text" required maxlength="200" placeholder="Standard Grade" />
-                </div>
-                <div class="field">
-                  <label for="new-grade-category">Category</label>
-                  <select id="new-grade-category" name="categoryId" required>
-                    <option value="" disabled selected>Choose a category</option>
-                    {categories.map((category) => (
-                      <option value={category.id}>{category.name}{category.parentName ? ` — ${category.parentName}` : ''}</option>
-                    ))}
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="new-grade-sort">Position</label>
-                  <input id="new-grade-sort" name="sortOrder" type="number" step="1" value="0" data-coerce="int" />
-                </div>
-                <div class="field">
-                  <label for="new-grade-status">Status</label>
-                  <select id="new-grade-status" name="status">
-                    <option value="active" selected>Active</option>
-                    <option value="inactive">Inactive (hidden)</option>
-                  </select>
-                </div>
-              </div>
-              <p class="form-error" role="alert" tabindex="-1" hidden></p>
-              <div class="form-actions">
-                <button type="submit" class="button button-primary">Review and create</button>
-              </div>
-            </form>
+        <div>
+          <h1>Categories &amp; grades</h1>
+          <p class="muted heading-sub">Changes go live immediately; every save shows the affected products first. Codes are permanent.</p>
+        </div>
+        <details class="admin-menu" data-admin-menu>
+          <summary class="button button-primary">New</summary>
+          <div class="admin-menu-list">
+            <button type="button" data-admin-modal-open="new-category-form" data-modal-title="New category">Category</button>
+            <button type="button" data-admin-modal-open="new-grade-form" data-modal-title="New grade">Grade</button>
           </div>
         </details>
       </div>
 
-      <section class="admin-section">
-        <div class="admin-section-heading">
-          <div>
-            <h2 class="admin-section-title">Catalogue structure</h2>
-            <p class="muted">Expand a category to see its grades and subcategories.</p>
+      <div class="tree">
+        {tree.map((node) => <AdminCategoryNode node={node} categories={categories} />)}
+      </div>
+
+      <!-- Create forms: shown only inside the shared modal (hidden inline when JS is on). -->
+      <div class="form-home">
+        <form
+          class="admin-form"
+          id="new-category-form"
+          data-modal-form
+          data-admin-form
+          data-method="post"
+          data-entity-type="category"
+          data-endpoint="/api/v1/admin/categories"
+          data-entity-name="this category"
+          data-flash="Category {code} created and live. Reloading…"
+          action="/api/v1/admin/categories"
+          method="post"
+        >
+          <div class="admin-form-grid">
+            <div class="field">
+              <label for="new-cat-code">Code (permanent)</label>
+              <input id="new-cat-code" name="code" type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="hollow" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="new-cat-name">Name</label>
+              <input id="new-cat-name" name="name" type="text" required maxlength="200" />
+            </div>
+            <div class="field">
+              <label for="new-cat-parent">Parent category</label>
+              <select id="new-cat-parent" name="parentId" data-empty-null>
+                <option value="">No parent (top level)</option>
+                {categories.map((category) => <option value={category.id}>{optionLabel(category)}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="new-cat-sort">Position</label>
+              <input id="new-cat-sort" name="sortOrder" type="number" step="1" value="0" data-coerce="int" />
+            </div>
+            <div class="field">
+              <label for="new-cat-status">Status</label>
+              <select id="new-cat-status" name="status">
+                <option value="active" selected>Active</option>
+                <option value="inactive">Inactive (hidden)</option>
+              </select>
+            </div>
           </div>
-        </div>
-        <div class="entity-stack category-tree">
-          {tree.map((node) => <AdminCategoryNode node={node} categories={categories} />)}
-        </div>
-      </section>
+          <div class="field">
+            <label for="new-cat-desc">Description</label>
+            <textarea id="new-cat-desc" name="description" maxlength="2000"></textarea>
+          </div>
+          <p class="form-error" role="alert" tabindex="-1" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="button button-primary">Review and create</button>
+          </div>
+        </form>
+
+        <form
+          class="admin-form"
+          id="new-grade-form"
+          data-modal-form
+          data-admin-form
+          data-method="post"
+          data-entity-type="grade"
+          data-endpoint="/api/v1/admin/grades"
+          data-entity-name="this grade"
+          data-flash="Grade {code} created and live. Reloading…"
+          action="/api/v1/admin/grades"
+          method="post"
+        >
+          <div class="admin-form-grid">
+            <div class="field">
+              <label for="new-grade-code">Code (permanent)</label>
+              <input id="new-grade-code" name="code" type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="standard" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="new-grade-name">Name</label>
+              <input id="new-grade-name" name="name" type="text" required maxlength="200" placeholder="Standard Grade" />
+            </div>
+            <div class="field">
+              <label for="new-grade-category">Category</label>
+              <select id="new-grade-category" name="categoryId" required>
+                <option value="" disabled selected>Choose a category</option>
+                {categories.map((category) => <option value={category.id}>{optionLabel(category)}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="new-grade-sort">Position</label>
+              <input id="new-grade-sort" name="sortOrder" type="number" step="1" value="0" data-coerce="int" />
+            </div>
+            <div class="field">
+              <label for="new-grade-status">Status</label>
+              <select id="new-grade-status" name="status">
+                <option value="active" selected>Active</option>
+                <option value="inactive">Inactive (hidden)</option>
+              </select>
+            </div>
+          </div>
+          <p class="form-error" role="alert" tabindex="-1" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="button button-primary">Review and create</button>
+          </div>
+        </form>
+      </div>
 
       <script type="application/json" id="admin-preview-data" set:html={adminJson(previewData)}></script>
     </Fragment>
   )}
 </AdminLayout>
+
+<script>
+  // Close the "New" menu as soon as one of its items opens the editor.
+  document.querySelectorAll<HTMLDetailsElement>('[data-admin-menu]').forEach((menu) => {
+    menu.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('[data-admin-modal-open]')) menu.removeAttribute('open');
+    });
+  });
+</script>

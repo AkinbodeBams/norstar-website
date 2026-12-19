@@ -1,0 +1,93 @@
+/* Admin layout refresh: in-page tabs, compact product table, compact catalogue
+   tree, "New" menu. Loaded after admin.css, so these rules win ties. */
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- Sidebar: a single item ---------- */
+.admin-navigation { margin-top: 16px; }
+
+/* ---------- In-page tabs ---------- */
+.admin-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.admin-tabs::-webkit-scrollbar { display: none; }
+.admin-tabs a { display: flex; align-items: center; min-height: 46px; padding: 0 16px; white-space: nowrap; font-weight: 600; font-size: 15px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.2s, border-color 0.2s; }
+.admin-tabs a:hover { color: var(--fg); }
+.admin-tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--gold); }
+
+/* ---------- Page heading ---------- */
+.admin-heading { align-items: center; margin-bottom: 18px; }
+.admin-heading .heading-sub { margin: 4px 0 0; font-size: 14.5px; max-width: 62ch; }
+.admin-heading .admin-heading-action, .admin-heading .admin-menu { margin-left: auto; }
+
+/* ---------- "New" menu ---------- */
+.admin-menu { position: relative; }
+.admin-menu > summary { list-style: none; cursor: pointer; }
+.admin-menu > summary::-webkit-details-marker { display: none; }
+.admin-menu > summary::after { content: "▾"; margin-left: 8px; font-size: 12px; }
+.admin-menu-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 190px; display: grid; padding: 6px; background: var(--admin-panel-deep); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 34px rgb(0 0 0 / 0.4); }
+.admin-menu-list button { background: none; border: 0; color: var(--fg); text-align: left; font: inherit; font-weight: 600; min-height: 44px; padding: 0 14px; border-radius: 8px; cursor: pointer; }
+.admin-menu-list button:hover, .admin-menu-list button:focus-visible { background: color-mix(in srgb, var(--fg) 9%, transparent); }
+
+/* ---------- Product filters ---------- */
+.admin-toolbar.toolbar-lean { grid-template-columns: 1fr; gap: 12px; align-items: end; margin-bottom: 12px; }
+@media (min-width: 700px) {
+  .admin-toolbar.toolbar-lean { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .admin-toolbar.toolbar-lean .toolbar-search { grid-column: auto; }
+}
+.toolbar-more { grid-column: 1 / -1; }
+.toolbar-more > summary { cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; list-style: none; }
+.toolbar-more > summary::-webkit-details-marker { display: none; }
+.toolbar-more > summary::before { content: "+"; margin-right: 8px; color: var(--gold); }
+.toolbar-more[open] > summary::before { content: "−"; }
+.toolbar-more-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 10px; }
+.list-count { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+
+/* ---------- Product table ---------- */
+.ptable-wrap { border: 1px solid var(--line); border-radius: 14px; background: var(--admin-panel); overflow: hidden; overflow-x: auto; }
+.ptable { width: 100%; border-collapse: collapse; }
+.ptable th { text-align: left; padding: 11px 16px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: var(--admin-panel-deep); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ptable td { padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ptable tbody tr:last-child td { border-bottom: 0; }
+.ptable tbody tr:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+.ptable tr[hidden] { display: none; }
+.ptable .pname { display: inline-block; }
+.ptable .pname b { font-size: 15.5px; }
+.ptable .pname:hover b { color: var(--gold); }
+.ptable .product-code { display: block; font-size: 12.5px; }
+.ptable .mobile-meta { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.ptable .col-meta { display: none; color: var(--muted); font-size: 14.5px; white-space: nowrap; }
+.ptable .ptable-actions { text-align: right; white-space: nowrap; }
+.ptable .ptable-actions .link-arrow { min-height: 40px; }
+@media (min-width: 720px) {
+  .ptable .col-meta { display: table-cell; }
+  .ptable .mobile-meta { display: none; }
+}
+
+/* ---------- Catalogue tree ---------- */
+.tree { display: grid; gap: 12px; }
+.tree-cat { border: 1px solid var(--line); border-radius: 14px; background: var(--admin-panel); }
+.tree-cat .tree-cat { background: var(--admin-panel-deep); border-radius: 12px; }
+.tree-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 16px; min-height: 52px; }
+.tree-cat > summary.tree-row { cursor: pointer; list-style: none; }
+.tree-cat > summary::-webkit-details-marker { display: none; }
+.tree-cat > summary::before { content: "›"; color: var(--gold); font-size: 20px; line-height: 1; width: 12px; transition: transform 0.2s; }
+.tree-cat[open] > summary::before { transform: rotate(90deg); }
+.tree-cat[open] > summary.tree-row { border-bottom: 1px solid var(--line); }
+.tree-name { font-size: 16px; }
+.tree-grade { padding-left: 40px; border-top: 1px solid var(--line); }
+.tree-cat > .tree-body > .tree-grade:first-child { border-top: 0; }
+.tree-grade .tree-name { font-weight: 600; font-size: 15px; }
+.tree-empty { margin: 0; padding: 12px 40px; }
+.tree-children { display: grid; gap: 10px; padding: 12px; border-top: 1px solid var(--line); }
+.row-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.row-actions .button { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+.tree-row .muted { font-size: 14px; }
+
+/* Forms live here until the modal borrows them. */
+.form-home { display: block; }
+
+/* ---------- Colours ---------- */
+.colour-chip-card { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--admin-panel); border: 1px solid var(--line); border-radius: 12px; min-height: 60px; }
+.colour-chip-card .colour-card-name { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.colour-chip-card .colour-card-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.colour-chip-card .colour-card-name small { color: var(--muted); font: 12.5px/1.4 "IBM Plex Mono", monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.colour-chip-card .row-edit { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }

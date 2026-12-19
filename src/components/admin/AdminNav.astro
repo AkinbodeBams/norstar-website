@@ -1,39 +1,26 @@
 ---
+/** Left navigation. Only "Products" for now: add future top-level areas
+ * (orders, settings, ...) to `items`. Categories, colours and history are
+ * in-page tabs of the Products area (see AdminLayout). */
 interface Props {
   active: string;
 }
 
 const { active } = Astro.props;
 
-const sections = [
+const items = [
   {
-    label: 'Catalogue',
-    items: [
-      { href: '/admin/products', key: 'products', label: 'Products' },
-      { href: '/admin/categories', key: 'categories', label: 'Categories & grades' },
-      { href: '/admin/colours', key: 'colours', label: 'Colours' },
-    ],
-  },
-  {
-    label: 'Activity',
-    items: [
-      { href: '/admin/history', key: 'history', label: 'History' },
-    ],
+    href: '/admin/products',
+    label: 'Products',
+    // every screen of the catalogue area keeps this item highlighted
+    keys: ['products', 'categories', 'colours', 'history', 'dashboard'],
   },
 ] as const;
 ---
 <nav class="admin-navigation" aria-label="Admin sections">
-  <a class="admin-overview-link" href="/admin" aria-current={active === 'dashboard' ? 'page' : undefined}>Overview</a>
-  <div class="admin-nav-groups">
-    {sections.map((section) => (
-      <section class="admin-nav-group" aria-labelledby={`admin-nav-${section.label.toLowerCase()}`}>
-        <h2 id={`admin-nav-${section.label.toLowerCase()}`}>{section.label}</h2>
-        <ul class="admin-nav">
-          {section.items.map((item) => (
-            <li><a href={item.href} aria-current={active === item.key ? 'page' : undefined}>{item.label}</a></li>
-          ))}
-        </ul>
-      </section>
+  <ul class="admin-nav">
+    {items.map((item) => (
+      <li><a href={item.href} aria-current={(item.keys as readonly string[]).includes(active) ? 'page' : undefined}>{item.label}</a></li>
     ))}
-  </div>
+  </ul>
 </nav>

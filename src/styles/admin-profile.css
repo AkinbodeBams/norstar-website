@@ -1,0 +1,31 @@
+/* Product profile page: gold dimensioned drawing and spec sheet. */
+.profile-grid { display: grid; gap: 20px; }
+@media (min-width: 1000px) { .profile-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
+
+.dwg { width: 100%; height: auto; display: block; background: var(--admin-panel-deep); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+.dwg .o { fill: none; stroke: var(--gold); stroke-width: 2; }
+.dwg .body { fill: color-mix(in srgb, var(--gold) 9%, transparent); }
+.dwg .c { fill: var(--admin-panel-deep); stroke: var(--gold); stroke-width: 1.4; }
+.dwg .n { fill: var(--admin-panel-deep); stroke: none; }
+.dwg .d { stroke: var(--gold); stroke-width: 0.9; fill: none; }
+.dwg .t { fill: var(--gold); font: 600 13px "IBM Plex Mono", monospace; }
+.dwg .t-sm { font-size: 10px; }
+.dwg .cap { fill: var(--muted); font: 700 11px "IBM Plex Mono", monospace; letter-spacing: 0.16em; }
+.dwg-note { margin: 10px 2px 0; color: var(--muted); font-size: 13px; }
+
+.spec-card h2 { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+.spec-card + .spec-card { margin-top: 16px; }
+.spec { margin: 0; display: grid; grid-template-columns: minmax(110px, 40%) minmax(0, 1fr); }
+.spec dt, .spec dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.spec dt { color: var(--muted); font-size: 14px; }
+.spec dd { font-weight: 600; }
+.spec dt:last-of-type, .spec dd:last-of-type { border-bottom: 0; }
+.spec .mono { font-family: "IBM Plex Mono", monospace; }
+.spec .swatch { display: inline-block; width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--line); vertical-align: -3px; margin-right: 8px; }
+.profile-photo { width: 100%; max-height: 220px; object-fit: contain; border-radius: 12px; background: var(--admin-panel-deep); border: 1px solid var(--line); margin-bottom: 16px; }
+.sibling-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.sibling-list a { padding: 8px 14px; min-height: 40px; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 9999px; font-size: 14px; color: var(--muted); }
+.sibling-list a:hover { color: var(--gold); border-color: var(--gold); }
+.profile-actions { margin-left: auto; display: flex; gap: 10px; }
+.ptable .dims { white-space: nowrap; font-family: "IBM Plex Mono", monospace; font-size: 13.5px; color: var(--muted); }
+.ptable .ptable-actions { display: flex; gap: 14px; justify-content: flex-end; }

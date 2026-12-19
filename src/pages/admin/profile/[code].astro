@@ -1,0 +1,126 @@
+---
+import AdminLayout from '../../../components/admin/AdminLayout.astro';
+import ProductDrawing from '../../../components/admin/ProductDrawing.astro';
+import { modelLabel } from '../../../components/admin/modelLabels';
+import { profileSpec } from '../../../admin/profileSpecs';
+import { getAdminSnapshot, isDbOutage } from '../../../server/services/adminView';
+import '../../../styles/admin-profile.css';
+
+export const prerender = false;
+
+let snapshot: Awaited<ReturnType<typeof getAdminSnapshot>> | null = null;
+let outage = false;
+try {
+  snapshot = await getAdminSnapshot(Astro.locals);
+} catch (error) {
+  if (!isDbOutage(error)) throw error;
+  outage = true;
+}
+if (outage) Astro.response.status = 503;
+
+const requested = Astro.params.code ?? '';
+const all = snapshot?.products ?? [];
+const product = all.find((p) => p.code === requested) ?? all.find((p) => p.aliases.includes(requested));
+if (product && product.code !== requested) return Astro.redirect(`/admin/profile/${product.code}`);
+if (snapshot && !product) Astro.response.status = 404;
+
+const spec = product ? profileSpec(product.categoryCode, product.widthMm) : null;
+const hasDims = !!product && product.lengthMm !== null && product.widthMm !== null && product.heightMm !== null;
+const siblings = product ? all.filter((p) => p.categoryCode === product.categoryCode && p.code !== product.code) : [];
+const swatch = product?.defaultColourHex ?? product?.toneHex ?? null;
+const live = product?.effectiveStatus === 'active';
+const mm = (a: number, b: number) => `${a} × ${b} mm`;
+---
+<AdminLayout title={product ? `${product.name} profile` : 'Product not found'} active="products" description="Product profile: dimensions and specification.">
+  {outage ? (
+    <section class="admin-card admin-outage">
+      <h2>Product data is unreachable</h2>
+      <p class="muted">Try again shortly. Public pages keep their last good copy.</p>
+    </section>
+  ) : !product ? (
+    <section class="admin-card">
+      <h2>No product with that code</h2>
+      <p class="muted">“{requested}” does not match any product or its old codes.</p>
+      <a class="button button-primary" href="/admin/products">Back to products</a>
+    </section>
+  ) : (
+    <Fragment>
+      <div class="admin-heading">
+        <div>
+          <h1>{product.name}{product.sizeInches !== null ? ` · ${product.sizeInches} inch` : ''}</h1>
+          <p class="muted heading-sub"><span class="product-code">{product.code}</span> · {product.categoryName}{product.gradeName ? ` · ${product.gradeName}` : ''}</p>
+        </div>
+        <div class="profile-actions">
+          <a class="button button-quiet" href="/admin/products">All products</a>
+          <a class="button button-primary" href={`/admin/products/${product.code}`}>Edit</a>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <section>
+          {hasDims ? (
+            <Fragment>
+              <ProductDrawing lengthMm={product.lengthMm!} widthMm={product.widthMm!} heightMm={product.heightMm!} spec={spec} label={product.name} />
+              <p class="dwg-note">
+                {spec?.drawn
+                  ? (spec.drawnNote ?? 'Schematic generated from the supplied block drawing; dimensions in millimetres.')
+                  : (spec?.note ?? 'Outer dimensions only; no cavity drawing has been supplied for this product.')}
+              </p>
+            </Fragment>
+          ) : (
+            <div class="admin-card"><p class="muted">No length, width and height are set for this product, so there is nothing to draw. <a class="link-arrow" href={`/admin/products/${product.code}`}>Add dimensions</a></p></div>
+          )}
+        </section>
+
+        <aside>
+          <div class="admin-card spec-card">
+            <img class="profile-photo" src={product.imagePath} alt={product.imageAlt} loading="lazy" onerror="this.hidden=true" />
+            <h2>Dimensions</h2>
+            <dl class="spec">
+              <dt>Length</dt><dd class="mono">{product.lengthMm !== null ? `${product.lengthMm} mm` : '—'}</dd>
+              <dt>Width</dt><dd class="mono">{product.widthMm !== null ? `${product.widthMm} mm` : '—'}</dd>
+              <dt>Height</dt><dd class="mono">{product.heightMm !== null ? `${product.heightMm} mm` : '—'}</dd>
+              <dt>Nominal size</dt><dd>{product.sizeInches !== null ? `${product.sizeInches} inch` : '—'}</dd>
+            </dl>
+          </div>
+
+          {spec && (
+            <div class="admin-card spec-card">
+              <h2>Make-up and production</h2>
+              <dl class="spec">
+                <dt>Wall thickness</dt><dd class="mono">{spec.wallMm !== null ? `${spec.wallMm} mm` : '—'}</dd>
+                <dt>Cavities</dt><dd>{spec.cavities}</dd>
+                <dt>Blocks per mould</dt><dd>{spec.perMould ?? '—'}</dd>
+                <dt>Mould frame</dt><dd class="mono">{spec.mouldMm ? mm(...spec.mouldMm) : '—'}</dd>
+                <dt>Moulding area</dt><dd class="mono">{spec.mouldInnerMm ? mm(...spec.mouldInnerMm) : '—'}</dd>
+              </dl>
+            </div>
+          )}
+
+          <div class="admin-card spec-card">
+            <h2>Catalogue</h2>
+            <dl class="spec">
+              <dt>Status</dt>
+              <dd><span class={`pill ${live ? 'pill-ok' : 'pill-off'}`}>{live ? 'Live on site' : product.status === 'inactive' ? 'Inactive' : 'Hidden on site'}</span></dd>
+              {product.hiddenReasons.length > 0 && (<Fragment><dt>Why hidden</dt><dd>{product.hiddenReasons.map((r) => r.label).join(' · ')}</dd></Fragment>)}
+              <dt>Colour</dt>
+              <dd>{swatch ? (<Fragment><span class="swatch" style={`background:${swatch}`}></span><span class="mono">{swatch}</span></Fragment>) : 'Plain concrete'}</dd>
+              <dt>3D model</dt><dd>{modelLabel(product.modelKey)}</dd>
+              {product.aliases.length > 0 && (<Fragment><dt>Also known as</dt><dd class="mono">{product.aliases.join(', ')}</dd></Fragment>)}
+            </dl>
+            {product.description && <p class="muted" style="margin-top:12px">{product.description}</p>}
+          </div>
+
+          {siblings.length > 0 && (
+            <div class="admin-card spec-card">
+              <h2>Other {product.categoryName} products</h2>
+              <div class="sibling-list">
+                {siblings.map((s) => <a href={`/admin/profile/${s.code}`}>{s.name}{s.sizeInches !== null ? ` · ${s.sizeInches}"` : ''}</a>)}
+              </div>
+            </div>
+          )}
+        </aside>
+      </div>
+    </Fragment>
+  )}
+</AdminLayout>

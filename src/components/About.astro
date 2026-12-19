@@ -1,0 +1,45 @@
+---
+// About us on the home page: the same purpose and values copy as the About page, shown as
+// scroll-revealed sections after Strength and standards. Plain text — no three.js scene, because
+// the About page's scene is a standalone full-page experience (fixed canvas, full-viewport steps)
+// that doesn't embed cleanly into a section of the home page.
+import { PURPOSE, VALUES_EYEBROW, VALUES } from '../content/about';
+---
+<section id="about-home" class="about section-width" aria-labelledby="about-title">
+  <div class="about-head section-width">
+    <p class="eyebrow reveal">{PURPOSE.eyebrow}</p>
+    <h2 id="about-title" class="display reveal">{PURPOSE.quote}</h2>
+    {PURPOSE.body.map((p, i) => <p class={i === 0 ? 'lede reveal' : 'reveal'}>{p}</p>)}
+  </div>
+
+  <div class="about-values section-width">
+    {VALUES.map((v, i) => (
+      <div class="value reveal" data-side={i % 2 ? 'left' : 'right'} data-value={v.id}>
+        <h3>{v.name}</h3>
+        <p>{v.body}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .about { padding-block: clamp(64px, 8vw, 120px); }
+  .about-head { max-width: 38em; }
+  .about-head .eyebrow { margin-bottom: 8px; }
+  .about-head h2, .about-head h1 { max-width: 34ch; }
+  .about-head .lede { max-width: 36em; }
+
+  .about-values { display: flex; flex-direction: column; gap: clamp(24px, 4vw, 48px); margin-top: clamp(48px, 6vw, 80px); }
+  .value { display: grid; gap: 10px; }
+  .value h3 { margin: 0; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.1; letter-spacing: -0.02em; }
+  .value p { color: var(--muted); font-size: clamp(17px, 1.3vw, 20px); line-height: 1.6; margin: 0; }
+
+  /* Copy alternates sides, matching the home page's one-navy flow. */
+  [data-side="right"] { text-align: right; }
+  @media (max-width: 899px) {
+    .about { padding-block: clamp(48px, 6vw, 80px); }
+    .about-head h2, .about-head h1 { font-size: clamp(34px, 4.4vw, 56px); }
+    .about-values { gap: clamp(20px, 4vw, 36px); }
+    .value h3 { font-size: clamp(22px, 3vw, 28px); }
+  }
+</style>

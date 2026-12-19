@@ -1,7 +1,8 @@
 ---
 import AdminLayout from '../../components/admin/AdminLayout.astro';
-import AdminProductCategory from '../../components/admin/AdminProductCategory.astro';
 import { buildAdminCategoryTree, getAdminSnapshot, isDbOutage } from '../../server/services/adminView';
+import type { AdminCategoryNode, AdminProductView } from '../../server/services/adminView';
+import '../../styles/admin-profile.css';
 
 export const prerender = false;
 
@@ -15,11 +16,25 @@ try {
 }
 if (outage) Astro.response.status = 503;
 
-const products = snapshot?.products ?? [];
+// One flat list in catalogue order (category, then grade, then size).
 const tree = snapshot ? buildAdminCategoryTree(snapshot) : [];
+const products: AdminProductView[] = [];
+const walk = (node: AdminCategoryNode): void => {
+  node.grades.forEach((group) => products.push(...group.products));
+  products.push(...node.ungradedProducts);
+  node.children.forEach(walk);
+};
+tree.forEach(walk);
+
 const sizes = [...new Set(products.map((p) => p.sizeInches).filter((s): s is number => s !== null))].sort((a, b) => a - b);
+
+const statusOf = (p: AdminProductView) => {
+  if (p.effectiveStatus === 'active') return { label: 'Live', cls: 'pill-ok' };
+  if (p.status === 'inactive') return { label: 'Inactive', cls: 'pill-off' };
+  return { label: 'Hidden', cls: 'pill-off' };
+};
 ---
-<AdminLayout title="Products" active="products" description="Browse the catalogue hierarchy, search, filter and edit products.">
+<AdminLayout title="Products" active="products" description="View product profiles, search, filter and edit.">
   {outage ? (
     <section class="admin-card admin-outage">
       <h2>Product data is unreachable</h2>
@@ -28,15 +43,11 @@ const sizes = [...new Set(products.map((p) => p.sizeInches).filter((s): s is num
   ) : (
     <Fragment>
       <div class="admin-heading">
-        <div>
-          <h1>Products</h1>
-          
-        </div>
+        <h1>Products</h1>
         <a class="button button-primary admin-heading-action" href="/admin/products/new">New product</a>
       </div>
-      <p class="admin-intro">Products grouped by category and grade. “Hidden” items do not appear anywhere on the website.</p>
 
-      <form class="admin-toolbar" data-product-filters aria-label="Filter products">
+      <form class="admin-toolbar toolbar-lean" data-product-filters aria-label="Filter products">
         <div class="field toolbar-search">
           <label for="filter-q">Search</label>
           <input id="filter-q" name="q" type="search" placeholder="Name, code or old code…" autocomplete="off" />
@@ -51,23 +62,6 @@ const sizes = [...new Set(products.map((p) => p.sizeInches).filter((s): s is num
           </select>
         </div>
         <div class="field">
-          <label for="filter-grade">Grade</label>
-          <select id="filter-grade" name="grade">
-            <option value="">All grades</option>
-            {snapshot?.grades.map((grade) => (
-              <option value={grade.code}>{grade.name} — {grade.categoryName}</option>
-            ))}
-          </select>
-        </div>
-        <div class="field">
-          <label for="filter-size">Size</label>
-          <select id="filter-size" name="size">
-            <option value="">All sizes</option>
-            {sizes.map((size) => <option value={String(size)}>{size} inch</option>)}
-            <option value="none">No size</option>
-          </select>
-        </div>
-        <div class="field">
           <label for="filter-status">Status</label>
           <select id="filter-status" name="status">
             <option value="all">All statuses</option>
@@ -77,15 +71,77 @@ const sizes = [...new Set(products.map((p) => p.sizeInches).filter((s): s is num
           </select>
         </div>
         <div class="toolbar-reset">
-          <button type="button" class="button button-quiet" data-filters-reset>Clear filters</button>
+          <button type="button" class="button button-quiet" data-filters-reset>Clear</button>
         </div>
+        <details class="toolbar-more">
+          <summary>More filters</summary>
+          <div class="toolbar-more-grid">
+            <div class="field">
+              <label for="filter-grade">Grade</label>
+              <select id="filter-grade" name="grade">
+                <option value="">All grades</option>
+                {snapshot?.grades.map((grade) => (
+                  <option value={grade.code}>{grade.name} — {grade.categoryName}</option>
+                ))}
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-size">Size</label>
+              <select id="filter-size" name="size">
+                <option value="">All sizes</option>
+                {sizes.map((size) => <option value={String(size)}>{size} inch</option>)}
+                <option value="none">No size</option>
+              </select>
+            </div>
+          </div>
+        </details>
       </form>
 
       <p class="list-count" data-product-count role="status"></p>
-      <div class="product-tree" data-product-tree>
-        {tree.map((node) => <AdminProductCategory node={node} />)}
+
+      <div class="ptable-wrap">
+        <table class="ptable">
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col" class="col-meta">Category · Grade</th>
+              <th scope="col" class="col-meta">L × W × H (mm)</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.map((product) => {
+              const status = statusOf(product);
+              const reasons = product.hiddenReasons.map((reason) => reason.label).join(' · ');
+              const where = `${product.categoryName ?? ''}${product.gradeName ? ` · ${product.gradeName}` : ''}`;
+              const searchIndex = [product.name, product.code, product.nameOverride ?? '', product.gradeName ?? '', product.categoryName ?? '', ...product.aliases].join(' ').toLowerCase();
+              return (
+                <tr
+                  data-product-row
+                  data-q={searchIndex}
+                  data-category={product.categoryCode}
+                  data-grade={product.gradeCode ?? ''}
+                  data-size={product.sizeInches === null ? '' : String(product.sizeInches)}
+                  data-status={product.status}
+                  data-effective={product.effectiveStatus}
+                >
+                  <td>
+                    <a class="pname" href={`/admin/profile/${product.code}`}><b>{product.name}</b></a>
+                    <span class="product-code">{product.code}</span>
+                    <span class="mobile-meta">{where}{product.sizeInches !== null ? ` · ${product.sizeInches} inch` : ''}</span>
+                  </td>
+                  <td class="col-meta">{where}</td>
+                  <td class="col-meta dims">{product.lengthMm !== null && product.widthMm !== null && product.heightMm !== null ? `${product.lengthMm} × ${product.widthMm} × ${product.heightMm}` : '—'}</td>
+                  <td><span class={`pill ${status.cls}`} title={reasons || undefined}>{status.label}</span></td>
+                  <td class="ptable-actions"><a class="link-arrow" href={`/admin/profile/${product.code}`}>Profile</a><a class="link-arrow" href={`/admin/products/${product.code}`}>Edit</a></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
-      <p class="admin-card muted" data-products-empty hidden>No products match these filters. Adjust the search or filters above.</p>
+      <p class="admin-card muted" data-products-empty hidden>No products match these filters.</p>
     </Fragment>
   )}
 </AdminLayout>
