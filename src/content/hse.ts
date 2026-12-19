@@ -9,7 +9,7 @@ export const PILLARS_EYEBROW = 'Health and safety · QHSES';
 export const RULES_EYEBROW = 'Norstar’s Life-Saving Rules';
 
 export const PILLARS: HseItem[] = [
-  { icon: 'quality', name: 'Quality', body: 'Ensuring project excellence through collaborative process development and continuous improvement.' },
+  // { icon: 'quality', name: 'Quality', body: 'Ensuring project excellence through collaborative process development and continuous improvement.' },
   // { icon: 'health', name: 'Health', body: 'Promoting physical, mental and emotional well-being for all employees.' },
   // { icon: 'safety', name: 'Safety', body: 'Prioritizing life and quality of life through a disciplined approach to safety and empowering every employee to speak up.' },
   // { icon: 'environment', name: 'Environment', body: 'Reducing our environmental footprint by optimizing resource efficiency and driving energy transition initiatives nationwide.' },

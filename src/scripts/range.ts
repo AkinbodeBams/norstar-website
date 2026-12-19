@@ -28,8 +28,10 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
   // Colour sent to the 3D model: user/product colour, or the grade's preview tone (Plus grade).
   const studioColour = (p: Product) => colour(p) ?? ("tone" in p ? p.tone : undefined);
 
+  let specIndex = 0;
   function render(p: Product) {
     section.dataset.product = p.id;
+    specIndex = 0;
     $("[data-product-category]").textContent = liveCategories.find((c) => c.id === p.category)!.label;
     $("[data-product-title]").textContent = p.name;
     $("[data-product-description]").textContent = p.form;
@@ -59,13 +61,24 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     $("[data-colours]").hidden = !c;
     if (c) syncColour(c);
     const m = dimsParts(p);
-    $("[data-spec]").hidden = !m;
+    const spec = $("[data-spec]");
+    spec.hidden = !m;
     if (m) {
       $("[data-spec-length]").textContent = `${m.l}mm (${Math.round(m.l / 25.4)} inches)`;
       $("[data-spec-width]").textContent = `${m.w}mm (${Math.round(m.w / 25.4)} inches)`;
       $("[data-spec-height]").textContent = `${m.h}mm (${Math.round(m.h / 25.4)} inches)`;
     }
+    showSpecCell(specIndex);
     $("[data-product-status]").textContent = `${labelOf(p)} selected.`;
+  }
+  function showSpecCell(index: number) {
+    const spec = $("[data-spec]");
+    if (!spec || spec.hidden) return;
+    $$<HTMLElement>("[data-spec-index]").forEach((cell, i) => {
+      cell.classList.toggle("is-active", i === index);
+    });
+    $<HTMLButtonElement>(".spec-prev").disabled = index <= 0;
+    $<HTMLButtonElement>(".spec-next").disabled = index >= 2;
   }
   function syncColour(hex: string) {
     $("[data-colour-name]").textContent = colourName(hex, colours);
@@ -105,6 +118,8 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     }
   });
   $$("[data-rotate]").forEach((b) => b.addEventListener("click", () => studio?.rotate((Number(b.dataset.rotate) * Math.PI) / 6)));
+  $<HTMLButtonElement>(".spec-prev").addEventListener("click", () => { if (specIndex > 0) { specIndex--; showSpecCell(specIndex); } });
+  $<HTMLButtonElement>(".spec-next").addEventListener("click", () => { if (specIndex < 2) { specIndex++; showSpecCell(specIndex); } });
   const applyColour = (hex: string) => {
     colourOf.set(selected, hex);
     syncColour(hex);

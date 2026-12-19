@@ -1,0 +1,68 @@
+---
+// About us content (the body of the About page, and — embedded — a home-page section under
+// Standards): same scroll-told layout as Our solutions (styles/solutions.css, scripts/solutions.ts),
+// with its own 3D scene (scripts/about-scene.ts): one wall that grows a course for each value,
+// the products delivered on a route, then the health and safety icons. Each [data-step] is one
+// beat; the copy sits on its `data-side` and the scene takes the other side. Without JS, with
+// reduced motion or on the static tier the content is plain text in the same order.
+// `home` points at the home page for the two cross links ("/" here; "" when embedded on it);
+// `embed` marks the home placement, where scripts/solutions.ts shows the scene only while the
+// section is on screen so its fixed canvas never appears behind other sections.
+import { PURPOSE, VALUES_EYEBROW, VALUES, PRODUCTS } from '../content/about';
+import { PILLARS, RULES, PILLARS_EYEBROW, RULES_EYEBROW } from '../content/hse';
+import '../styles/solutions.css';
+interface Props { home?: string; embed?: boolean }
+const { home = '/', embed = false } = Astro.props;
+const Title = home ? 'h1' : 'h2';
+const ctaHref = home ? `${home}?form=enquiry#enquiry` : '#enquiry';
+---
+<section class="sol-page about-page" data-solutions data-scene="about" data-embed={embed ? '' : undefined}>
+  <div class="sol-light" aria-hidden="true"></div>
+  <div class="sol-stage" aria-hidden="true"></div>
+
+  <section class="sol-step sol-intro section-width" data-step="0" data-side="left" aria-labelledby="about-title">
+    <div class="sol-copy">
+      <p class="eyebrow">{PURPOSE.eyebrow}</p>
+      <Title id="about-title" class="display">“{PURPOSE.quote}”</Title>
+      {PURPOSE.body.map((p, i) => <p class={i === 0 ? 'sol-lede' : undefined}>{p}</p>)}
+      <a class="link-arrow" href="#values">Our values</a>
+    </div>
+  </section>
+
+  {VALUES.map((v, i) => (
+    <section id={i === 0 ? 'values' : v.id} class="sol-step section-width" data-step={i + 1} data-side={i % 2 ? 'left' : 'right'} aria-labelledby={`${v.id}-title`}>
+      <div class="sol-copy">
+        <p class="eyebrow">{VALUES_EYEBROW}</p>
+        <h2 id={`${v.id}-title`}>{v.name}</h2>
+        <p>{v.body}</p>
+      </div>
+    </section>
+  ))}
+
+  <section id="products" class="sol-step section-width" data-step="6" data-side="left" aria-labelledby="about-products-title">
+    <div class="sol-copy">
+      <p class="eyebrow">{PRODUCTS.eyebrow}</p>
+      <h2 id="about-products-title">{PRODUCTS.title}</h2>
+      {PRODUCTS.body.map((p) => <p>{p}</p>)}
+      <a class="link-arrow" href={`${home}#product-range`}>Explore the range</a>
+    </div>
+  </section>
+
+  {[...PILLARS.map((it) => ({ ...it, eyebrow: PILLARS_EYEBROW })), ...RULES.map((it) => ({ ...it, eyebrow: RULES_EYEBROW }))].map((it, i) => (
+    <section id={i === 0 ? 'health-safety' : `hse-${it.icon}`} class="sol-step section-width" data-step={i + 8} data-side={i % 2 ? 'right' : 'left'} aria-labelledby={`hse-${it.icon}-title`}>
+      <div class="sol-copy">
+        <p class="eyebrow">{it.eyebrow}</p>
+        <h2 id={`hse-${it.icon}-title`}>{it.name}</h2>
+        <p>{it.body}</p>
+      </div>
+    </section>
+  ))}
+
+  <section class="sol-contact section-width" aria-labelledby="about-contact-title">
+    <p class="eyebrow">Start a conversation</p>
+    <h2 id="about-contact-title">Tell us what you are building.</h2>
+    <p>Share what you know so far. We can start with the materials, the site or a question about our work.</p>
+    <a class="button button-primary" href={ctaHref}>Talk to Norstar <span aria-hidden="true">↗</span></a>
+  </section>
+</section>
+<script>import '../scripts/solutions';</script>

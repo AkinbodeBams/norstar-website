@@ -93,9 +93,11 @@ const knowledgeJson = JSON.stringify(knowledge).replace(/</g, '\\u003c');
       </div>
 
       <dl class="info-spec" data-spec hidden={!m}>
-        <div><dt>Length</dt><dd data-spec-length>{m!.l}mm ({Math.round(m!.l / 25.4)} inches)</dd></div>
-        <div><dt>Width (Thickness)</dt><dd data-spec-width>{m!.w}mm ({Math.round(m!.w / 25.4)} inches)</dd></div>
-        <div><dt>Height</dt><dd data-spec-height>{m!.h}mm ({Math.round(m!.h / 25.4)} inches)</dd></div>
+        <button type="button" class="spec-nav spec-prev" aria-label="Previous dimension" disabled>‹</button>
+        <div class="spec-cell is-active" data-spec-index="0"><dt>Length</dt><dd data-spec-length>{m!.l}mm ({Math.round(m!.l / 25.4)} inches)</dd></div>
+        <div class="spec-cell" data-spec-index="1"><dt>Width (Thickness)</dt><dd data-spec-width>{m!.w}mm ({Math.round(m!.w / 25.4)} inches)</dd></div>
+        <div class="spec-cell" data-spec-index="2"><dt>Height</dt><dd data-spec-height>{m!.h}mm ({Math.round(m!.h / 25.4)} inches)</dd></div>
+        <button type="button" class="spec-nav spec-next" aria-label="Next dimension">›</button>
       </dl>
 
       <p class="sr-only" role="status" aria-live="polite" data-product-status></p>

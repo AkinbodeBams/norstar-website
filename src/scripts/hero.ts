@@ -40,6 +40,15 @@ afterWelcome(() => requestAnimationFrame(() => hero.classList.add("is-in")));
     document.addEventListener("visibilitychange", sync);
     video.load();
 
+    // Mobile: the "next" arrow scrolls the hero actions horizontally to reveal more.
+    const next = hero.querySelector<HTMLButtonElement>(".hero-next");
+    const actions = hero.querySelector<HTMLElement>(".hero-actions");
+    if (next && actions) {
+      next.addEventListener("click", () => {
+        actions.scrollBy({ left: 220, behavior: "smooth" });
+      });
+    }
+
     // Leaving the hero: the image settles back and dims; the copy lifts away.
     gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } })
       .to("[data-hero-media]", { yPercent: 22, ease: "none", force3D: true }, 0)
