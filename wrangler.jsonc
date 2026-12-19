@@ -39,10 +39,8 @@
    "vars": {
     "ADMIN_EMAIL": "info@norstarbf.com",
 "ENQUIRY_FROM":"no-reply@mail.norstarbf.com",
-    // TEAM_DOMAIN and POLICY_AUD stay empty until the Cloudflare Access application for
-    // /admin (+ /api/v1/admin) exists; the login then fails closed, as now.
-    "TEAM_DOMAIN": "",
-    "POLICY_AUD": "",
+    "TEAM_DOMAIN": "https://red-haze-7907.cloudflareaccess.com",
+    "POLICY_AUD": "eab8e543cdb697fdfff21cdf8024adb49307c4a96c57f453437d02bba06fe980",
     "ADMIN_ALLOWED_EMAILS": "info@norstarbf.com,alolupitan@norstarbf.com,dev@norstarbf.com"
   },
 
