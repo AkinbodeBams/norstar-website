@@ -1,0 +1,109 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Header from '../../../components/Header.astro';
+import PurposeFooter from '../../../components/PurposeFooter.astro';
+import { isLive, labelOf, dimsParts } from '../../../data/products';
+import { gradeSpecs } from '../../../data/gradeSpecs';
+import { profileSpec } from '../../../admin/profileSpecs';
+import { drawBlock } from '../../../lib/blockDrawing';
+import { loadSiteKnowledge } from '../../../knowledge/loader';
+import '../../../styles/product.css';
+export const prerender = false;
+const knowledge = await loadSiteKnowledge(Astro.locals);
+const enabled = knowledge.categories.filter((c) => c.enabled);
+const p = knowledge.products.find((x) => x.id === Astro.params.id && isLive(x, enabled));
+if (!p) return new Response('Product not found.', { status: 404 });
+const m = dimsParts(p);
+const g = gradeSpecs[p.grade];
+const spec = m ? profileSpec(p.group, m.w) : null;
+const d = m ? drawBlock(m.l, m.w, m.h, spec, labelOf(p), 'stack') : null;
+const size = 'size' in p ? String(p.size) : '';
+const materials = [['Cement', '#d9dde3'], ['Stone dust', '#7d8591'], ['Sand', '#d9b56c']];
+const siblings = knowledge.products.filter((x) => x.group === p.group && x.grade === p.grade && x.id !== p.id && isLive(x, enabled));
+const json = JSON.stringify(knowledge.products).replace(/</g, '\\u003c');
+---
+<SiteLayout title={`${labelOf(p)} details — Norstar BlockForge`} description={p.form}>
+  <Header />
+  <main id="main" class="pd section-width" data-pd={p.id}>
+    <section class="pd-top">
+      <div>
+        <p><a href={`/products/${p.id}/#product-range`}>Back to products</a></p>
+        <h1 class="display">{p.name} {size}</h1>
+        <p>{p.form}</p>
+        {siblings.map((s) => <a class="button button-primary" href={`/products/${s.id}/details/`}>See the {'size' in s ? s.size : s.name}</a>)}
+      </div>
+      <div class="pd-model"><div class="stage-canvas" data-pd-model></div></div>
+    </section>
+    {g && <section data-reveal>
+      <h2>Material mix</h2>
+      <div class="pd-mix" aria-hidden="true">{g.mix.map((v, i) => <span style={`--v:${v};--c:${materials[i][1]}`}></span>)}</div>
+      <ul class="pd-key">{g.mix.map((v, i) => <li><i style={`--c:${materials[i][1]}`}></i>{materials[i][0]} {v}%</li>)}</ul>
+      <p>Mix ratio {g.ratio} (cement : stone dust : sand), by volume of dry material.</p>
+    </section>}
+    {g && <section data-reveal>
+      <h2>Target strength at 28 days</h2>
+      <p class="pd-strength"><span data-count={g.mpa}>{g.mpa}</span> MPa</p>
+      <p>A target that requires laboratory validation. 1 MPa is about 10 kg on every square centimetre.</p>
+    </section>}
+    {d && <section data-reveal data-draw>
+      <h2>Dimensions and drawing</h2>
+      <div class="stage-drawing"><svg class="dwg" viewBox={d.viewBox} role="img" aria-label={d.ariaLabel} set:html={d.inner} /></div>
+      <p>Schematic, in millimetres, not for manufacture.</p>
+    </section>}
+    <section data-reveal>
+      <h2>Specification</h2>
+      <table><tbody>
+        {m && <tr><th>Length × width × height</th><td>{m.l} × {m.w} × {m.h} mm</td></tr>}
+        {spec && <tr><th>Openings</th><td>{spec.cavities}</td></tr>}
+        {g?.uses[size] && <tr><th>Suited to</th><td>{g.uses[size]}</td></tr>}
+        <tr><th>Standard</th><td>Manufactured to meet NIS 87:2007</td></tr>
+      </tbody></table>
+      <p>Choose the block to suit your engineer’s design.</p>
+      <a class="button button-primary" href="/?form=enquiry#enquiry">Enquire about this product</a>
+    </section>
+  </main>
+  <PurposeFooter />
+  <script type="application/json" data-pd-products set:html={json} />
+</SiteLayout>
+<script>
+  import { drawIn } from '../../../scripts/drawIn';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const id = document.querySelector<HTMLElement>('[data-pd]')!.dataset.pd!;
+  if (!reduced) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      e.target.classList.add('is-in');
+      const svg = e.target.querySelector<SVGSVGElement>('.dwg');
+      if (svg) drawIn(svg);
+      const n = e.target.querySelector<HTMLElement>('[data-count]');
+      if (n) {
+        const end = Number(n.dataset.count), t0 = performance.now();
+        const tick = (t: number) => {
+          const k = Math.min(Math.max((t - t0) / 1200, 0), 1);
+          n.textContent = (end * (1 - (1 - k) ** 3)).toFixed(1);
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    }), { threshold: 0.15 });
+    document.querySelectorAll('[data-reveal]').forEach((el) => { el.classList.add('js-reveal'); io.observe(el); });
+  }
+  // Three.js model, reusing the home page studio. It keeps turning until touched.
+  const host = document.querySelector<HTMLElement>('[data-pd-model]')!;
+  (async () => {
+    try {
+      const { createRangeStudio } = await import('../../../scripts/catalogue/range-studio');
+      const products = JSON.parse(document.querySelector('[data-pd-products]')!.textContent!);
+      const studio = await createRangeStudio(host, id as never, { onState: () => {} }, products);
+      const tone = products.find((x: { id: string }) => x.id === id)?.tone;
+      if (tone) studio.setColour(tone);
+      if (reduced) return;
+      const timer = setInterval(() => studio.rotate(Math.PI / 8), 1400);
+      host.addEventListener('pointerdown', () => clearInterval(timer), { once: true });
+    } catch (error) {
+      host.textContent = 'The 3D model could not load on this device.';
+      console.warn(error);
+    }
+  })();
+</script>

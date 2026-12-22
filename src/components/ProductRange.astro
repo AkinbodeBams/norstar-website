@@ -2,6 +2,7 @@
 import { colourName, dimsParts, firstOfCategory, firstOfGroup, isLive, labelOf, tilesFor, type ProductId } from '../data/products';
 import { planSvg } from '../data/outlines';
 import type { SiteKnowledge } from '../knowledge/site';
+import '../styles/product.css';
 interface Props { selected?: ProductId; knowledge: SiteKnowledge }
 const { selected = 'hollow-9inch', knowledge } = Astro.props;
 const products = knowledge.products;
@@ -66,9 +67,14 @@ const knowledgeJson = JSON.stringify(knowledge).replace(/</g, '\\u003c');
         </div>
       </div>
       <p class="stage-hint" data-stage-hint hidden>Drag to turn</p>
-      <div class="stage-view segmented" role="group" aria-label="Switch between 3D model and 2D drawing" data-view-toggle hidden>
-        <button type="button" data-view="3d" aria-pressed="true">3D</button>
-        <button type="button" data-view="2d" aria-pressed="false">2D</button>
+      <div class="stage-view segmented" role="group" aria-label="Choose 3D model, 2D drawing or material mix" data-view-toggle hidden>
+        <button type="button" data-view="3d" aria-pressed="false">3D</button>
+        <button type="button" data-view="2d" aria-pressed="true">2D</button>
+        <button type="button" data-view="mix" aria-pressed="false">Mix</button>
+      </div>
+      <div class="stage-mix">
+        <div class="mix-canvas" data-mix-canvas aria-hidden="true"></div>
+        <div class="mix-info" data-mix-info></div>
       </div>
       <div class="stage-drawing" data-stage-drawing>
         <svg class="dwg" data-drawing-svg role="img" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -107,6 +113,8 @@ const knowledgeJson = JSON.stringify(knowledge).replace(/</g, '\\u003c');
         <div class="spec-cell" data-spec-index="2"><dt>Height</dt><dd data-spec-height>{m!.h}mm ({Math.round(m!.h / 25.4)} inches)</dd></div>
         <button type="button" class="spec-nav spec-next" aria-label="Next dimension">›</button>
       </dl>
+
+      <a class="button button-primary detail-link" href={`/products/${current.id}/details/`} data-detail-link>More detail</a>
 
       <p class="sr-only" role="status" aria-live="polite" data-product-status></p>
     </div>
