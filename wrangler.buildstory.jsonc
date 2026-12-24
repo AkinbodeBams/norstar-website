@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // New Worker for the BuildStory preview — not associated with norstarbf.com.
+  "name": "norstar-buildstory-preview",
+  "account_id": "199857b51e41c2b41129f61913590b40",
+  "compatibility_date": "2026-10-19",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // No custom domain routes: this Worker serves only on its workers.dev subdomain.
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "ed3df145493742e08357d44e81f3cb33"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "main": "dist/server/entry.mjs",
+  "assets": {
+    "directory": "dist/client"
+  },
+  "vars": {
+    "ADMIN_EMAIL": "info@norstarbf.com",
+    "ENQUIRY_FROM": "no-reply@mail.norstarbf.com"
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "87d752337aee4ffc8424d37268c256b7",
+      "localConnectionString": "postgres://norstar:norstar_local_only@127.0.0.1:5432/norstar_knowledge"
+    }
+  ]
+
+}
