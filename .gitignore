@@ -13,6 +13,7 @@ artifacts/build-block-uses/
 .codex-qa/
 .playwright-mcp/
 *.log
+__pycache__/
 artifacts/verification/
 artifacts/previews/
 artifacts/kling/
