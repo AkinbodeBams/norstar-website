@@ -8,6 +8,20 @@
       "when": 1797550030830,
       "tag": "0000_awesome_husk",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798251065906,
+      "tag": "0001_blog_posts",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798254836305,
+      "tag": "0002_blog_media",
+      "breakpoints": true
     }
   ]
 }

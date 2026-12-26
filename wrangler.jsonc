@@ -1,47 +1,60 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "norstar-continuous-3d",
-  "account_id": "199857b51e41c2b41129f61913590b40",
-  "compatibility_date": "2026-10-19",
-  "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
-  // Production domain: serve this Worker on norstarbf.com (www included).
-  "routes": [
-    {
-      "pattern": "norstarbf.com",
-      "custom_domain": true
-    },
-    {
-      "pattern": "www.norstarbf.com",
-      "custom_domain": true
-    }
-  ],
-   // `localConnectionString` is used by wrangler dev, astro dev and astro preview only;
-   // deploys ignore it. CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE overrides it.
-   // Replace this id with `wrangler hyperdrive create --caching-disabled` before production.
-   "hyperdrive": [
-    {
-      "binding": "HYPERDRIVE",
-      "id": "87d752337aee4ffc8424d37268c256b7",
-      "localConnectionString": "postgres://norstar:norstar_local_only@127.0.0.1:5432/norstar_knowledge"
-    }
-   ],
-  // Astro sessions: pin the namespace so deploys can't drop or swap the session store.
-  "kv_namespaces": [
-    {
-      "binding": "SESSION",
-      "id": "ed3df145493742e08357d44e81f3cb33"
-    }
-  ],
-  "observability": {
-    "enabled": true
-  },
-   "vars": {
-    "ADMIN_EMAIL": "info@norstarbf.com",
-"ENQUIRY_FROM":"no-reply@mail.norstarbf.com",
-    "TEAM_DOMAIN": "https://red-haze-7907.cloudflareaccess.com",
-    "POLICY_AUD": "eab8e543cdb697fdfff21cdf8024adb49307c4a96c57f453437d02bba06fe980",
-    "ADMIN_ALLOWED_EMAILS": "info@norstarbf.com,alolupitan@norstarbf.com,dev@norstarbf.com"
-  },
-
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "norstar-continuous-3d",
+	"account_id": "199857b51e41c2b41129f61913590b40",
+	"compatibility_date": "2026-10-19",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"workers_dev": true,
+	// Production domain: serve this Worker on norstarbf.com (www included).
+	"routes": [
+		{
+			"pattern": "norstarbf.com",
+			"custom_domain": true
+		},
+		{
+			"pattern": "www.norstarbf.com",
+			"custom_domain": true
+		}
+	],
+	// `localConnectionString` is used by wrangler dev, astro dev and astro preview only;
+	// deploys ignore it. CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE overrides it.
+	// Replace this id with `wrangler hyperdrive create --caching-disabled` before production.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "87d752337aee4ffc8424d37268c256b7",
+			"localConnectionString": "postgres://norstar:norstar_local_only@127.0.0.1:5432/norstar_knowledge"
+		}
+	],
+	// Astro sessions: pin the namespace so deploys can't drop or swap the session store.
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			"id": "ed3df145493742e08357d44e81f3cb33"
+		}
+	],
+	// Blog images. The bucket is served publicly at media.norstarbf.com.
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "norstar-media"
+		},
+		{
+			"bucket_name": "norstar-media",
+			"binding": "norstar_media",
+			"remote": true
+		}
+	],
+	"observability": {
+		"enabled": true
+	},
+	"vars": {
+		"ADMIN_EMAIL": "info@norstarbf.com",
+		"ENQUIRY_FROM": "no-reply@mail.norstarbf.com",
+		"TEAM_DOMAIN": "https://red-haze-7907.cloudflareaccess.com",
+		"POLICY_AUD": "eab8e543cdb697fdfff21cdf8024adb49307c4a96c57f453437d02bba06fe980",
+		"ADMIN_ALLOWED_EMAILS": "info@norstarbf.com,alolupitan@norstarbf.com,dev@norstarbf.com"
+	},
 }

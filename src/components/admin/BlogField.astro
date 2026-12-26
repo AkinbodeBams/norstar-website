@@ -1,0 +1,11 @@
+---
+interface Props { name: string; label: string; max: number; value: string; }
+const { name, label, max, value } = Astro.props;
+const required = ['title', 'slug', 'author'].includes(name);
+---
+<div class="field">
+  <label for={name}>{label}</label>
+  {name === 'excerpt' || name === 'seoDescription'
+    ? <textarea id={name} name={name} maxlength={max} rows="3">{value}</textarea>
+    : <input id={name} name={name} maxlength={max} value={value} required={required} />}
+</div>

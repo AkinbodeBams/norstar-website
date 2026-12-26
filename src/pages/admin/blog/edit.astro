@@ -1,0 +1,79 @@
+---
+import AdminLayout from '../../../components/admin/AdminLayout.astro';
+import { getDatabase } from '../../../server/db/client';
+import { NotFoundError } from '../../../server/errors';
+import '../../../styles/admin-blog.css';
+import BlogField from '../../../components/admin/BlogField.astro';
+import { getPost } from '../../../server/services/blogService';
+
+export const prerender = false;
+
+const id = Astro.url.searchParams.get('id');
+let post: Awaited<ReturnType<typeof getPost>> | null = null;
+try {
+  if (id) post = await getPost(await getDatabase(Astro.locals), id);
+} catch (error) {
+  if (!(error instanceof NotFoundError)) throw error;
+  return new Response('Article not found', { status: 404 });
+}
+const fields = [
+  ['title', 'Title', 160], ['slug', 'URL slug', 120], ['excerpt', 'Excerpt', 400], ['category', 'Category', 60],
+  ['tags', 'Tags (comma separated)', 500], ['author', 'Author', 100], ['seoTitle', 'SEO title', 70], ['seoDescription', 'SEO description', 170],
+] as const;
+const value = (key: (typeof fields)[number][0]) => key === 'tags' ? post?.tags.join(', ') ?? '' : post?.[key] ?? '';
+const props = (name: string) => {
+  const [key, label, max] = fields.find((f) => f[0] === name)!;
+  return { name: key, label, max, value: String(value(key)) };
+};
+const tools = ['H2', 'H3', 'Paragraph', 'Bold', 'Italic', 'Bullets', 'Numbers', 'Quote', 'Link', 'Table', 'Add row', 'Add column', 'Delete table', 'Undo'];
+---
+<AdminLayout title={post ? 'Edit article' : 'New article'} active="blog">
+  <form class="blog-ui" data-blog-form data-id={post?.id} data-version={post?.version} data-status={post?.status ?? 'draft'}>
+    <div class="blog-bar">
+      <a href="/admin/blog">← Articles</a>
+      <span class="muted" data-state role="status">Status: {post?.status ?? 'new draft'}</span>
+      <button type="button" class="button button-quiet push" data-preview aria-pressed="false">Preview</button>
+      {post?.status !== 'published' && <button type="submit" class="button button-quiet" data-save="draft">{post?.status === 'archived' ? 'Restore as draft' : 'Save draft'}</button>}
+      <button type="submit" class="button button-primary" data-save="published">{post?.status === 'published' ? 'Save changes' : 'Publish'}</button>
+    </div>
+    <div class="blog-grid">
+      <div>
+        <BlogField {...props("title")} />
+        <div class="blog-box">
+          <div class="blog-tools" data-toolbar><button type="button" class="button button-quiet" data-add-image>Image</button><button type="button" class="button button-quiet" data-markdown-open>Paste Markdown</button>{tools.map((t) => <button type="button" class="button button-quiet" data-tool={t}>{t}</button>)}</div>
+          <div class="blog-markdown" data-markdown-panel hidden>
+            <textarea data-markdown-text aria-label="Markdown" rows="10" placeholder="Paste your Markdown here"></textarea>
+            <button type="button" class="button button-primary" data-markdown-insert>Add to article</button>
+            <button type="button" class="button button-quiet" data-markdown-cancel>Cancel</button>
+          </div>
+          <div class="blog-tools" data-image-details hidden>
+            <input data-image-alt aria-label="Image alt text" placeholder="Alt text (describe the image)" maxlength="200" />
+            <input data-image-caption aria-label="Image caption" placeholder="Caption" maxlength="200" />
+          </div>
+          <div data-editor class="blog-editor"></div>
+        </div>
+        <script type="application/json" data-content set:html={JSON.stringify(post?.content ?? null).replace(/</g, '\\u003c')} />
+      </div>
+      <aside class="blog-side">
+        <div class="field">
+          <label for="featured-file">Featured image</label>
+          <img class="blog-featured" data-featured-preview src={post?.featuredImage || undefined} alt="" hidden={!post?.featuredImage} />
+          <input id="featured-file" type="file" accept="image/jpeg,image/png,image/webp" data-featured-file />
+          <input type="hidden" name="featuredImage" value={post?.featuredImage ?? ''} />
+          <input name="featuredImageAlt" aria-label="Featured image alt text" placeholder="Alt text" maxlength="200" value={post?.featuredImageAlt ?? ''} />
+          <button type="button" class="button button-quiet" data-featured-remove>Remove image</button>
+        </div>
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-image-files hidden />
+        {['slug', 'excerpt', 'category', 'tags', 'author'].map((key) => <BlogField {...props(key)} />)}
+        <details>
+          <summary>Search engine settings</summary>
+          <div class="blog-side"><BlogField {...props("seoTitle")} /><BlogField {...props("seoDescription")} /></div>
+        </details>
+        {post?.status === 'published' && <button type="submit" class="button button-quiet" data-save="draft">Unpublish</button>}
+        {post && post.status !== 'archived' && <button type="submit" class="button button-quiet" data-save="archived">Archive</button>}
+        {post && <button type="button" class="button button-quiet" data-delete>Delete</button>}
+      </aside>
+    </div>
+  </form>
+  <script>import '../../../scripts/blog-editor';</script>
+</AdminLayout>

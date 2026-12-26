@@ -131,4 +131,35 @@ export const knowledgeState = pgTable("knowledge_state", {
   check("knowledge_state_single_row", sql`${t.id}`),
 ]);
 
+export const blogPosts = pgTable("blog_posts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  excerpt: text("excerpt").notNull().default(""),
+  content: jsonb("content").$type<Record<string, unknown>>().notNull(),
+  category: text("category").notNull().default(""),
+  tags: jsonb("tags").$type<string[]>().notNull().default([]),
+  author: text("author").notNull(),
+  featuredImage: text("featured_image").notNull().default(""),
+  featuredImageAlt: text("featured_image_alt").notNull().default(""),
+  seoTitle: text("seo_title").notNull().default(""),
+  seoDescription: text("seo_description").notNull().default(""),
+  status: text("status", { enum: ["draft", "published", "archived"] as const }).notNull().default("draft"),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  ...timestamps,
+}, (t) => [
+  check("blog_posts_slug_format", sql`${t.slug} ~ ${slug}`),
+  check("blog_posts_status", sql`${t.status} IN ('draft', 'published', 'archived')`),
+  index("blog_posts_status_updated_idx").on(t.status, t.updatedAt),
+]);
+
+export const blogMedia = pgTable("blog_media", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  objectKey: text("object_key").notNull().unique(),
+  contentType: text("content_type").notNull(),
+  size: integer("size").notNull(),
+  uploadedBy: text("uploaded_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type EntityTable = typeof categories | typeof grades | typeof products | typeof colours;

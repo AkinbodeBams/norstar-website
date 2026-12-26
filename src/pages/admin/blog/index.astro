@@ -1,0 +1,58 @@
+---
+import AdminLayout from '../../../components/admin/AdminLayout.astro';
+import '../../../styles/admin-blog.css';
+import { getDatabase } from '../../../server/db/client';
+import { blogQuery } from '../../../server/dto/blog';
+import { isDbOutage } from '../../../server/services/adminView';
+import { listPosts, PAGE_SIZE } from '../../../server/services/blogService';
+
+export const prerender = false;
+
+const query = blogQuery.parse(Object.fromEntries(Astro.url.searchParams));
+let data: Awaited<ReturnType<typeof listPosts>> | null = null;
+try {
+  data = await listPosts(await getDatabase(Astro.locals), query);
+} catch (error) {
+  if (!isDbOutage(error)) throw error;
+  Astro.response.status = 503;
+}
+const pages = Math.max(1, Math.ceil((data?.matched ?? 0) / PAGE_SIZE));
+const link = (page: number) => `?${new URLSearchParams({ q: query.q, status: query.status, page: String(page) })}`;
+const date = (d: Date) => d.toLocaleDateString('en-GB', { dateStyle: 'medium' });
+---
+<AdminLayout title="Blog" active="blog" description="Write and manage blog articles.">
+  <div class="blog-ui">
+  <div class="blog-bar">
+    <h1>Blog</h1>
+    <a class="button button-primary push" href="/admin/blog/edit">New article</a>
+  </div>
+  {!data ? <section class="admin-card"><h2>Articles are unreachable</h2><p class="muted">Try again shortly.</p></section> : (
+    <Fragment>
+      <p class="muted">Total {data.totals.draft + data.totals.published + data.totals.archived} · Published {data.totals.published} · Drafts {data.totals.draft} · Archived {data.totals.archived}</p>
+      <form class="blog-bar" method="get">
+        <div class="field"><input aria-label="Search titles" placeholder="Search titles" name="q" value={query.q} /></div>
+        <div class="field"><select aria-label="Status" name="status">
+            {['', 'draft', 'published', 'archived'].map((s) => <option value={s} selected={s === query.status}>{s || 'All'}</option>)}
+          </select>
+        </div>
+        <button class="button button-quiet" type="submit">Filter</button>
+      </form>
+      <section class="admin-card" style="overflow-x:auto">
+        <table class="blog-table">
+          <thead><tr><th>Title</th><th>Category</th><th>Author</th><th>Status</th><th>Created</th><th>Updated</th></tr></thead>
+          <tbody>
+            {data.items.map((p) => (
+              <tr><td><a href={`/admin/blog/edit?id=${p.id}`}>{p.title}</a></td><td>{p.category}</td><td>{p.author}</td><td>{p.status}</td><td>{date(p.createdAt)}</td><td>{date(p.updatedAt)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        {data.items.length === 0 && <p class="muted">No articles found.</p>}
+      </section>
+      <p>
+        {query.page > 1 && <a href={link(query.page - 1)}>Previous</a>} Page {query.page} of {pages}
+        {query.page < pages && <a href={link(query.page + 1)}>Next</a>}
+      </p>
+    </Fragment>
+  )}
+  </div>
+</AdminLayout>

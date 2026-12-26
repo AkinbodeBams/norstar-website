@@ -4,6 +4,9 @@ import type { HyperdriveBinding, KnowledgeDatabase } from "./db/client";
 export interface RuntimeEnv extends AdminEnv {
   HYPERDRIVE?: HyperdriveBinding;
   KNOWLEDGE_CACHE_TTL_MS?: string;
+  MEDIA?: {
+    put(key: string, value: ArrayBuffer, options: { httpMetadata: { contentType: string; cacheControl: string } }): Promise<unknown>;
+  };
 }
 
 /** Values src/middleware.ts installs on Astro.locals. */

@@ -1,0 +1,31 @@
+/* Compact sizing, scoped to the blog screens only. */
+.blog-ui .button { min-height: 0; padding: 6px 12px; font-size: 13px; line-height: 1.3; border-radius: 8px; }
+.blog-ui h1 { font-size: 22px; margin: 0; }
+.blog-ui .field { gap: 3px; }
+.blog-ui .field > label { font-size: 12px; }
+.blog-ui .field input, .blog-ui .field select, .blog-ui .field textarea { min-height: 0; padding: 7px 10px; font-size: 14px; border-radius: 8px; }
+.blog-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.blog-bar .push { margin-left: auto; }
+.blog-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
+.blog-side { display: grid; gap: 10px; }
+.blog-box { border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+.blog-tools { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line); }
+.blog-tools[hidden] { display: none; }
+.blog-tools .button { padding: 4px 8px; font-size: 12px; }
+.blog-editor .tiptap { min-height: 360px; padding: 14px; outline: none; }
+.blog-editor .tiptap:focus-visible { box-shadow: inset 0 0 0 2px var(--gold); }
+.blog-editor table { border-collapse: collapse; width: 100%; }
+.blog-editor td, .blog-editor th { border: 1px solid var(--line); padding: 6px; }
+.blog-table { width: 100%; text-align: left; font-size: 14px; border-collapse: collapse; }
+.blog-table th, .blog-table td { padding: 8px; border-bottom: 1px solid var(--line); }
+@media (max-width: 800px) { .blog-grid { grid-template-columns: 1fr; } }
+.blog-featured { width: 100%; border-radius: 8px; }
+.blog-featured[hidden] { display: none; }
+.blog-editor figure { margin: 12px 0; }
+.blog-editor img { max-width: 100%; height: auto; }
+.blog-editor figcaption { font-size: 13px; color: var(--muted); }
+.blog-editor .ProseMirror-selectednode img { outline: 2px solid var(--gold); }
+.blog-tools input { flex: 1; min-width: 140px; padding: 6px 8px; font-size: 13px; }
+.blog-markdown { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); }
+.blog-markdown[hidden] { display: none; }
+.blog-markdown textarea { width: 100%; padding: 8px; font: 13px/1.5 monospace; }
