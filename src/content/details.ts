@@ -9,6 +9,7 @@ export function details(locals: object) {
     { id: "instagram", label: "Instagram", handle: handle(s.instagram), href: s.instagram },
     { id: "linkedin", label: "LinkedIn", handle: handle(s.linkedin), href: s.linkedin },
     { id: "tiktok", label: "TikTok", handle: handle(s.tiktok), href: s.tiktok },
+    { id: "x", label: "X", handle: handle(s.x), href: s.x },
   ];
   return {
     email: s.contactEmail,

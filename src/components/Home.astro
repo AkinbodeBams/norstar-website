@@ -10,11 +10,13 @@ import Enquiry from './Enquiry.astro';
 import FindUs from './FindUs.astro';
 import type { ProductId } from '../data/products';
 import type { SiteKnowledge } from '../knowledge/site';
+import { details } from '../content/details';
 import Purpose from './Purpose.astro';
 import PurposeFooter from './PurposeFooter.astro';
 import ServiceAreas from './ServiceAreas.astro';
 interface Props { selected?: ProductId; knowledge: SiteKnowledge }
 const { selected, knowledge } = Astro.props;
+const contact = details(Astro.locals);
 ---
 <Header />
 <Hero />
@@ -26,7 +28,7 @@ const { selected, knowledge } = Astro.props;
     <!-- <BuildStory /> -->
     <!-- <BlockUses /> -->
     <!-- <Purpose /> -->
-    <Enquiry knowledge={knowledge} />
+    <Enquiry knowledge={knowledge} supportEmail={contact.supportEmail} />
     <FindUs />
     <slot /></main>
 <PurposeFooter />

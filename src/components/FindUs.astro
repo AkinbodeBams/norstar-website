@@ -6,8 +6,10 @@
 // their paths. While the 3D loads, the country SVG stands in.
 import shapes from '../content/map-shapes.json';
 import osm from '../content/map-osm.json';
-import { address, location } from '../content/contact';
+import { details } from '../content/details';
+import { location } from '../content/contact';
 import { project } from '../scripts/map/project';
+const contact = details(Astro.locals);
 
 // Country SVG (placeholder while the 3D loads), framed on West Africa like the zoom's first view.
 const view = { x: -14, y: -9, w: 30, h: 19 };
@@ -61,7 +63,7 @@ const water = (osm.water as number[][][]).filter(inView);
       <svg class="findus-fallback" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         {countries.map((c) => <path d={c.d} class={c.nigeria ? 'is-nigeria' : undefined} vector-effect="non-scaling-stroke" />)}
       </svg>
-      <svg class="findus-street" viewBox={`${-R} ${-R * 0.72} ${R * 2} ${R * 1.44}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Street map around Norstar BlockForge, ${address.lines.join(', ')}`}>
+      <svg class="findus-street" viewBox={`${-R} ${-R * 0.72} ${R * 2} ${R * 1.44}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Street map around Norstar BlockForge, ${contact.address.lines.join(', ')}`}>
         <rect x={-R * 2} y={-R * 2} width={R * 4} height={R * 4} class="fs-land" />
         {seaRing && <path d={d(seaRing, true)} class="fs-sea" />}
         {water.map((r) => <path d={d(r, true)} class="fs-water" />)}
@@ -81,7 +83,7 @@ const water = (osm.water as number[][][]).filter(inView);
       <div class="findus-copy section-width">
         <div class="findus-intro">
           <h2 id="findus-title" class="display">Visit us in Lekki.</h2>
-          <address class="findus-address">{address.lines.map((line) => <span>{line}</span>)}</address>
+          <address class="findus-address">{contact.address.lines.map((line) => <span>{line}</span>)}</address>
           <a class="link-arrow" href={location.maps} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
         </div>
       </div>

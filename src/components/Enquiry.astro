@@ -1,7 +1,7 @@
 ---
 import type { SiteKnowledge } from '../knowledge/site';
-interface Props { knowledge: SiteKnowledge }
-const { knowledge } = Astro.props;
+interface Props { knowledge: SiteKnowledge; supportEmail?: string }
+const { knowledge, supportEmail } = Astro.props;
 const url = new URL(Astro.request.url);
 const formParam = url.searchParams.get('form');
 // Quote mode is the default unless the URL asks for an inquiry.
@@ -14,10 +14,10 @@ const knowledgeJson = JSON.stringify(knowledge).replace(/</g, '\\u003c');
   <div class="enquiry-intro">
     <h2 id="enquiry-title" class="display">Tell us about your project.</h2>
     <p class="lede">Need a price or have a question? Tell us what you are building, roughly how much, and where your site is. If you’re still working out the details, tell us what you know so far.</p>
-    <p class="muted">Prefer email? Write to <a class="inline-link" href="mailto:info@norstarbf.com">info@norstarbf.com</a></p>
+    <p class="muted">Prefer email? Write to <a class="inline-link" href={`mailto:${supportEmail}`}>{supportEmail}</a></p>
   </div>
 
-  <form action="/api/enquiry" method="post" data-enquiry-form data-knowledge-json={knowledgeJson}>
+  <form action="/api/enquiry" method="post" data-enquiry-form data-knowledge-json={knowledgeJson} data-support-email={supportEmail ?? "info@norstarbf.com"}>
     <!-- Purpose: two selectable cards, one radio group. -->
     <fieldset class="choice-set purpose-selector">
       <legend>I want to</legend>

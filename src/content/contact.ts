@@ -16,11 +16,11 @@ export const location = {
   maps: 'https://www.google.com/maps/search/?api=1&query=6.4462961%2C3.573056',
 };
 
-export type Social = { id: 'instagram' | 'linkedin' | 'tiktok'; label: string; handle: string; href: string };
+export type Social = { id: 'instagram' | 'linkedin' | 'tiktok' | "x"; label: string; handle: string; href: string };
 
 export const socials: Social[] = [
   { id: 'instagram', label: 'Instagram', handle: '@norstar.ng', href: 'https://www.instagram.com/norstar.ng/' },
   { id: 'linkedin', label: 'LinkedIn', handle: '', href: '' },
   { id: 'tiktok', label: 'TikTok', handle: '', href: '' },
-  { id: 'x', label: 'X', handle: '@norstar', href: 'https://x.com/norstar' },
+  { id: 'x', label: 'X', handle: '@norstarblock', href: 'https://x.com/norstarblock' },
 ];

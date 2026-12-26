@@ -1,5 +1,6 @@
 ---
-import { address, email, phone, socials } from '../content/contact';
+import { details } from '../content/details';
+const contact = details(Astro.locals);
 const home = '/';
 const icons: Record<string, string> = {
   instagram: '<rect x="4" y="4" width="16" height="16" rx="4.6"/><circle cx="12" cy="12" r="3.7"/><circle cx="16.9" cy="7.1" r="0.6" fill="currentColor"/>',
@@ -15,7 +16,7 @@ const icons: Record<string, string> = {
       <img class="logo-dark" src="/images/norstar-logo-dark.svg" width="111" height="90" alt="Norstar" />
       <p>BlockForge. A Norstar company.</p>
       <ul class="footer-social" aria-label="Norstar on social media">
-        {socials.map(s => <li>{s.href
+        {contact.socials.map(s => <li>{s.href
           ? <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} ${s.handle}`} title={`${s.label} ${s.handle}`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[s.id]} /></a>
           : <span class="is-soon" role="img" aria-label={`${s.label}, coming soon`} title={`${s.label}, coming soon`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[s.id]} /></span>}</li>)}
       </ul>
@@ -30,12 +31,12 @@ const icons: Record<string, string> = {
     </nav>
     <div class="footer-col footer-visit">
       <h2>Visit</h2>
-      <address><a class="footer-address" href={address.maps} target="_blank" rel="noopener noreferrer">{address.lines.map(line => <span>{line}</span>)}<span class="footer-maps">Open in Google <span class="footer-maps-tail">Maps <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 5.5 10.5M11 9.5V13H3V5h3.5" /></svg></span></span></a></address>
+      <address><a class="footer-address" href={contact.address.maps} target="_blank" rel="noopener noreferrer">{contact.address.lines.map(line => <span>{line}</span>)}<span class="footer-maps">Open in Google <span class="footer-maps-tail">Maps <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 5.5 10.5M11 9.5V13H3V5h3.5" /></svg></span></span></a></address>
     </div>
     <div class="footer-col footer-talk">
       <h2>Talk to us</h2>
-      <a class="footer-big" href={phone.href}>{phone.label}</a>
-      <a class="footer-big" href={`mailto:${email}`}>{email}</a>
+      <a class="footer-big" href={contact.phone.href}>{contact.phone.label}</a>
+      <a class="footer-big" href={`mailto:${contact.email}`}>{contact.email}</a>
       <a href="/contact/">Contact us</a>
     </div>
   </div>
