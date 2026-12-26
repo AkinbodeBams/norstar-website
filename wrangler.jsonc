@@ -39,7 +39,8 @@
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",
-			"bucket_name": "norstar-media"
+			"bucket_name": "norstar-media",
+			"remote": true
 		},
 		{
 			"bucket_name": "norstar-media",
