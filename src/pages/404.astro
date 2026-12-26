@@ -1,0 +1,27 @@
+---
+import Header from '../components/Header.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+// Rendered on demand so server routes (such as a missing article) can rewrite to it.
+export const prerender = false;
+Astro.response.status = 404;
+---
+<SiteLayout title="Page not found — Norstar BlockForge" description="The page you asked for does not exist.">
+  <Header home="/" />
+  <main id="main" class="lost section-width">
+    <div class="lost-stage" data-stage aria-hidden="true"><p class="lost-fallback">404</p></div>
+    <h1>This block is missing</h1>
+    <p class="muted">The page you asked for doesn't exist or has moved.</p>
+    <p class="lost-links"><a href="/">Back to home</a> <a href="/#product-range">See our blocks</a> <a href="/blog">Read the blog</a></p>
+  </main>
+  <script>import '../scripts/not-found';</script>
+</SiteLayout>
+<style>
+  .lost { padding: 110px 0 64px; text-align: center; }
+  .lost h1 { font-size: clamp(28px, 4vw, 44px); margin: 8px 0; }
+  .lost-stage { position: relative; height: min(52vh, 460px); }
+  .lost-stage :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+  .lost-fallback { font-size: 120px; font-weight: 800; color: var(--gold); line-height: min(52vh, 460px); }
+  .lost-links { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin-top: 20px; }
+  .lost-links a { color: var(--gold); }
+</style>

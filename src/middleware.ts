@@ -9,6 +9,7 @@ import {
 import { errorResponse } from "./server/lib/http";
 import { computeEtag, ifNoneMatchMatches } from "./server/lib/etag";
 import { devModeEmail, issueDevCookie, verifyAdmin } from "./admin/auth";
+import { loadSettings } from "./server/services/settings";
 import { csrfCookie, issueCsrfToken, validateCsrf } from "./admin/csrf";
 import type { RequestLocals } from "./server/locals";
 
@@ -39,7 +40,14 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   };
 
   try {
-  if (!isApi && !isAdminPage) return await next();
+  if (!isApi && !isAdminPage) {
+    // Built files (robots.txt, sitemap.xml) need no settings and stay up during maintenance.
+    if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return await next();
+    const settings = await loadSettings(locals.getKnowledgeDb);
+    locals.settings = settings;
+    if (settings.maintenanceMode) return await next("/maintenance");
+    return await next();
+  }
 
   if (isAdminPage) {
     if (context.request.method !== "GET" && context.request.method !== "HEAD") return next();

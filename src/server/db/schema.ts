@@ -162,4 +162,11 @@ export const blogMedia = pgTable("blog_media", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const siteSettings = pgTable("site_settings", {
+  id: integer("id").primaryKey().default(1),
+  data: jsonb("data").$type<Record<string, unknown>>().notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type EntityTable = typeof categories | typeof grades | typeof products | typeof colours;

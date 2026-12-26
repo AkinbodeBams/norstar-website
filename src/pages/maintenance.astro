@@ -1,0 +1,30 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { details } from '../content/details';
+import type { RequestLocals } from '../server/locals';
+
+export const prerender = false;
+
+// The middleware shows this page for every public address while maintenance mode is on.
+if (!(Astro.locals as RequestLocals).settings?.maintenanceMode) return Astro.redirect('/');
+Astro.response.status = 503;
+Astro.response.headers.set('Retry-After', '3600');
+Astro.response.headers.set('Cache-Control', 'no-store');
+const { supportEmail } = details(Astro.locals);
+---
+<SiteLayout title="Under maintenance — Norstar BlockForge" description="Norstar BlockForge is briefly offline for maintenance.">
+  <main id="main" class="works section-width">
+    <div class="works-stage" data-works aria-hidden="true"></div>
+    <h1>We're building something</h1>
+    <p class="muted">The site is down for maintenance and will be back shortly.</p>
+    <p><a href={`mailto:${supportEmail}`}>{supportEmail}</a></p>
+  </main>
+  <script>import '../scripts/maintenance';</script>
+</SiteLayout>
+<style>
+  .works { padding: 40px 0 64px; text-align: center; }
+  .works h1 { font-size: clamp(28px, 4vw, 44px); margin: 8px 0; }
+  .works a { color: var(--gold); }
+  .works-stage { position: relative; height: min(62vh, 520px); }
+  .works-stage :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>

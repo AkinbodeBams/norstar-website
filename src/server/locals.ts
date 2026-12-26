@@ -12,6 +12,7 @@ export interface RuntimeEnv extends AdminEnv {
 /** Values src/middleware.ts installs on Astro.locals. */
 export interface RequestLocals {
   requestId?: string;
+  settings?: import("./dto/settings").Settings;
   /** Verified admin email (the actor recorded on writes). */
   adminEmail?: string;
   /** Double-submit CSRF token, mirrored in the HttpOnly cookie. */

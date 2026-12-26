@@ -1,0 +1,54 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import { getDatabase } from '../../server/db/client';
+import { readSettings } from '../../server/services/settings';
+import '../../styles/admin-blog.css';
+
+export const prerender = false;
+
+// No fallback to defaults here: saving them would overwrite what is stored.
+const s = await readSettings(await getDatabase(Astro.locals));
+const fields = [
+  ['contactEmail', 'Contact email', 'email'], ['supportEmail', 'Support email', 'email'], ['phone', 'Phone', 'tel'],
+  ['mapLink', 'Map link', 'url'], ['instagram', 'Instagram URL', 'url'], ['linkedin', 'LinkedIn URL', 'url'], ['tiktok', 'TikTok URL', 'url'], ['x', 'X URL', 'url'],
+] as const;
+---
+<AdminLayout title="Settings" active="settings">
+  <form class="blog-ui blog-side" data-settings style="max-width:560px">
+    <h1>Settings</h1>
+    {fields.map(([key, label, type]) => (
+      <div class="field"><label for={key}>{label}</label><input id={key} name={key} type={type} value={s[key]} /></div>
+    ))}
+    <div class="field"><label for="addressLines">Address (one line each)</label><textarea id="addressLines" name="addressLines" rows="3">{s.addressLines.join('\n')}</textarea></div>
+    <label><input type="checkbox" name="maintenanceMode" checked={s.maintenanceMode} /> Maintenance mode (takes the public site offline)</label>
+    <p class="muted" role="status" data-state></p>
+    <div><button class="button button-primary" type="submit">Save settings</button></div>
+  </form>
+  <script>
+    const form = document.querySelector<HTMLFormElement>('[data-settings]')!;
+    const state = form.querySelector<HTMLElement>('[data-state]')!;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const body = {
+        ...Object.fromEntries(data),
+        addressLines: String(data.get('addressLines')).split('\n').map((l) => l.trim()).filter(Boolean),
+        maintenanceMode: data.has('maintenanceMode'),
+      };
+      if (body.maintenanceMode && !window.confirm('Take the public website offline?')) return;
+      state.textContent = 'Saving…';
+      try {
+        const response = await fetch('/api/v1/admin/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Norstar-Csrf': document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '' },
+          body: JSON.stringify(body),
+        });
+        const result = await response.json().catch(() => ({}));
+        const issues = result.error?.details?.map?.((i: { path?: unknown; message?: string }) => `${i.path}: ${i.message}`).join('; ');
+        state.textContent = response.ok ? 'Saved. The site updates within a minute.' : `Not saved: ${issues || result.error?.message || response.status}`;
+      } catch {
+        state.textContent = 'Not saved: network error.';
+      }
+    });
+  </script>
+</AdminLayout>

@@ -1,4 +1,5 @@
 ---
+import { details } from '../content/details';
 import '../styles/global.css';
 import WelcomeOverlay from '../components/WelcomeOverlay.astro';
 interface Props { title?: string; description?: string; shareImage?: string; type?: "website" | "article" }
@@ -14,19 +15,21 @@ const organization = Astro.site ? JSON.stringify({
   logo: new URL('/images/norstar-logo-light.svg', Astro.site).href,
 }).replace(/</g, '\\u003c') : undefined;
 
+const contact = details(Astro.locals);
 const localBusiness = Astro.site ? JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
   name: 'Norstar BlockForge',
   url: Astro.site.href,
   image: new URL('/images/norstar-logo-light.svg', Astro.site).href,
-  telephone: '+2349037011471',
-  email: 'info@norstarbf.com',
+  telephone: contact.phone.href.replace('tel:', ''),
+  email: contact.email,
+  sameAs: contact.socials.filter((s) => s.href).map((s) => s.href),
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Afolabi Bolaji Dr, Lekki',
-    addressLocality: 'Eti-Osa',
-    addressRegion: 'Lagos State',
+    streetAddress: contact.address.lines[0],
+    addressLocality: contact.address.lines[1],
+    addressRegion: contact.address.lines[2],
     addressCountry: 'NG',
   },
   geo: {

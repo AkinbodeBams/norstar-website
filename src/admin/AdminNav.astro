@@ -1,0 +1,28 @@
+---
+/** Left navigation. Only "Products" for now: add future top-level areas
+ * (orders, settings, ...) to `items`. Categories, colours and history are
+ * in-page tabs of the Products area (see AdminLayout). */
+interface Props {
+  active: string;
+}
+
+const { active } = Astro.props;
+
+const items = [
+  {
+    href: '/admin/products',
+    label: 'Products',
+    // every screen of the catalogue area keeps this item highlighted
+    keys: ['products', 'categories', 'colours', 'history', 'dashboard'],
+  },
+  { href: '/admin/blog', label: 'Blog', keys: ['blog'] },
+  { href: '/admin/settings', label: 'Settings', keys: ['settings'] },
+] as const;
+---
+<nav class="admin-navigation" aria-label="Admin sections">
+  <ul class="admin-nav">
+    {items.map((item) => (
+      <li><a href={item.href} aria-current={(item.keys as readonly string[]).includes(active) ? 'page' : undefined}>{item.label}</a></li>
+    ))}
+  </ul>
+</nav>

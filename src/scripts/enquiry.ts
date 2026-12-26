@@ -404,7 +404,7 @@ function initForm(form: HTMLFormElement) {
       }
     } catch {
       status.textContent =
-        'We could not confirm delivery. Your details are still here. Please try again or email info@norstarbf.com.';
+        `We could not confirm delivery. Your details are still here. Please try again or email ${document.querySelector<HTMLElement>('[data-support-email]')?.dataset.supportEmail ?? 'info@norstarbf.com'}.`;
       status.dataset.result = 'error';
       status.focus();
     } finally {

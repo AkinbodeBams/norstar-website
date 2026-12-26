@@ -22,4 +22,5 @@ export const socials: Social[] = [
   { id: 'instagram', label: 'Instagram', handle: '@norstar.ng', href: 'https://www.instagram.com/norstar.ng/' },
   { id: 'linkedin', label: 'LinkedIn', handle: '', href: '' },
   { id: 'tiktok', label: 'TikTok', handle: '', href: '' },
+  { id: 'x', label: 'X', handle: '@norstar', href: 'https://x.com/norstar' },
 ];

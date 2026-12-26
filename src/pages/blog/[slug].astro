@@ -10,7 +10,8 @@ import '../../styles/blog.css';
 export const prerender = false;
 
 const found = await getPublished(await getDatabase(Astro.locals), Astro.params.slug ?? '');
-if (!found) return new Response('Article not found', { status: 404 });
+// An empty 404 makes Astro serve the custom 404 page.
+if (!found) return new Response(null, { status: 404 });
 const { post, related } = found;
 const url = new URL(`/blog/${post.slug}/`, Astro.site ?? Astro.url).href;
 const share = encodeURIComponent(url);
