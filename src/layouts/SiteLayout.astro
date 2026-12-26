@@ -1,11 +1,11 @@
 ---
 import '../styles/global.css';
 import WelcomeOverlay from '../components/WelcomeOverlay.astro';
-interface Props { title?: string; description?: string }
-const { title = 'Norstar BlockForge — Engineered Concrete Solutions for Quality-Driven Builders.', description = 'Engineered Concrete Solutions for Quality-Driven Builders.' } = Astro.props;
+interface Props { title?: string; description?: string; shareImage?: string; type?: "website" | "article" }
+const { shareImage, type = 'website', title = 'Norstar BlockForge — Engineered Concrete Solutions for Quality-Driven Builders.', description = 'Engineered Concrete Solutions for Quality-Driven Builders.' } = Astro.props;
 const path = Astro.url.pathname || '/';
 const canonical = Astro.site ? new URL(`${path.replace(/\/$/, '')}/`, Astro.site).href : undefined;
-const image = Astro.site ? new URL('/media/hero/poster-1820.webp', Astro.site).href : undefined;
+const image = shareImage || (Astro.site ? new URL('/media/hero/poster-1820.webp', Astro.site).href : undefined);
 const organization = Astro.site ? JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -69,7 +69,7 @@ const breadcrumbs = site ? (() => {
     <meta name="theme-color" content="#03173a" />
     <title>{title}</title>
     {!Astro.site && <meta name="robots" content="noindex, nofollow" />}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:site_name" content="Norstar" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -80,11 +80,13 @@ const breadcrumbs = site ? (() => {
     {canonical && <meta property="og:url" content={canonical} />}
     {image && <>
       <meta property="og:image" content={image} />
-      <meta property="og:image:width" content="1820" />
-      <meta property="og:image:height" content="1136" />
-      <meta property="og:image:alt" content="Block-making machine with the Norstar BlockForge range" />
+      {!shareImage && <>
+        <meta property="og:image:width" content="1820" />
+        <meta property="og:image:height" content="1136" />
+        <meta property="og:image:alt" content="Block-making machine with the Norstar BlockForge range" />
+      </>}
       <meta name="twitter:image" content={image} />
-      <meta name="twitter:image:alt" content="Block-making machine with the Norstar BlockForge range" />
+      {!shareImage && <meta name="twitter:image:alt" content="Block-making machine with the Norstar BlockForge range" />}
     </>}
     {organization && <script type="application/ld+json" is:inline set:html={organization} />}
     {localBusiness && <script type="application/ld+json" is:inline set:html={localBusiness} />}

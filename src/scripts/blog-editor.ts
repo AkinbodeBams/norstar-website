@@ -68,6 +68,9 @@ async function save(next: string, manual = false) {
   if (saving) return;
   saving = true;
   clearTimeout(timer);
+  const buttons = form.querySelectorAll<HTMLButtonElement>('button[type=submit]');
+  buttons.forEach((b) => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
+  state.textContent = "Saving…";
   const sent = changes;
   const body = {
     ...Object.fromEntries(["title", "slug", "excerpt", "featuredImage", "featuredImageAlt", "category", "author", "seoTitle", "seoDescription"].map((n) => [n, input(n).value])),
@@ -91,6 +94,7 @@ async function save(next: string, manual = false) {
     state.textContent = `Not saved: ${(error as Error).message}`;
   } finally {
     saving = false;
+    buttons.forEach((b) => { b.disabled = false; b.removeAttribute("aria-busy"); });
   }
   if (changes !== sent && status === "draft") touch();
 }

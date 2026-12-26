@@ -1,5 +1,7 @@
 /* Compact sizing, scoped to the blog screens only. */
 .blog-ui .button { min-height: 0; padding: 6px 12px; font-size: 13px; line-height: 1.3; border-radius: 8px; }
+.blog-ui .button[aria-busy="true"] { opacity: 0.6; cursor: default; }
+.blog-ui .button:disabled { opacity: 0.6; cursor: not-allowed; }
 .blog-ui h1 { font-size: 22px; margin: 0; }
 .blog-ui .field { gap: 3px; }
 .blog-ui .field > label { font-size: 12px; }

@@ -19,7 +19,7 @@
     "db:reset": "tsx src/server/db/reset.ts",
     "test": "vitest run",
     "deploy:dry": "wrangler deploy --dry-run",
-    "deploy": "npm run build && wrangler deploy"
+     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.1",

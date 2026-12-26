@@ -1,0 +1,49 @@
+---
+import BlogCard from '../../components/BlogCard.astro';
+import Header from '../../components/Header.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getDatabase } from '../../server/db/client';
+import { renderDoc } from '../../server/lib/renderDoc';
+import { getPublished } from '../../server/services/blogService';
+import '../../styles/blog.css';
+
+export const prerender = false;
+
+const found = await getPublished(await getDatabase(Astro.locals), Astro.params.slug ?? '');
+if (!found) return new Response('Article not found', { status: 404 });
+const { post, related } = found;
+const url = new URL(`/blog/${post.slug}/`, Astro.site ?? Astro.url).href;
+const share = encodeURIComponent(url);
+const schema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.seoDescription || post.excerpt,
+  image: post.featuredImage || undefined,
+  datePublished: post.publishedAt?.toISOString(),
+  dateModified: post.updatedAt.toISOString(),
+  author: { '@type': 'Person', name: post.author },
+  mainEntityOfPage: url,
+}).replace(/</g, '\\u003c');
+---
+<SiteLayout title={post.seoTitle || `${post.title} — Norstar BlockForge`} description={post.seoDescription || post.excerpt} shareImage={post.featuredImage || undefined} type="article">
+  <Header home="/" />
+  <main id="main" class="blog-page section-width">
+    <article class="article">
+      <p><a href="/blog">← All articles</a></p>
+      <h1>{post.title}</h1>
+      <p class="blog-meta">{[post.author, post.publishedAt?.toLocaleDateString('en-GB', { dateStyle: 'long' }), post.category].filter(Boolean).join(' · ')}</p>
+      {post.featuredImage && <p><img src={post.featuredImage} alt={post.featuredImageAlt} /></p>}
+      <Fragment set:html={renderDoc(post.content)} />
+      {post.tags.length > 0 && <p class="muted">Tags: {post.tags.join(', ')}</p>}
+      <p>Share: <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${share}`} target="_blank" rel="noopener">LinkedIn</a> · <a href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener">WhatsApp</a></p>
+    </article>
+    <script type="application/ld+json" is:inline set:html={schema} />
+    {related.length > 0 && (
+      <section class="blog-related">
+        <h2>Related articles</h2>
+        <div class="blog-cards">{related.map((item) => <BlogCard post={item} />)}</div>
+      </section>
+    )}
+  </main>
+</SiteLayout>

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, ne, sql } from "drizzle-orm";
 import type { z } from "zod";
 import type { KnowledgeDatabase } from "../db/client";
 import { blogPosts } from "../db/schema";
@@ -61,4 +61,35 @@ export async function updatePost(db: KnowledgeDatabase, id: string, { version, .
 export async function deletePost(db: KnowledgeDatabase, id: string) {
   await getPost(db, id);
   await db.delete(blogPosts).where(eq(blogPosts.id, id));
+}
+
+// Public reads. Every query is limited to published articles.
+const PUBLIC_PAGE_SIZE = 9;
+const live = eq(blogPosts.status, "published");
+const card = {
+  id: blogPosts.id, slug: blogPosts.slug, title: blogPosts.title, excerpt: blogPosts.excerpt, category: blogPosts.category,
+  featuredImage: blogPosts.featuredImage, featuredImageAlt: blogPosts.featuredImageAlt, publishedAt: blogPosts.publishedAt,
+};
+
+export async function listPublished(db: KnowledgeDatabase, { q, category, page }: { q: string; category: string; page: number }) {
+  const where = and(
+    live,
+    q ? ilike(blogPosts.title, `%${q.replace(/[\\%_]/g, "\\$&")}%`) : undefined,
+    category ? eq(blogPosts.category, category) : undefined,
+  );
+  const items = await db.select(card).from(blogPosts).where(where)
+    .orderBy(desc(blogPosts.publishedAt), blogPosts.id).limit(PUBLIC_PAGE_SIZE).offset((page - 1) * PUBLIC_PAGE_SIZE);
+  const [matched] = await db.select({ n: count() }).from(blogPosts).where(where);
+  const categories = await db.selectDistinct({ name: blogPosts.category }).from(blogPosts)
+    .where(and(live, ne(blogPosts.category, ""))).orderBy(blogPosts.category);
+  return { items, pages: Math.max(1, Math.ceil((matched?.n ?? 0) / PUBLIC_PAGE_SIZE)), categories: categories.map((c) => c.name) };
+}
+
+export async function getPublished(db: KnowledgeDatabase, slug: string) {
+  const [post] = await db.select().from(blogPosts).where(and(live, eq(blogPosts.slug, slug)));
+  if (!post) return null;
+  // Same category first, then the newest of the rest.
+  const related = await db.select(card).from(blogPosts).where(and(live, ne(blogPosts.id, post.id)))
+    .orderBy(sql`(${blogPosts.category} = ${post.category}) desc`, desc(blogPosts.publishedAt)).limit(3);
+  return { post, related };
 }

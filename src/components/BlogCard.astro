@@ -1,0 +1,14 @@
+---
+interface Props {
+  post: { slug: string; title: string; excerpt: string; category: string; featuredImage: string; featuredImageAlt: string; publishedAt: Date | null };
+  featured?: boolean;
+  href?: string;
+}
+const { post, featured = false, href } = Astro.props;
+---
+<a class:list={['blog-card', { 'is-featured': featured }]} href={href ?? `/blog/${post.slug}`}>
+  {post.featuredImage && <img src={post.featuredImage} alt={post.featuredImageAlt} loading={featured ? 'eager' : 'lazy'} />}
+  <p class="blog-meta">{[post.category, post.publishedAt?.toLocaleDateString('en-GB', { dateStyle: 'medium' })].filter(Boolean).join(' · ')}</p>
+  <h2>{post.title}</h2>
+  <p class="muted">{post.excerpt}</p>
+</a>
