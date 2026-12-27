@@ -50,3 +50,8 @@
   #product-range .stage-turn { bottom: 0; }
   #product-range .stage-hint { bottom: 18px; }
 }
+.pd .stage-drawing .dwg-wide { display: none; }
+@media (min-width: 900px) {
+  .pd .stage-drawing .dwg-narrow { display: none; }
+  .pd .stage-drawing .dwg.dwg-wide { display: block; max-height: none; }
+}

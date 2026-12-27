@@ -1,4 +1,4 @@
----
+﻿---
 interface Props { home?: string; enquiry?: string }
 const home = Astro.props.home ?? '';
 const enquiry = Astro.props.enquiry ?? `${home}?form=quote#enquiry`;
@@ -6,6 +6,7 @@ const links = [
   ['/#product-range', 'Products'],
   ['/#standards', 'Quality Testing'],
   ['/#service-areas', 'Delivery'],
+  ['/blog', 'Blog'],
  
 ];
 ---
@@ -41,3 +42,4 @@ const links = [
     }
   }, true);
 </script>
+

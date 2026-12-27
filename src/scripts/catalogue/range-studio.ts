@@ -219,8 +219,12 @@ export async function createRangeStudio(
       }
       if (released === pieces.length && fallT > 3.2) { falling = false; fallen = true; emit(); }
     }
-    if (mode === "single" && clock > idleAt && !still && !matchMedia("(prefers-reduced-motion: reduce)").matches) goal.theta += dt * 0.12;
-    const s = 1 - Math.pow(0.0015, dt);
+ if (mode === "single" && clock > idleAt && !still && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const speed = 0.8, wave = clock * speed;
+      goal.theta += Math.cos(wave) * speed * 0.5 * dt;
+      goal.phi += (0.92 - Math.sin(wave) * 0.4 - goal.phi) * Math.min(1, dt * 2);
+    }   
+     const s = 1 - Math.pow(0.0015, dt);
     view.theta += (goal.theta - view.theta) * s;
     view.phi += (goal.phi - view.phi) * s;
     view.radius += (goal.radius - view.radius) * s;

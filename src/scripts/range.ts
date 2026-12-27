@@ -62,7 +62,48 @@ for (const section of document.querySelectorAll<HTMLElement>("[data-range]")) {
     // drawingNote.textContent = spec?.drawn
     //   ? `Plan and elevation in millimetres. Schematic, not for manufacture.${spec.layout === "three-row" ? " Opening positions are indicative." : ""}`
     //   : "Outer dimensions in millimetres.";
+    setupMagnifier();
   }
+  // Loupe magnifier over the 2D drawing: extreme zoom of the area under the cursor.
+// Loupe magnifier over the 2D drawing: extreme zoom of the area under the cursor.
+function setupMagnifier() {
+  const lens = $<HTMLElement>(".magnifier-lens");
+  if (!lens || lens.dataset.magnifierReady) return;
+  lens.dataset.magnifierReady = "1";
+  const zoom = 1.5; // relative to what is on screen
+  let frame = 0;
+
+  const hide = () => {
+    cancelAnimationFrame(frame);
+    lens.classList.remove("is-active");
+  };
+
+  drawingSvg.addEventListener("pointermove", (e) => {
+    const { clientX, clientY } = e;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const ctm = drawingSvg.getScreenCTM();
+      if (!ctm) return;
+      lens.classList.add("is-active");
+
+      // Position relative to the lens's parent, not the viewport.
+      const box = lens.parentElement!.getBoundingClientRect();
+      lens.style.left = `${clientX - box.left}px`;
+      lens.style.top = `${clientY - box.top}px`;
+
+      // Cursor position in drawing coordinates (handles letterboxing).
+      const p = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
+      const span = lens.clientWidth / (ctm.a * zoom);
+
+      const copy = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      copy.setAttribute("class", "dwg dwg-lens-copy"); // picks up the drawing styles
+      copy.setAttribute("viewBox", `${p.x - span / 2} ${p.y - span / 2} ${span} ${span}`);
+      copy.innerHTML = drawingSvg.innerHTML;
+      lens.replaceChildren(copy);
+    });
+  });
+  drawingSvg.addEventListener("pointerleave", hide);
+}
   async function showMix(p: Product) {
     const g = gradeSpecs[p.grade];
     if (!g) return setView("2d");
