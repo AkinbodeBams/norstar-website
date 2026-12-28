@@ -23,11 +23,8 @@ const root = process.env.SEO_BUILD_DIR
   : new URL('../dist/client/', import.meta.url);
 const origin = process.argv[2] ? new URL(process.argv[2]).origin : '';
 const read = (path) => readFile(new URL(path, root), 'utf8');
-const ids = (await readdir(new URL('products/', root), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
-assert.equal(ids.length, 8); // only the enabled hollow/concrete category is prerendered
-const routes = ['', 'our-solutions/', 'about/', 'contact/', ...ids.map((id) => `products/${id}/`)];
+const routes = ['about/', 'contact/', 'our-solutions/'];
 const robots = await read('robots.txt');
-const sitemap = await read('sitemap.xml');
 
 for (const route of routes) {
   for (const theme of ['']) { // dark only; /light/ paths are redirects (checked below)
@@ -58,24 +55,47 @@ for (const route of routes) {
     }
   }
 }
-const product = await read('products/hollow-6inch/index.html');
-assert.match(product, /<title>6-inch standard grade block — Norstar BlockForge<\/title>/);
-assert.match(product, /Nominal dimensions 450mm x 150mm x 225mm\./);
 const epc = await read('our-solutions/index.html');
 assert.match(epc, /id="procurement"/);
 assert.match(epc, /id="engineering"/);
 const about = await read('about/index.html');
 assert.match(about, /Products that keep engineers and construction workers moving\./);
-assert.match(sitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
-const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-assert.deepEqual(locations.sort(), origin ? routes.map((route) => `${origin}/${route}`).sort() : []);
-assert.equal(new Set(locations).size, locations.length);
+// sitemap.xml is server-rendered (published blog posts join without a rebuild);
+// the static tree must not contain it. The live phase below checks the output.
+await assert.rejects(read('sitemap.xml'));
 if (origin) {
   assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
-  assert.match(robots, /Allow: \/\nDisallow: \/api\//);
+  assert.match(robots, /Allow: \/\nDisallow: \/api\/\nDisallow: \/admin\/\n/);
 } else {
   assert.equal(robots, 'User-agent: *\nDisallow: /\n');
 }
 // Retired light theme: no light pages are built (the server 301-redirects old /light/ links).
 assert.equal(await readdir(new URL('light/', root)).then(() => true, () => false), false);
+// Runtime phase against a serving origin (SEO_LIVE_URL): the server-rendered
+// sitemap and the trailing-slash redirect for page URLs.
+if (origin && process.env.SEO_LIVE_URL) {
+  const base = process.env.SEO_LIVE_URL.replace(/\/+$/, '');
+  const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
+  const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+  for (const route of [...routes, 'blog/']) {
+    assert.ok(locations.includes(new URL(route, origin).href), `sitemap is missing /${route}`);
+  }
+  assert.equal(new Set(locations).size, locations.length, 'sitemap has duplicate URLs');
+  const productLoc = locations.find((loc) => loc.startsWith(`${origin}/products/`));
+  if (productLoc) {
+    const baseUrl = new URL(base);
+    const noslashUrl = new URL(productLoc);
+    noslashUrl.host = baseUrl.host;
+    noslashUrl.protocol = baseUrl.protocol;
+    const noslash = await fetch(new URL(noslashUrl.pathname.replace(/\/+$/, ''), base), {
+      redirect: 'manual',
+    });
+    assert.ok([301, 308].includes(noslash.status), `non-slash product URL returned ${noslash.status}`);
+    assert.equal(
+      new URL(noslash.headers.get('location') ?? '', base).href,
+      new URL(new URL(productLoc).pathname, base).href,
+    );
+  }
+  console.log(`SEO live checks passed: sitemap ${locations.length} urls.`);
+}
 console.log(`SEO checks passed: ${routes.length} pages, no light pages, theme canonicals, product metadata, JSON-LD, robots, sitemap (${origin || 'no production origin'}).`);

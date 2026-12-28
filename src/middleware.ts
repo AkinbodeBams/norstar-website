@@ -25,6 +25,15 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   const pathname = context.url.pathname;
   const isApi = pathname === "/api/v1" || pathname.startsWith("/api/v1/");
   const isAdminPage = !isApi && (pathname === "/admin" || pathname.startsWith("/admin/"));
+  // Canonical pages live at their trailing-slash URL; redirect non-slash page
+  // requests so Search Console doesn't count them as "alternative page with
+  // proper canonical tag" duplicates. Assets (files with extensions) and the
+  // API/admin routes are left alone.
+  if (!isApi && !isAdminPage && pathname !== "/" && !pathname.endsWith("/") && !pathname.includes(".")) {
+    const target = new URL(`${pathname}/`, context.url.origin);
+    target.search = context.url.search;
+    return Response.redirect(target.href, 308);
+  }
   const requestId = crypto.randomUUID();
   // Astro.locals is the adapter-provided bag; this is the shared contract.
   const locals = context.locals as RequestLocals;

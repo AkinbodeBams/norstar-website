@@ -42,12 +42,19 @@
 			"bucket_name": "norstar-media",
 			"remote": true
 		},
-		{
-			"bucket_name": "norstar-media",
-			"binding": "norstar_media",
-			"remote": true
-		}
+	{
+		"bucket_name": "norstar-media",
+		"binding": "norstar_media",
+		"remote": true
+	}
 	],
+	// Serve pages only at their trailing-slash URL; the sitemap and canonical tags
+	// use the slashed form, so non-slash requests redirect instead of serving
+	// duplicate 200 pages (Search Console's "alternative page with proper
+	// canonical tag" rows).
+	"assets": {
+		"html_handling": "force-trailing-slash"
+	},
 	"observability": {
 		"enabled": true
 	},

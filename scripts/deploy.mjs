@@ -8,6 +8,13 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 if (existsSync(".env.deploy")) process.loadEnvFile(".env.deploy");
+// The production origin is approved (norstarbf.com routes in wrangler.jsonc).
+// A build without it ships robots.txt "Disallow: /", an empty sitemap and
+// noindex pages — Search Console watched exactly that happen in December 2026.
+if (!process.env.SITE_URL) {
+  process.env.SITE_URL = "https://norstarbf.com";
+  console.log("SITE_URL not set; building for https://norstarbf.com");
+}
 const { DEPLOY_SSH_HOST: host, DEPLOY_DB_PORT: dbPort = "5432" } = process.env;
 // DATABASE_URL counts only on Cloudflare's build: on a laptop it usually means the local database.
 const url = process.env.DEPLOY_DATABASE_URL || (process.env.WORKERS_CI ? process.env.DATABASE_URL : undefined);
@@ -61,7 +68,9 @@ try {
   if (!url) throw new Error("Set DATABASE_URL as a build secret, or DEPLOY_DATABASE_URL in .env.deploy.");
   run("npm run build");
   await migrate();
-  run("npx wrangler deploy");
+  // Deploy the adapter's build-output config: the root wrangler.jsonc has no
+  // main/assets, so a bare `wrangler deploy` would push an empty worker.
+  run("npx wrangler deploy -c dist/server/wrangler.json");
 } catch (error) {
   console.error(`\nDeploy stopped: ${error.message}`);
   process.exit(1);

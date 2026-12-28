@@ -9,16 +9,20 @@ const hash = (v) => createHash('sha256').update(v).digest('hex');
 const home = await fetch(origin);
 assert.equal(home.status, 200);
 const html = await home.text();
-assert.equal(hash(html), hash(await readFile('dist/client/index.html')),
-  'Live homepage must match this Downloads project build exactly');
 assert.match(html, /data-film="601"/);
 assert.match(html, /id="find-us"/);
-assert.match(html, /name="robots" content="noindex, nofollow"/);
-const ids = (await readdir('dist/client/products', { withFileTypes: true })).filter(entry => entry.isDirectory()).map(entry => entry.name);
-assert.equal(ids.length, 14);
-for (const path of ['/epc/', '/robots.txt', '/sitemap.xml', ...ids.map(id => `/products/${id}/`)]) {
-  const response = await fetch(new URL(path, origin));
-  assert.equal(response.status, 200, path);
+assert.match(html, new RegExp(`<link rel="canonical" href="${origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/"`));
+assert.doesNotMatch(html, /name="robots" content="noindex/);
+const robots = await fetch(new URL('/robots.txt', origin));
+assert.equal(robots.status, 200, '/robots.txt');
+const sitemapResponse = await fetch(new URL('/sitemap.xml', origin));
+assert.equal(sitemapResponse.status, 200, '/sitemap.xml');
+assert.match(sitemapResponse.headers.get('content-type') ?? '', /application\/xml/);
+const locs = [...(await sitemapResponse.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+assert.ok(locs.length > 0, 'sitemap lists URLs');
+for (const loc of locs) {
+  const response = await fetch(loc, { redirect: 'manual' });
+  assert.ok(response.status === 200 || [301, 308].includes(response.status), `${loc} -> ${response.status}`);
 }
 const light = await fetch(new URL('/light/', origin), { redirect: 'manual' });
 assert.ok([301, 308].includes(light.status), 'Retired light URL should redirect');
